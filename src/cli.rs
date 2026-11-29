@@ -13,8 +13,13 @@ SpaceHound — sniff out lost disk space.
 
 USAGE:
     spacehound [PATH]                 Open the GUI, optionally at PATH
+    spacehound [--shot <FILE>] [--views <N>] [PATH]
     spacehound scan <PATH> [OPTIONS]  Scan without a window and print a report
     spacehound --help | --version
+
+GUI OPTIONS:
+    --shot <FILE>        Render one frame, save it as PNG and exit
+    --views <N>          Open with N treemap views (1, 2 or 4; default 1)
 
 SCAN OPTIONS:
     --json <FILE>        Write a JSON report of the whole tree
@@ -49,6 +54,7 @@ pub enum Command {
     Gui {
         path: Option<PathBuf>,
         shot: Option<PathBuf>,
+        views: usize,
     },
     Scan(ScanRequest),
     Help,
@@ -61,6 +67,7 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Command, String>
         return Ok(Command::Gui {
             path: None,
             shot: None,
+            views: 1,
         });
     };
 
@@ -68,33 +75,7 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Command, String>
         "--help" | "-h" | "help" => Ok(Command::Help),
         "--version" | "-V" | "version" => Ok(Command::Version),
         "scan" => parse_scan(&args[1..]),
-        "--shot" => {
-            if args.len() < 2 {
-                return Err("--shot needs an output file".to_string());
-            }
-            let mut shot = Some(PathBuf::from(&args[1]));
-            let mut path = None;
-            let mut index = 2usize;
-            while index < args.len() {
-                match args[index].as_str() {
-                    "--shot" => {
-                        shot = Some(PathBuf::from(value(&args, &mut index, "--shot")?));
-                    }
-                    "--help" | "-h" => return Ok(Command::Help),
-                    other if other.starts_with('-') => {
-                        return Err(format!("unknown option '{other}'"));
-                    }
-                    other => {
-                        if path.is_some() {
-                            return Err("only one path can be opened in the GUI".to_string());
-                        }
-                        path = Some(PathBuf::from(other));
-                    }
-                }
-                index += 1;
-            }
-            Ok(Command::Gui { path, shot })
-        }
+        "--shot" | "--views" => parse_gui(&args),
         other if other.starts_with('-') => Err(format!("unknown option '{other}'")),
         other => {
             if args.len() > 1 {
@@ -103,9 +84,43 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Command, String>
             Ok(Command::Gui {
                 path: Some(PathBuf::from(other)),
                 shot: None,
+                views: 1,
             })
         }
     }
+}
+
+fn parse_gui(args: &[String]) -> Result<Command, String> {
+    let mut shot = None;
+    let mut path = None;
+    let mut views = 1usize;
+    let mut index = 0usize;
+    while index < args.len() {
+        match args[index].as_str() {
+            "--shot" => {
+                shot = Some(PathBuf::from(value(args, &mut index, "--shot")?));
+            }
+            "--views" => {
+                let raw = value(args, &mut index, "--views")?;
+                let count: usize = raw
+                    .parse()
+                    .map_err(|_| format!("--views needs a number, not '{raw}'"))?;
+                views = count.clamp(1, 4);
+            }
+            "--help" | "-h" => return Ok(Command::Help),
+            other if other.starts_with('-') => {
+                return Err(format!("unknown option '{other}'"));
+            }
+            other => {
+                if path.is_some() {
+                    return Err("only one path can be opened in the GUI".to_string());
+                }
+                path = Some(PathBuf::from(other));
+            }
+        }
+        index += 1;
+    }
+    Ok(Command::Gui { path, shot, views })
 }
 
 fn parse_scan(args: &[String]) -> Result<Command, String> {
@@ -310,7 +325,8 @@ mod tests {
             parse(args(&[])),
             Ok(Command::Gui {
                 path: None,
-                shot: None
+                shot: None,
+                views: 1
             })
         );
     }
@@ -318,7 +334,7 @@ mod tests {
     #[test]
     fn bare_path_opens_gui_there() {
         match parse(args(&["/tmp"])).unwrap() {
-            Command::Gui { path, shot } => {
+            Command::Gui { path, shot, .. } => {
                 assert_eq!(path, Some(PathBuf::from("/tmp")));
                 assert_eq!(shot, None);
             }
@@ -329,12 +345,25 @@ mod tests {
     #[test]
     fn shot_flag_is_parsed() {
         match parse(args(&["--shot", "preview.png", "/tmp"])).unwrap() {
-            Command::Gui { path, shot } => {
+            Command::Gui { path, shot, .. } => {
                 assert_eq!(path, Some(PathBuf::from("/tmp")));
                 assert_eq!(shot, Some(PathBuf::from("preview.png")));
             }
             other => panic!("unexpected {other:?}"),
         }
+    }
+
+    #[test]
+    fn views_flag_is_clamped() {
+        match parse(args(&["--views", "4", "/tmp"])).unwrap() {
+            Command::Gui { views, .. } => assert_eq!(views, 4),
+            other => panic!("unexpected {other:?}"),
+        }
+        match parse(args(&["--views", "9", "/tmp"])).unwrap() {
+            Command::Gui { views, .. } => assert_eq!(views, 4),
+            other => panic!("unexpected {other:?}"),
+        }
+        assert!(parse(args(&["--views", "two"])).is_err());
     }
 
     #[test]

@@ -3,6 +3,7 @@
 
 use eframe::egui::{self, Align2, Color32, FontId, Rect, Stroke, StrokeKind};
 use spacehound::model::{NodeId, Tree};
+use spacehound::tags::TagSet;
 use spacehound::treemap::squarify;
 
 use super::text::fit;
@@ -26,6 +27,8 @@ pub struct Input<'a> {
     pub filter_active: bool,
     pub focus: NodeId,
     pub depth_limit: u8,
+    pub tags: &'a TagSet,
+    pub tag_hits: &'a [u16],
 }
 
 pub fn draw(
@@ -43,6 +46,8 @@ pub fn draw(
         filter_active: input.filter_active,
         palette,
         depth_limit: input.depth_limit,
+        tags: input.tags,
+        tag_hits: input.tag_hits,
         tiles,
         budget: MAX_RECTS,
     };
@@ -56,6 +61,8 @@ struct Ctx<'a> {
     filter_active: bool,
     palette: &'a Palette,
     depth_limit: u8,
+    tags: &'a TagSet,
+    tag_hits: &'a [u16],
     tiles: &'a mut Vec<DrawnTile>,
     budget: usize,
 }
@@ -66,6 +73,17 @@ impl Ctx<'_> {
             self.filtered[id as usize]
         } else {
             self.tree.node(id).size
+        }
+    }
+
+    fn tag_mask(&self, id: NodeId) -> u16 {
+        self.tag_hits.get(id as usize).copied().unwrap_or(0)
+    }
+
+    fn tag_color(&self, index: usize) -> Color32 {
+        match self.tags.tags.get(index) {
+            Some(tag) => packed(tag.color),
+            None => self.palette.dim,
         }
     }
 
@@ -198,6 +216,45 @@ impl Ctx<'_> {
             let dot = rect.right_top() + egui::vec2(-5.0, 2.0);
             self.painter.circle_filled(dot, 2.2, palette.error);
         }
+
+        let mask = self.tag_mask(id);
+        if mask != 0 {
+            self.tag_strip(rect, mask);
+        }
+    }
+
+    /// Bottom strip split into one segment per tag present in the subtree.
+    fn tag_strip(&self, rect: Rect, mask: u16) {
+        let count = mask.count_ones() as usize;
+        if count == 0 {
+            return;
+        }
+        let inner = Rect::from_min_max(
+            egui::pos2(rect.left() + 1.0, rect.bottom() - 4.0),
+            egui::pos2(rect.right() - 1.0, rect.bottom() - 1.0),
+        );
+        if inner.width() < 2.0 || inner.height() < 1.0 {
+            return;
+        }
+        let segment = inner.width() / count as f32;
+        let mut drawn = 0usize;
+        for bit in 0..16 {
+            if mask & (1 << bit) == 0 {
+                continue;
+            }
+            let left = inner.left() + segment * drawn as f32;
+            let right = if drawn + 1 == count {
+                inner.right()
+            } else {
+                left + segment
+            };
+            let seg = Rect::from_min_max(
+                egui::pos2(left, inner.top()),
+                egui::pos2(right, inner.bottom()),
+            );
+            self.painter.rect_filled(seg, 0.0, self.tag_color(bit));
+            drawn += 1;
+        }
     }
 
     fn draw_file(&mut self, id: NodeId, rect: Rect) {
@@ -206,7 +263,12 @@ impl Ctx<'_> {
             (node.name.clone(), node.size, node.category)
         };
         let palette = *self.palette;
-        let color = palette.category(category);
+        let mask = self.tag_mask(id);
+        let color = if mask != 0 {
+            self.tag_color(mask.trailing_zeros() as usize)
+        } else {
+            palette.category(category)
+        };
         self.painter.rect_filled(rect, 1.0, color);
 
         if rect.width() >= 38.0 && rect.height() >= 15.0 {
@@ -236,6 +298,15 @@ impl Ctx<'_> {
 
 fn dim(color: Color32, alpha: u8) -> Color32 {
     Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), alpha)
+}
+
+/// Unpack a `0xRRGGBB` tag color.
+pub fn packed(color: u32) -> Color32 {
+    Color32::from_rgb(
+        ((color >> 16) & 0xff) as u8,
+        ((color >> 8) & 0xff) as u8,
+        (color & 0xff) as u8,
+    )
 }
 
 /// Thin border used by the app to outline hovered/selected tiles.

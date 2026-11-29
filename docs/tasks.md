@@ -14,12 +14,14 @@
 
 ## 已完成（本轮）
 
-- [x] CI 三平台全绿：run [46257017909](https://github.com/sutchan/spacehound/actions/runs/46257017909)，ubuntu / macos / windows 均 success（临时公开仓库触发，跑完已转回 Private）。
+- [x] 颜色标签：最多 8 条规则（沿用过滤语法），命中文件着色、目录底部色条、详情标签；`%APPDATA%\SpaceHound\tags.txt` 持久化，附默认标签。
+- [x] 多视图：一次扫描支持 1/2/4 个树图面板，各自独立缩放、过滤、深度与选中；工具栏与 `Ctrl+1/2/4` 切换，点击面板激活。
+- [x] `--views N` 命令行参数，便于分屏启动与截图。
+- [x] CI 三平台全绿（0.1.0）：run [46257017909](https://github.com/sutchan/spacehound/actions/runs/46257017909)。
 - [x] CI 触发方式临时改为仅 `workflow_dispatch`，避免私有仓库计费限制产生误导性的“启动失败”记录；计费恢复后恢复 `push` / `pull_request` 触发。
 
 ## 后续功能（Phase 2）
 
-- [ ] 颜色标签与多视图（一次扫描多视图并排）。
 - [ ] NTFS 备用数据流（ADS）统计。
 - [ ] 扫描结果缓存与增量重扫。
 - [ ] 右键调用系统文件管理器菜单。

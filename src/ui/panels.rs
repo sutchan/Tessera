@@ -7,9 +7,10 @@ use eframe::egui::{self, Align2, Color32, FontId, RichText, Sense, Stroke, Strok
 use spacehound::format::{human_count, human_duration, human_size, percent};
 use spacehound::model::{Category, NodeId};
 
-use crate::app::App;
-use crate::ui::dialogs::{ExportDialog, ExportKind};
+use crate::app::{App, ViewLayout};
+use crate::ui::dialogs::{ExportDialog, ExportKind, TagDialog};
 use crate::ui::text::{fit, shorten};
+use crate::ui::treemap_view::packed;
 
 pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
@@ -36,8 +37,8 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                 ui.add_space(6.0);
 
                 let scanning = app.scanner.is_some();
-                let buttons_width = if scanning { 430.0 } else { 360.0 };
-                let input_width = (ui.available_width() - buttons_width).clamp(150.0, 760.0);
+                let buttons_width = if scanning { 560.0 } else { 500.0 };
+                let input_width = (ui.available_width() - buttons_width).clamp(130.0, 700.0);
                 let response = ui.add_sized(
                     [input_width, 24.0],
                     egui::TextEdit::singleline(&mut app.path_input)
@@ -65,6 +66,18 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                 if ui.button("CSV").clicked() {
                     app.export = Some(ExportDialog::new(ExportKind::Csv));
                 }
+                ui.separator();
+                ui.label(RichText::new("Views").size(11.0).color(palette.dim));
+                for layout in ViewLayout::ALL {
+                    let selected = app.layout == layout;
+                    if ui
+                        .selectable_label(selected, RichText::new(layout.label()).size(11.0))
+                        .on_hover_text(layout.description())
+                        .clicked()
+                    {
+                        app.set_layout(layout);
+                    }
+                }
                 if ui.button("?").clicked() {
                     app.help_open = true;
                 }
@@ -83,17 +96,18 @@ fn submit_path(app: &mut App) {
 
 pub fn breadcrumbs(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
+    let focus = app.view().focus;
     let mut chain: Vec<(NodeId, String, bool)> = Vec::new();
     if let Some(tree) = &app.tree {
-        let mut ancestors = tree.ancestors(app.focus);
-        ancestors.push(app.focus);
+        let mut ancestors = tree.ancestors(focus);
+        ancestors.push(focus);
         for id in ancestors {
             let label = if id == tree.root {
                 shorten(&tree.root_path.display().to_string(), 16)
             } else {
                 shorten(&tree.node(id).name, 22)
             };
-            chain.push((id, label, id == app.focus));
+            chain.push((id, label, id == focus));
         }
     }
 
@@ -134,6 +148,13 @@ pub fn breadcrumbs(app: &mut App, ui: &mut egui::Ui) {
                 clicked = Some(*id);
             }
         }
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.label(
+                RichText::new(format!("view {} of {}", app.active + 1, app.layout.count()))
+                    .size(10.5)
+                    .color(palette.dim),
+            );
+        });
     });
     if let Some(id) = clicked {
         app.focus_node(id);
@@ -142,48 +163,68 @@ pub fn breadcrumbs(app: &mut App, ui: &mut egui::Ui) {
 
 pub fn filter_bar(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
-    ui.horizontal(|ui| {
-        ui.label(RichText::new("Filter").size(11.0).color(palette.dim));
-        let width = (ui.available_width() - 250.0).clamp(180.0, 520.0);
-        let response = ui.add_sized(
-            [width, 22.0],
-            egui::TextEdit::singleline(&mut app.filter_text)
-                .hint_text(">10mb   *.mp4   type:video   name:cache")
-                .margin(egui::Margin::symmetric(6, 3)),
-        );
-        if response.changed() {
-            app.apply_filter();
-        }
-        if ui.small_button("Clear").clicked() {
-            app.clear_filter();
-        }
-        ui.separator();
-        ui.label(RichText::new("Depth").size(11.0).color(palette.dim));
-        if ui.small_button("-").on_hover_text("Shallower").clicked() {
-            app.depth_limit = app.depth_limit.saturating_sub(1).max(1);
-        }
-        ui.label(
-            RichText::new(app.depth_limit.to_string())
-                .size(11.5)
-                .strong(),
-        );
-        if ui.small_button("+").on_hover_text("Deeper").clicked() {
-            app.depth_limit = (app.depth_limit + 1).min(9);
-        }
-        if !app.filter.is_empty() {
-            ui.separator();
-            ui.label(
-                RichText::new(format!("showing {}", app.filter.describe()))
-                    .size(11.0)
-                    .color(palette.accent),
+    let active = app.active;
+    let mut changed = false;
+    let mut clear = false;
+    let mut depth_delta: i8 = 0;
+
+    {
+        let view = &mut app.views[active];
+        ui.horizontal(|ui| {
+            ui.label(RichText::new("Filter").size(11.0).color(palette.dim));
+            let width = (ui.available_width() - 250.0).clamp(180.0, 520.0);
+            let response = ui.add_sized(
+                [width, 22.0],
+                egui::TextEdit::singleline(&mut view.filter_text)
+                    .hint_text(">10mb   *.mp4   type:video   name:cache")
+                    .margin(egui::Margin::symmetric(6, 3)),
             );
-        }
-    });
+            if response.changed() {
+                changed = true;
+            }
+            if ui.small_button("Clear").clicked() {
+                clear = true;
+            }
+            ui.separator();
+            ui.label(RichText::new("Depth").size(11.0).color(palette.dim));
+            if ui.small_button("-").on_hover_text("Shallower").clicked() {
+                depth_delta -= 1;
+            }
+            ui.label(
+                RichText::new(view.depth_limit.to_string())
+                    .size(11.5)
+                    .strong(),
+            );
+            if ui.small_button("+").on_hover_text("Deeper").clicked() {
+                depth_delta += 1;
+            }
+            if !view.filter.is_empty() {
+                ui.separator();
+                ui.label(
+                    RichText::new(format!("showing {}", view.filter.describe()))
+                        .size(11.0)
+                        .color(palette.accent),
+                );
+            }
+        });
+    }
+
+    if clear {
+        app.clear_filter();
+    } else if changed {
+        app.apply_filter();
+    }
+    if depth_delta != 0 {
+        let view = &mut app.views[app.active];
+        let next = (view.depth_limit as i16 + depth_delta as i16).clamp(1, 9) as u8;
+        view.depth_limit = next;
+    }
 }
 
 pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
     let disks = app.disks.clone();
+    let tags = app.tags.tags.clone();
     let summary = app.tree.as_ref().map(|tree| {
         (
             tree.root_path.clone(),
@@ -197,6 +238,8 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
             tree.category_totals(),
         )
     });
+    let mut remove_tag: Option<usize> = None;
+    let mut add_tag = false;
 
     egui::Panel::left("volumes")
         .resizable(true)
@@ -238,8 +281,17 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
                                 if disk.removable { "  (removable)" } else { "" }
                             );
                             if ui
-                                .add(egui::Button::new(RichText::new(name).strong().size(12.0)).frame(false))
-                                .on_hover_text(format!("Scan {} · {}", disk.mount.display(), disk.kind))
+                                .add(
+                                    egui::Button::new(
+                                        RichText::new(name).strong().size(12.0),
+                                    )
+                                    .frame(false),
+                                )
+                                .on_hover_text(format!(
+                                    "Scan {} · {}",
+                                    disk.mount.display(),
+                                    disk.kind
+                                ))
                                 .clicked()
                             {
                                 scan_request = Some(disk.mount.clone());
@@ -248,9 +300,12 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
                                 egui::Layout::right_to_left(egui::Align::Center),
                                 |ui| {
                                     ui.label(
-                                        RichText::new(format!("{} free", human_size(disk.free)))
-                                            .size(10.0)
-                                            .color(palette.dim),
+                                        RichText::new(format!(
+                                            "{} free",
+                                            human_size(disk.free)
+                                        ))
+                                        .size(10.0)
+                                        .color(palette.dim),
                                     );
                                 },
                             );
@@ -286,7 +341,8 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
                     ui.add_space(4.0);
 
                     if let Some(info) = summary {
-                        let (root, size, files, dirs, elapsed, errors, links, cancelled, totals) = info;
+                        let (root, size, files, dirs, elapsed, errors, links, cancelled, totals) =
+                            info;
                         ui.label(RichText::new("Current scan").strong().size(13.0));
                         ui.label(
                             RichText::new(fit(&root.display().to_string(), 230.0, 10.5))
@@ -294,7 +350,12 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
                                 .color(palette.dim),
                         );
                         ui.add_space(3.0);
-                        ui.label(RichText::new(human_size(size)).size(22.0).strong().color(palette.text));
+                        ui.label(
+                            RichText::new(human_size(size))
+                                .size(22.0)
+                                .strong()
+                                .color(palette.text),
+                        );
                         ui.label(
                             RichText::new(format!(
                                 "{} files in {} folders · {}",
@@ -336,7 +397,11 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
                                     egui::vec2(10.0, 10.0),
                                     Sense::hover(),
                                 );
-                                ui.painter().rect_filled(swatch, 2.0, palette.category(*category));
+                                ui.painter().rect_filled(
+                                    swatch,
+                                    2.0,
+                                    palette.category(*category),
+                                );
                                 ui.label(RichText::new(category.label()).size(11.0));
                                 ui.with_layout(
                                     egui::Layout::right_to_left(egui::Align::Center),
@@ -362,11 +427,78 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
                         );
                     }
 
+                    ui.add_space(8.0);
+                    ui.separator();
+                    ui.add_space(4.0);
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new("Color tags").strong().size(13.0));
+                        ui.with_layout(
+                            egui::Layout::right_to_left(egui::Align::Center),
+                            |ui| {
+                                ui.label(
+                                    RichText::new(format!(
+                                        "{}/{}",
+                                        tags.len(),
+                                        spacehound::tags::MAX_TAGS
+                                    ))
+                                    .size(10.0)
+                                    .color(palette.dim),
+                                );
+                            },
+                        );
+                    });
+                    if tags.is_empty() {
+                        ui.label(
+                            RichText::new("No tags yet — add one to paint matches.")
+                                .size(10.5)
+                                .color(palette.dim),
+                        );
+                    }
+                    for (index, tag) in tags.iter().enumerate() {
+                        ui.horizontal(|ui| {
+                            let (swatch, _) = ui.allocate_exact_size(
+                                egui::vec2(9.0, 9.0),
+                                Sense::hover(),
+                            );
+                            ui.painter().rect_filled(swatch, 2.0, packed(tag.color));
+                            ui.label(RichText::new(&tag.label).size(11.0)).on_hover_text(
+                                format!("Rule: {}", tag.rule()),
+                            );
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    if ui
+                                        .small_button("×")
+                                        .on_hover_text("Remove tag")
+                                        .clicked()
+                                    {
+                                        remove_tag = Some(index);
+                                    }
+                                },
+                            );
+                        });
+                        ui.label(
+                            RichText::new(fit(&format!("  {}", tag.rule()), 215.0, 9.5))
+                                .size(9.5)
+                                .color(palette.dim),
+                        );
+                    }
+                    if !app.tags.full() && ui.small_button("+ Add tag").clicked() {
+                        add_tag = true;
+                    }
+
                     if let Some(path) = scan_request {
                         app.request_scan(path);
                     }
                 });
         });
+
+    if let Some(index) = remove_tag {
+        app.remove_tag(index);
+    }
+    if add_tag {
+        app.tag_dialog = Some(TagDialog::new());
+    }
 }
 
 pub fn details(app: &mut App, ui: &mut egui::Ui) {
@@ -374,25 +506,40 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
         return;
     }
     let palette = app.palette;
-    let filter_active = !app.filter.is_empty();
+    let active = app.active;
+    let focus = app.views[active].focus;
+    let selected = app.views[active].selected;
+    let filter_active = app.views[active].filter_active();
+    let focus_tags = app.tag_hits.get(focus as usize).copied().unwrap_or(0);
+    let tag_list: Vec<(String, u32)> = app
+        .tags
+        .tags
+        .iter()
+        .map(|tag| (tag.label.clone(), tag.color))
+        .collect();
 
     let (focus_name, focus_path, focus_size, focus_files, focus_dirs, children) = {
         let tree = app.tree.as_ref().expect("checked above");
-        let node = tree.node(app.focus);
+        let node = tree.node(focus);
+        let filtered = &app.views[active].filtered;
         let mut children: Vec<(NodeId, String, u64, Color32, bool, u64)> = tree
-            .children(app.focus)
+            .children(focus)
             .iter()
             .filter_map(|id| {
                 let child = tree.node(*id);
                 let weight = if filter_active {
-                    app.filtered.get(*id as usize).copied().unwrap_or(0)
+                    filtered.get(*id as usize).copied().unwrap_or(0)
                 } else {
                     child.size
                 };
                 if weight == 0 {
                     return None;
                 }
-                let color = if child.is_dir() {
+                let mask = app.tag_hits.get(*id as usize).copied().unwrap_or(0);
+                let color = if mask != 0 {
+                    let index = mask.trailing_zeros() as usize;
+                    packed(tag_list.get(index).map(|t| t.1).unwrap_or(0))
+                } else if child.is_dir() {
                     palette.dir_header
                 } else {
                     palette.category(child.category)
@@ -411,7 +558,7 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
         children.truncate(200);
         (
             node.name.clone(),
-            tree.path_string(app.focus),
+            tree.path_string(focus),
             node.size,
             node.files,
             node.dirs,
@@ -424,12 +571,13 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
         .iter()
         .filter_map(|id| {
             let node = app.tree.as_ref()?.node(*id);
-            Some((
-                *id,
-                node.name.clone(),
-                node.size,
-                palette.category(node.category),
-            ))
+            let mask = app.tag_hits.get(*id as usize).copied().unwrap_or(0);
+            let color = if mask != 0 {
+                packed(tag_list.get(mask.trailing_zeros() as usize)?.1)
+            } else {
+                palette.category(node.category)
+            };
+            Some((*id, node.name.clone(), node.size, color))
         })
         .collect();
 
@@ -474,6 +622,21 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
                         .size(11.0)
                         .color(palette.dim),
                     );
+                    if focus_tags != 0 {
+                        ui.add_space(6.0);
+                        ui.horizontal_wrapped(|ui| {
+                            for (index, (label, color)) in tag_list.iter().enumerate() {
+                                if focus_tags & (1 << index) == 0 {
+                                    continue;
+                                }
+                                ui.label(
+                                    RichText::new(format!("● {label}"))
+                                        .size(10.5)
+                                        .color(packed(*color)),
+                                );
+                            }
+                        });
+                    }
                     ui.add_space(6.0);
                     ui.separator();
 
@@ -490,7 +653,7 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
                     ui.add_space(2.0);
 
                     let mut action: Option<(NodeId, bool)> = None;
-                    for (id, name, size, color, _is_dir, weight) in &children {
+                    for (id, name, size, color, _is_dir, _weight) in &children {
                         let response = row(
                             ui,
                             *id,
@@ -498,19 +661,13 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
                             human_size(*size),
                             Some(percent(*size, focus_size)),
                             *color,
-                            app.selected == Some(*id),
-                            palette.text,
-                            palette.dim,
+                            selected == Some(*id),
                             palette,
                         );
                         if response.double_clicked() {
                             action = Some((*id, true));
                         } else if response.clicked() {
                             action = Some((*id, false));
-                        }
-                        if filter_active && *weight != *size {
-                            // Filter keeps a subset; show that next to the real size.
-                            let _ = weight;
                         }
                     }
                     if children.is_empty() {
@@ -525,7 +682,7 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
                         if zoom {
                             app.reveal(id);
                         } else {
-                            app.selected = Some(id);
+                            app.views[app.active].selected = Some(id);
                             if let Some(tree) = &app.tree {
                                 if tree.node(id).is_dir() {
                                     app.focus_node(id);
@@ -549,9 +706,7 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
                                 human_size(*size),
                                 None,
                                 *color,
-                                app.selected == Some(*id),
-                                palette.text,
-                                palette.dim,
+                                selected == Some(*id),
                                 palette,
                             )
                             .clicked()
@@ -573,8 +728,6 @@ fn row(
     percent_text: Option<String>,
     swatch: Color32,
     selected: bool,
-    text_color: Color32,
-    dim_color: Color32,
     palette: crate::ui::theme::Palette,
 ) -> egui::Response {
     let width = ui.available_width();
@@ -604,7 +757,7 @@ fn row(
         Align2::LEFT_TOP,
         fit(name, name_width, 11.0),
         FontId::proportional(11.0),
-        text_color,
+        palette.text,
     );
 
     let mut right = size;
@@ -617,7 +770,7 @@ fn row(
         Align2::RIGHT_CENTER,
         right,
         FontId::proportional(10.0),
-        dim_color,
+        palette.dim,
     );
 
     response.on_hover_text(id_hint(name))

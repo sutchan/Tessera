@@ -3,21 +3,27 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use eframe::egui::{self, FontId, Pos2, Rect, RichText, Stroke, StrokeKind};
+use eframe::egui::{self, RichText, Stroke};
 
 use spacehound::filter::{filtered_sizes, Filter};
-use spacehound::format::{human_count, human_duration, human_size, percent};
+use spacehound::format::{human_count, human_duration, human_size};
 use spacehound::model::{NodeId, Tree};
 use spacehound::scanner::{Progress, ScanOptions, ScanResult, Scanner};
+use spacehound::tags::{self, Tag, TagSet};
 
 use crate::fonts;
-use crate::ui::dialogs::{ExportDialog, ExportKind, Picker};
+use crate::ui::dialogs::{ExportDialog, ExportKind, Picker, TagDialog};
 use crate::ui::panels;
+use crate::ui::panes;
 use crate::ui::text::{fit, shorten};
 use crate::ui::theme::{self, Palette, ThemeMode};
-use crate::ui::treemap_view::{self, DrawnTile, Input};
+use crate::ui::treemap_view::DrawnTile;
 
-pub fn run(start_path: Option<PathBuf>, shot_path: Option<PathBuf>) -> eframe::Result {
+pub fn run(
+    start_path: Option<PathBuf>,
+    shot_path: Option<PathBuf>,
+    views: usize,
+) -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1280.0, 820.0])
@@ -36,7 +42,12 @@ pub fn run(start_path: Option<PathBuf>, shot_path: Option<PathBuf>) -> eframe::R
         options,
         Box::new(
             move |cc| -> Result<Box<dyn eframe::App>, Box<dyn std::error::Error + Send + Sync>> {
-                Ok(Box::new(App::new(cc, start.clone(), shot_path.clone())))
+                Ok(Box::new(App::new(
+                    cc,
+                    start.clone(),
+                    shot_path.clone(),
+                    views,
+                )))
             },
         ),
     )
@@ -95,6 +106,86 @@ impl DiskInfo {
     }
 }
 
+/// How many treemap views share the scan at once.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ViewLayout {
+    One,
+    Two,
+    Quad,
+}
+
+impl ViewLayout {
+    pub const ALL: [ViewLayout; 3] = [ViewLayout::One, ViewLayout::Two, ViewLayout::Quad];
+
+    pub fn count(self) -> usize {
+        match self {
+            ViewLayout::One => 1,
+            ViewLayout::Two => 2,
+            ViewLayout::Quad => 4,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            ViewLayout::One => "1",
+            ViewLayout::Two => "2",
+            ViewLayout::Quad => "4",
+        }
+    }
+
+    pub fn description(self) -> &'static str {
+        match self {
+            ViewLayout::One => "Single view",
+            ViewLayout::Two => "Two views side by side",
+            ViewLayout::Quad => "Four views in a grid",
+        }
+    }
+
+    pub fn from_count(count: usize) -> Self {
+        match count {
+            0 | 1 => ViewLayout::One,
+            2 | 3 => ViewLayout::Two,
+            _ => ViewLayout::Quad,
+        }
+    }
+}
+
+/// One treemap pane: its own zoom position, filter and selection, sharing the
+/// single scanned tree.
+pub struct View {
+    pub focus: NodeId,
+    pub selected: Option<NodeId>,
+    pub history: Vec<NodeId>,
+    pub filter_text: String,
+    pub filter: Filter,
+    pub filtered: Vec<u64>,
+    filter_key: Option<(u64, String)>,
+    pub tiles: Vec<DrawnTile>,
+    pub hovered: Option<NodeId>,
+    pub depth_limit: u8,
+}
+
+impl View {
+    pub fn new(focus: NodeId) -> Self {
+        Self {
+            focus,
+            selected: None,
+            history: Vec::new(),
+            filter_text: String::new(),
+            filter: Filter::default(),
+            filtered: Vec::new(),
+            filter_key: None,
+            tiles: Vec::new(),
+            hovered: None,
+            depth_limit: 4,
+        }
+    }
+
+    pub fn filter_active(&self) -> bool {
+        !self.filter.is_empty()
+    }
+}
+
 #[cfg(feature = "screenshot")]
 struct ShotState {
     path: PathBuf,
@@ -110,23 +201,19 @@ pub struct App {
     pub path_input: String,
     pub tree: Option<Tree>,
     pub generation: u64,
-    pub focus: NodeId,
-    pub selected: Option<NodeId>,
-    pub history: Vec<NodeId>,
+
+    pub views: Vec<View>,
+    pub active: usize,
+    pub layout: ViewLayout,
 
     pub scanner: Option<Scanner>,
     pub progress: Progress,
     pub pending_scan: Option<PathBuf>,
 
-    pub filter_text: String,
-    pub filter: Filter,
-    pub filtered: Vec<u64>,
-    filter_key: Option<(u64, String)>,
+    pub tags: TagSet,
+    pub tag_hits: Vec<u16>,
+    pub tag_dialog: Option<TagDialog>,
 
-    pub tiles: Vec<DrawnTile>,
-    pub hovered: Option<NodeId>,
-    pub pointer: Option<Pos2>,
-    pub depth_limit: u8,
     pub top_files: Vec<NodeId>,
 
     pub disks: Vec<DiskInfo>,
@@ -146,6 +233,7 @@ impl App {
         cc: &eframe::CreationContext<'_>,
         start_path: Option<PathBuf>,
         shot_path: Option<PathBuf>,
+        view_count: usize,
     ) -> Self {
         fonts::install(&cc.egui_ctx);
         #[cfg(not(feature = "screenshot"))]
@@ -153,6 +241,7 @@ impl App {
 
         let theme = ThemeMode::Dark;
         let palette = Palette::new(theme);
+        let layout = ViewLayout::from_count(view_count);
         let start_dir = start_path
             .clone()
             .filter(|path| path.exists())
@@ -165,20 +254,15 @@ impl App {
             path_input: start_dir.display().to_string(),
             tree: None,
             generation: 0,
-            focus: 0,
-            selected: None,
-            history: Vec::new(),
+            views: (0..layout.count()).map(|_| View::new(0)).collect(),
+            active: 0,
+            layout,
             scanner: None,
             progress: Progress::default(),
             pending_scan: start_path.clone().filter(|path| path.exists()),
-            filter_text: String::new(),
-            filter: Filter::default(),
-            filtered: Vec::new(),
-            filter_key: None,
-            tiles: Vec::new(),
-            hovered: None,
-            pointer: None,
-            depth_limit: 4,
+            tags: TagSet::load_or_default(&tags::config_path()),
+            tag_hits: Vec::new(),
+            tag_dialog: None,
             top_files: Vec::new(),
             disks: DiskInfo::list(),
             picker_open: false,
@@ -207,7 +291,39 @@ impl App {
         if let Some(path) = start_path {
             app.path_input = path.display().to_string();
         }
+        if app.tags.is_empty() {
+            // Persist the starter tags once so the file can be edited by hand.
+            let _ = app.tags.save(&tags::config_path());
+        }
         app
+    }
+
+    // ----- views --------------------------------------------------------
+
+    pub fn view(&self) -> &View {
+        &self.views[self.active]
+    }
+
+    pub fn set_layout(&mut self, layout: ViewLayout) {
+        if self.layout == layout {
+            return;
+        }
+        self.layout = layout;
+        let focus = self.tree.as_ref().map(|tree| tree.root).unwrap_or(0);
+        while self.views.len() < layout.count() {
+            self.views.push(View::new(focus));
+        }
+        if self.active >= layout.count() {
+            self.active = 0;
+        }
+    }
+
+    pub fn set_view(&mut self, index: usize) -> bool {
+        if index < self.views.len() && index < self.layout.count() && self.active != index {
+            self.active = index;
+            return true;
+        }
+        false
     }
 
     // ----- scanning -----------------------------------------------------
@@ -300,14 +416,12 @@ impl App {
         let size = tree.total_size();
         let files = tree.total_files();
         let cancelled = tree.cancelled;
-        self.focus = tree.root;
-        self.selected = None;
-        self.history.clear();
-        self.hovered = None;
-        self.tiles.clear();
-        self.filter_key = None;
+        let root = tree.root;
+        self.views = (0..self.layout.count()).map(|_| View::new(root)).collect();
+        self.active = 0;
         self.top_files = tree.largest_files(18);
         self.tree = Some(tree);
+        self.recompute_tags();
 
         let mut message = format!(
             "Scanned {} — {} in {} files ({})",
@@ -322,33 +436,81 @@ impl App {
         self.status = Some((message, Instant::now()));
     }
 
+    // ----- tags ---------------------------------------------------------
+
+    pub fn recompute_tags(&mut self) {
+        self.tag_hits = match &self.tree {
+            Some(tree) => self.tags.hits(tree),
+            None => Vec::new(),
+        };
+    }
+
+    pub fn add_tag(&mut self, dialog: &TagDialog) -> Result<(), String> {
+        if self.tags.full() {
+            return Err(format!(
+                "At most {} tags — remove one first.",
+                tags::MAX_TAGS
+            ));
+        }
+        let tag = Tag::new(dialog.label.trim(), dialog.color, &dialog.rule);
+        if dialog.label.trim().is_empty() {
+            return Err("Give the tag a short name.".to_string());
+        }
+        if tag.rule().is_empty() {
+            return Err("A tag needs a filter rule, e.g. name:cache or type:video.".to_string());
+        }
+        if !self.tags.add(tag) {
+            return Err("That tag could not be added.".to_string());
+        }
+        self.persist_tags();
+        self.recompute_tags();
+        Ok(())
+    }
+
+    pub fn remove_tag(&mut self, index: usize) {
+        self.tags.remove(index);
+        self.persist_tags();
+        self.recompute_tags();
+    }
+
+    fn persist_tags(&mut self) {
+        if let Err(err) = self.tags.save(&tags::config_path()) {
+            self.set_status(format!("Could not save tags: {err}"));
+        }
+    }
+
     // ----- navigation ---------------------------------------------------
 
     pub fn focus_node(&mut self, id: NodeId) {
-        if id == self.focus {
+        if id == self.view().focus {
             return;
         }
         if self.tree.is_some() {
-            self.history.push(self.focus);
-            self.focus = id;
-            self.selected = None;
-            self.hovered = None;
+            let index = self.active;
+            let view = &mut self.views[index];
+            view.history.push(view.focus);
+            view.focus = id;
+            view.selected = None;
+            view.hovered = None;
         }
     }
 
     pub fn go_up(&mut self) {
         let Some(tree) = &self.tree else { return };
-        if let Some(parent) = tree.node(self.focus).parent {
+        let focus = self.view().focus;
+        if let Some(parent) = tree.node(focus).parent {
             self.focus_node(parent);
         }
     }
 
     pub fn go_back(&mut self) {
-        if let Some(previous) = self.history.pop() {
+        let index = self.active;
+        let view = &mut self.views[index];
+        if let Some(previous) = view.history.pop() {
             if self.tree.is_some() {
-                self.focus = previous;
-                self.selected = None;
-                self.hovered = None;
+                view.focus = previous;
+                view.selected = None;
+                view.hovered = None;
             }
         }
     }
@@ -358,7 +520,8 @@ impl App {
         if !tree.node(id).is_dir() {
             if let Some(parent) = tree.node(id).parent {
                 self.focus_node(parent);
-                self.selected = Some(id);
+                let index = self.active;
+                self.views[index].selected = Some(id);
                 return;
             }
         }
@@ -368,26 +531,35 @@ impl App {
     // ----- filters ------------------------------------------------------
 
     pub fn apply_filter(&mut self) {
-        self.filter = Filter::parse(&self.filter_text);
-        self.filter_key = None;
+        let text = self.view().filter_text.clone();
+        let filter = Filter::parse(&text);
+        let index = self.active;
+        let view = &mut self.views[index];
+        view.filter = filter;
+        view.filter_key = None;
     }
 
     pub fn clear_filter(&mut self) {
-        self.filter_text.clear();
+        let index = self.active;
+        self.views[index].filter_text.clear();
         self.apply_filter();
     }
 
-    fn ensure_filtered(&mut self) {
-        let key = (self.generation, self.filter_text.clone());
-        if self.filter_key.as_ref() == Some(&key) {
+    fn ensure_filtered(&mut self, index: usize) {
+        let generation = self.generation;
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        if index >= self.views.len() {
             return;
         }
-        if let Some(tree) = &self.tree {
-            self.filtered = filtered_sizes(tree, &self.filter);
-        } else {
-            self.filtered.clear();
+        let view = &mut self.views[index];
+        let key = (generation, view.filter_text.clone());
+        if view.filter_key.as_ref() == Some(&key) {
+            return;
         }
-        self.filter_key = Some(key);
+        view.filtered = filtered_sizes(tree, &view.filter);
+        view.filter_key = Some(key);
     }
 
     // ----- status -------------------------------------------------------
@@ -414,6 +586,7 @@ impl App {
 
     fn handle_keys(&mut self, ctx: &egui::Context) {
         let typing = ctx.egui_wants_keyboard_input();
+        let mut layout_request: Option<ViewLayout> = None;
         ctx.input_mut(|input| {
             if input.key_pressed(egui::Key::F5) {
                 self.rescan();
@@ -421,7 +594,19 @@ impl App {
             if input.modifiers.command && input.key_pressed(egui::Key::O) {
                 self.open_picker();
             }
+            if input.modifiers.command {
+                if input.key_pressed(egui::Key::Num1) {
+                    layout_request = Some(ViewLayout::One);
+                } else if input.key_pressed(egui::Key::Num2) {
+                    layout_request = Some(ViewLayout::Two);
+                } else if input.key_pressed(egui::Key::Num4) {
+                    layout_request = Some(ViewLayout::Quad);
+                }
+            }
         });
+        if let Some(layout) = layout_request {
+            self.set_layout(layout);
+        }
         if typing {
             return;
         }
@@ -449,7 +634,7 @@ impl App {
         let Some(tree) = &self.tree else {
             return Err("There is nothing to export yet.".to_string());
         };
-        let min_size = self.filter.min_size.unwrap_or(0);
+        let min_size = self.view().filter.min_size.unwrap_or(0);
         let options = spacehound::export::ExportOptions {
             max_depth: None,
             min_size,
@@ -472,7 +657,10 @@ impl App {
     }
 
     fn draw_center(&mut self, ui: &mut egui::Ui) {
-        self.ensure_filtered();
+        let visible = self.layout.count().min(self.views.len());
+        for index in 0..visible {
+            self.ensure_filtered(index);
+        }
         let palette = self.palette;
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE.fill(palette.panel).inner_margin(8.0))
@@ -486,143 +674,8 @@ impl App {
                     self.empty_state(ui);
                     return;
                 }
-                let size = ui.available_size();
-                let (response, painter) = ui.allocate_painter(size, egui::Sense::click());
-                painter.rect_filled(response.rect, 0.0, palette.canvas);
-                self.paint_treemap(ui, &painter, response.rect, &response);
+                panes::show(self, ui);
             });
-    }
-
-    fn paint_treemap(
-        &mut self,
-        ui: &mut egui::Ui,
-        painter: &egui::Painter,
-        area: Rect,
-        response: &egui::Response,
-    ) {
-        let Some(tree) = &self.tree else { return };
-        let filter_active = !self.filter.is_empty();
-        let input = Input {
-            tree,
-            filtered: &self.filtered,
-            filter_active,
-            focus: self.focus,
-            depth_limit: self.depth_limit,
-        };
-        let mut tiles = std::mem::take(&mut self.tiles);
-        treemap_view::draw(painter, area, &self.palette, &input, &mut tiles);
-        self.tiles = tiles;
-
-        let pointer = ui
-            .input(|input| input.pointer.hover_pos())
-            .filter(|pos| area.contains(*pos));
-        self.pointer = pointer;
-        let hovered = pointer.and_then(|pos| {
-            self.tiles
-                .iter()
-                .rev()
-                .find(|tile| tile.rect.contains(pos))
-                .map(|tile| tile.id)
-        });
-        self.hovered = hovered;
-
-        let focus_size = tree.node(self.focus).size;
-        let enter = response.double_clicked()
-            && hovered
-                .map(|id| tree.node(id).is_dir() && id != self.focus)
-                .unwrap_or(false);
-        let single_click = response.clicked() && !response.double_clicked();
-
-        if let Some(id) = hovered {
-            if let Some(tile) = self.tiles.iter().rev().find(|tile| tile.id == id).copied() {
-                painter.rect_filled(tile.rect, 1.0, self.palette.hover_fill);
-                treemap_view::outline(painter, tile.rect, self.palette.hover_stroke, 1.5);
-            }
-            if tree.node(id).is_dir() {
-                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
-            }
-        }
-        if let Some(id) = self.selected {
-            if let Some(tile) = self.tiles.iter().rev().find(|tile| tile.id == id).copied() {
-                treemap_view::outline(painter, tile.rect, self.palette.selected, 2.0);
-            }
-        }
-
-        if enter {
-            if let Some(id) = hovered {
-                self.focus_node(id);
-            }
-        } else if single_click {
-            self.selected = hovered;
-        }
-
-        if let (Some(id), Some(pos)) = (hovered, pointer) {
-            self.paint_tooltip(painter, area, id, pos, focus_size, filter_active);
-        }
-    }
-
-    fn paint_tooltip(
-        &self,
-        painter: &egui::Painter,
-        area: Rect,
-        id: NodeId,
-        pointer: Pos2,
-        focus_size: u64,
-        filter_active: bool,
-    ) {
-        let Some(tree) = &self.tree else { return };
-        let node = tree.node(id);
-        let palette = self.palette;
-        let path = tree.path_string(id);
-        let mut lines = vec![fit(&path, 460.0, 11.5)];
-        if node.is_dir() {
-            lines.push(format!(
-                "{}  ·  {} of view  ·  {} files in {} folders",
-                human_size(node.size),
-                percent(node.size, focus_size),
-                human_count(node.files),
-                human_count(node.dirs)
-            ));
-            lines.push("Double-click to zoom in".to_string());
-        } else {
-            lines.push(format!(
-                "{}  ·  {} of view  ·  {}",
-                human_size(node.size),
-                percent(node.size, focus_size),
-                node.category.label()
-            ));
-        }
-        if filter_active {
-            let kept = self.filtered.get(id as usize).copied().unwrap_or(0);
-            if kept != node.size {
-                lines.push(format!("Filter keeps {}", human_size(kept)));
-            }
-        }
-
-        let galley = painter.layout(
-            lines.join("\n"),
-            FontId::proportional(11.5),
-            palette.text,
-            460.0,
-        );
-        let size = galley.size() + egui::vec2(16.0, 12.0);
-        let mut position = pointer + egui::vec2(16.0, 18.0);
-        if position.x + size.x > area.right() {
-            position.x = (pointer.x - size.x - 16.0).max(area.left() + 4.0);
-        }
-        if position.y + size.y > area.bottom() {
-            position.y = (area.bottom() - size.y - 6.0).max(area.top() + 4.0);
-        }
-        let rect = Rect::from_min_size(position, size);
-        painter.rect_filled(rect.translate(egui::vec2(2.0, 3.0)), 6.0, palette.shadow);
-        painter.rect_filled(rect, 6.0, palette.panel);
-        painter.rect_stroke(
-            rect,
-            6.0,
-            Stroke::new(1.0, palette.border),
-            StrokeKind::Inside,
-        );
-        painter.galley(rect.min + egui::vec2(8.0, 6.0), galley, palette.text);
     }
 
     fn empty_state(&mut self, ui: &mut egui::Ui) {
@@ -729,6 +782,13 @@ impl App {
 
     fn draw_status(&mut self, ui: &mut egui::Ui) {
         let palette = self.palette;
+        let tiles: usize = self
+            .layout
+            .count()
+            .min(self.views.len())
+            .checked_sub(1)
+            .map(|last| self.views[..=last].iter().map(|v| v.tiles.len()).sum())
+            .unwrap_or(0);
         let mut toggle_theme = false;
         egui::Panel::bottom("status")
             .exact_size(28.0)
@@ -776,7 +836,7 @@ impl App {
                                 "{} v{}  ·  {} tiles",
                                 spacehound::APP_NAME,
                                 env!("CARGO_PKG_VERSION"),
-                                self.tiles.len()
+                                tiles
                             ))
                             .size(11.0)
                             .color(palette.dim),
@@ -836,7 +896,10 @@ impl App {
                 ui.label(RichText::new("Mouse").strong());
                 ui.label("Single click selects · double-click a folder to zoom in · hover for details");
                 ui.label(RichText::new("Keyboard").strong());
-                ui.label("Backspace / Esc: up one level · F5: rescan · Ctrl+O: choose a folder");
+                ui.label(
+                    "Backspace / Esc: up one level · F5: rescan · Ctrl+O: choose a folder · \
+                     Ctrl+1 / Ctrl+2 / Ctrl+4: one, two or four views",
+                );
                 ui.add_space(10.0);
                 ui.label(RichText::new("Filters").strong());
                 ui.label(
@@ -845,6 +908,13 @@ impl App {
                     )
                     .monospace()
                     .size(11.5),
+                );
+                ui.add_space(10.0);
+                ui.label(RichText::new("Color tags").strong());
+                ui.label(
+                    "Add a tag with a filter rule: matching files take its color, folders get a \
+                     colored strip when tagged content lives inside. Saved to the platform \
+                     config folder.",
                 );
                 ui.add_space(10.0);
                 ui.label(
@@ -910,6 +980,7 @@ impl eframe::App for App {
 
         crate::ui::dialogs::picker(self, &ctx);
         crate::ui::dialogs::export(self, &ctx);
+        crate::ui::dialogs::tag_editor(self, &ctx);
         self.draw_help(&ctx);
         self.draw_overlays(&ctx);
         self.handle_shot(&ctx);

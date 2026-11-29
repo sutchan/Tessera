@@ -42,7 +42,6 @@ pub struct Palette {
     pub hover_stroke: Color32,
     pub selected: Color32,
     pub error: Color32,
-    pub shadow: Color32,
     categories: [Color32; 9],
 }
 
@@ -65,7 +64,6 @@ impl Palette {
                 hover_stroke: rgb(0xff, 0xd7, 0x8a),
                 selected: rgb(0xff, 0xc2, 0x4b),
                 error: rgb(0xf0, 0x6a, 0x6a),
-                shadow: Color32::from_black_alpha(0x90),
                 categories: [
                     rgb(0xd9, 0xa4, 0x41), // images
                     rgb(0x8b, 0x6c, 0xf0), // video
@@ -94,7 +92,6 @@ impl Palette {
                 hover_stroke: rgb(0xd4, 0x8a, 0x12),
                 selected: rgb(0xd9, 0x77, 0x06),
                 error: rgb(0xc0, 0x39, 0x2b),
-                shadow: Color32::from_black_alpha(0x40),
                 categories: [
                     rgb(0xd9, 0x9a, 0x2b), // images
                     rgb(0x6b, 0x4f, 0xd8), // video

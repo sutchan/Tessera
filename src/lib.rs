@@ -8,6 +8,7 @@ pub mod filter;
 pub mod format;
 pub mod model;
 pub mod scanner;
+pub mod tags;
 pub mod treemap;
 
 /// Product name, used in window titles and report headers.

@@ -36,13 +36,17 @@ fn main() -> ExitCode {
                 ExitCode::from(code as u8)
             }
         }
-        cli::Command::Gui { path, shot } => run_gui(path, shot),
+        cli::Command::Gui { path, shot, views } => run_gui(path, shot, views),
     }
 }
 
 #[cfg(feature = "gui")]
-fn run_gui(path: Option<std::path::PathBuf>, shot: Option<std::path::PathBuf>) -> ExitCode {
-    match app::run(path, shot) {
+fn run_gui(
+    path: Option<std::path::PathBuf>,
+    shot: Option<std::path::PathBuf>,
+    views: usize,
+) -> ExitCode {
+    match app::run(path, shot, views) {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
             eprintln!("error: could not start the GUI: {err}");
@@ -52,7 +56,11 @@ fn run_gui(path: Option<std::path::PathBuf>, shot: Option<std::path::PathBuf>) -
 }
 
 #[cfg(not(feature = "gui"))]
-fn run_gui(_path: Option<std::path::PathBuf>, _shot: Option<std::path::PathBuf>) -> ExitCode {
+fn run_gui(
+    _path: Option<std::path::PathBuf>,
+    _shot: Option<std::path::PathBuf>,
+    _views: usize,
+) -> ExitCode {
     eprintln!(
         "This build has no GUI. Use `spacehound scan <PATH>` or rebuild with `--features gui`."
     );

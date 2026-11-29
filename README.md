@@ -2,13 +2,18 @@
 
 **Sniff out lost disk space.**
 
-A cross-platform disk space analyzer in Rust, inspired by [SpaceSniffer](https://www.uderzo.it/main_products/space_sniffer/index.html). Every file and folder becomes a rectangle whose area is proportional to the bytes it holds, so a glance tells you where the space went. Click a folder to zoom in, filter the tree, and export a report — all locally, with no indexing service and no telemetry.
+A cross-platform disk space analyzer in Rust, inspired by [SpaceSniffer](https://www.uderzo.it/main_products/space_sniffer/index.html). Every file and folder becomes a rectangle whose area is proportional to the bytes it holds, so a glance tells you where the space went. Colour-tag what matters, open up to four views on one scan, filter the tree, and export a report — all locally, with no indexing service and no telemetry.
 
 ![SpaceHound scanning C:\Windows\System32](docs/preview.png)
 
+Four views over the same scan, with colour tags painting the DLLs blue:
+
+![Four views and colour tags](docs/preview-views.png)
+
 ## Why another disk analyzer?
 
-- **One scan, many views.** The tree, the details pane and the largest-files list all read from the same in-memory snapshot.
+- **One scan, many views.** Up to four treemap panes share the same scan, each with its own zoom position, filter and depth. The details pane and largest-files list read from the same in-memory snapshot.
+- **Colour tags.** Give a filter rule a colour (`*.dll`, `type:video`, `name:cache`, `>500mb`) and matching files are painted with it; folders get a strip when tagged content lives inside.
 - **Filters keep the picture honest.** Folder areas are recomputed from the files that survive the filter, so a filtered treemap still adds up.
 - **Fast on real disks.** Directory listings are split recursively across a rayon pool; a million-entry tree is built without a global lock per file.
 - **Works over SSH.** `spacehound scan` prints a report and writes JSON/CSV without opening a window.
@@ -46,7 +51,15 @@ cargo build --release --no-default-features
 spacehound                     # open the GUI at your home folder
 spacehound ~/Downloads         # open the GUI at a path
 spacehound D:\                 # Windows volume
+spacehound --views 4 ~/Pictures   # four treemap panes on one scan
 ```
+
+GUI options:
+
+| Option | Meaning |
+|--------|---------|
+| `--shot <FILE>` | Render one frame, write a PNG and exit |
+| `--views <N>` | Open with N views (1, 2 or 4; default 1) |
 
 Headless scan:
 
@@ -70,10 +83,12 @@ spacehound scan C:\ --min-size 10mb --depth 4 --threads 8
 ### Interface
 
 - **Treemap** — click selects, double-click a folder zooms in, `Backspace`/`Esc` goes up, `F5` rescans, `Ctrl+O` opens the folder picker.
-- **Breadcrumbs** — jump back to any ancestor, with `Back`/`Up`/`Rescan` next to it.
-- **Filter box** — see the syntax below; `Depth` controls how many levels the treemap draws.
-- **Left sidebar** — volumes with usage bars, scan summary, file-type legend.
-- **Right sidebar** — details of the focused folder, its contents, and the largest files in the scan.
+- **Views** — toolbar `1` / `2` / `4` (or `Ctrl+1` / `Ctrl+2` / `Ctrl+4`) splits the treemap; click a pane to make it active, then zoom and filter it independently. `--views N` opens with that layout.
+- **Colour tags** — left sidebar, `+ Add tag`: name it, type a filter rule and pick a colour. Files take the colour, folders show a strip, details list the tags. Saved as `tags.txt` in the platform config folder; up to 8 tags.
+- **Breadcrumbs** — jump back to any ancestor, with `Back`/`Up`/`Rescan` next to it. They follow the active pane.
+- **Filter box** — see the syntax below; `Depth` controls how many levels the treemap draws. Both apply to the active view.
+- **Left sidebar** — volumes with usage bars, scan summary, file-type legend, colour tags.
+- **Right sidebar** — details of the focused folder, its tags, contents, and the largest files in the scan.
 - **Drag and drop** — drop a folder anywhere in the window to scan it.
 - **Exports** — JSON or CSV from the toolbar, path editable, errors shown in the dialog.
 
@@ -102,6 +117,7 @@ src/
 ├── scanner.rs        parallel scanner, progress, cancellation
 ├── treemap.rs        squarified layout (Bruls/Huizing/van Wijk)
 ├── filter.rs         query parser + filtered sizes
+├── tags.rs           colour-tag rules, subtree bitmasks, text persistence
 ├── export.rs         streamed JSON / CSV / text report
 ├── format.rs         human sizes, counts, durations
 ├── fonts.rs          cross-platform CJK font lookup
@@ -109,8 +125,9 @@ src/
 └── ui/
     ├── theme.rs      dark/light palettes
     ├── panels.rs     toolbar, breadcrumbs, filter bar, sidebars
+    ├── panes.rs      view layouts, per-pane header, interaction, tooltip
     ├── treemap_view.rs  recursive tile painting and labels
-    ├── dialogs.rs    folder picker and export window
+    ├── dialogs.rs    folder picker, export window, tag editor
     └── text.rs       width-aware truncation
 ```
 
@@ -123,7 +140,6 @@ Design notes:
 
 ## Roadmap
 
-- Colour tags and multiple views per scan.
 - NTFS alternate data streams.
 - Scan cache and incremental rescan.
 - Shell context-menu integration.
