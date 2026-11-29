@@ -4,11 +4,11 @@
 
 ## 进行中
 
-- [ ] **CI 首轮全绿**：推送仓库后确认 ubuntu / macos / windows 三个 job 通过，再考虑发版。
+- [ ] **CI 首轮未启动**：远端已推送，但 GitHub 返回 “The job was not started because recent account payments have failed or your spending limit needs to be increased”。需在 GitHub `Billing & plans` 处理付款/额度后重跑；代码本身未在 CI 上失败。
 
 ## 待办
 
-- [ ] 远端仓库创建与推送（仓库保持 Private），配置 CI 徽章。
+- [ ] CI 通过后补状态徽章（仓库仍保持 Private）。
 - [ ] `docs/preview.png` 随 UI 调整更新（`spacehound --shot docs/preview.png <path>`，需 `--features screenshot`）。
 
 ## 后续功能（Phase 2）

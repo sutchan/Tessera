@@ -17,4 +17,6 @@
 - [x] 工程目录归总至 `E:\Github\spacehound`；补齐 `.gitignore`、`LICENSE`（MIT）、`README.md`、`docs/README.zh-CN.md`、`CHANGELOG.md`、`docs/tasks.md`、`docs/tasks-done.md`。
 - [x] 修复本机 MSVC 链接环境：Windows SDK 10 缺失 `kernel32.lib`，改用 NuGet 包 `Microsoft.Windows.SDK.CPP.x64`（10.0.28000.2957）补齐 `LIB`，导入库位于 `C:\Users\Admin\toolchains\winsdk-x64`。
 - [x] 新增 GitHub Actions 三平台 CI（fmt、clippy、core 测试、全量测试、release 构建）。
-- [x] 初始化 git 仓库（`main` 分支），首次提交入库。
+- [x] 初始化 git 仓库（`main` 分支），首次提交 `77c13c1` 入库。
+- [x] 创建 GitHub 私有仓库 `sutchan/spacehound` 并推送 `main`（29 个文件）。
+- [x] 复跑全量测试（31 + 11 项）与 `cargo fmt --check`，均通过。
