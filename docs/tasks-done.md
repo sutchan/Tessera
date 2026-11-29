@@ -1,0 +1,20 @@
+# 已完成任务归档
+
+## 2026-11-29
+
+- [x] 参考 SpaceSniffer 完成产品定义与命名：SpaceHound，crate/bin `spacehound`，标语 “Sniff out lost disk space.”
+- [x] 建立 `lib + bin` 架构：核心逻辑无 GUI 依赖，`gui` feature 默认开启，`screenshot` feature 可选。
+- [x] 实现扫描核心：rayon 递归二分并行、扁平 arena 树、符号链接防护、权限错误计数、取消与实时进度。
+- [x] 实现 squarified treemap 布局（Bruls/Huizing/van Wijk），纯几何输出便于单测。
+- [x] 实现过滤器语法（`>10mb`、`ext:`、`type:`、`name:`、`dir`/`file`、引号短语）与过滤后面积聚合，修正严格大小比较（`>` 不含等值）。
+- [x] 实现流式 JSON / CSV / 终端报告导出，手写转义，不复制百万节点树。
+- [x] 实现 egui 界面：工具栏、面包屑、缩放式下钻、左右信息栏、深浅主题、CJK 字体回退、拖拽打开、扫描浮层。
+- [x] 迁移 GUI 到 egui/eframe 0.37 新 API：`Panel` 统一四边面板、`App::ui` 取代 `App::update`、`egui_wants_keyboard_input`、`Id::unique`。
+- [x] CLI：`spacehound [PATH]`、`spacehound scan <PATH>` 全套选项与单行进度；修复 `--shot` 参数解析。
+- [x] 核心库 31 个单测 + CLI/文本 11 个单测全部通过；`cargo clippy --all-targets -- -D warnings` 与 `cargo fmt --check` 通过。
+- [x] 真实目录验收：扫描 `C:\Windows\System32`（8.8 GB / 19 492 文件）4.9 s 完成，JSON/CSV 导出正常。
+- [x] 应用内自截真实界面图 `docs/preview.png`（1280×820）。
+- [x] 工程目录归总至 `E:\Github\spacehound`；补齐 `.gitignore`、`LICENSE`（MIT）、`README.md`、`docs/README.zh-CN.md`、`CHANGELOG.md`、`docs/tasks.md`、`docs/tasks-done.md`。
+- [x] 修复本机 MSVC 链接环境：Windows SDK 10 缺失 `kernel32.lib`，改用 NuGet 包 `Microsoft.Windows.SDK.CPP.x64`（10.0.28000.2957）补齐 `LIB`，导入库位于 `C:\Users\Admin\toolchains\winsdk-x64`。
+- [x] 新增 GitHub Actions 三平台 CI（fmt、clippy、core 测试、全量测试、release 构建）。
+- [x] 初始化 git 仓库（`main` 分支），首次提交入库。

@@ -1,0 +1,23 @@
+# Rust / Cargo build artifacts
+/target/
+**/*.rs.bk
+
+# Local reports produced by `spacehound scan --json/--csv` defaults
+/spacehound-report-*
+
+# Editor and IDE folders (never commit machine-local settings)
+.vscode/
+.idea/
+.codebuddy/
+.workbuddy/
+.claude/
+.cursor/
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and scratch files
+*.log
+*.tmp
