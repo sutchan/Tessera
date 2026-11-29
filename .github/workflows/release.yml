@@ -42,11 +42,13 @@ jobs:
             libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
 
       - uses: Swatinem/rust-cache@v2
 
       - name: Build
-        run: cargo build --release
+        run: cargo build --release --target ${{ matrix.target }}
 
       - name: Package (Unix)
         if: runner.os != 'Windows'
@@ -54,9 +56,10 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           NAME="spacehound-${VERSION}-${{ matrix.name }}"
           mkdir -p "dist/${NAME}"
-          cp target/release/spacehound "dist/${NAME}/"
+          cp "target/${{ matrix.target }}/release/spacehound" "dist/${NAME}/"
           cp README.md LICENSE CHANGELOG.md "dist/${NAME}/"
           tar -C dist -czf "dist/${NAME}.tar.gz" "${NAME}"
+          (cd dist && shasum -a 256 "${NAME}.tar.gz" > "${NAME}.tar.gz.sha256")
 
       - name: Package (Windows)
         if: runner.os == 'Windows'
@@ -65,9 +68,11 @@ jobs:
           $version = $env:GITHUB_REF_NAME -replace '^v',''
           $name = "spacehound-$version-${{ matrix.name }}"
           New-Item -ItemType Directory -Force -Path "dist/$name" | Out-Null
-          Copy-Item target/release/spacehound.exe "dist/$name/"
+          Copy-Item "target/${{ matrix.target }}/release/spacehound.exe" "dist/$name/"
           Copy-Item README.md, LICENSE, CHANGELOG.md "dist/$name/"
           Compress-Archive -Path "dist/$name" -DestinationPath "dist/$name.zip"
+          $hash = (Get-FileHash "dist/$name.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  $name.zip" | Set-Content "dist/$name.zip.sha256"
 
       - uses: actions/upload-artifact@v4
         with:

@@ -1,7 +1,7 @@
 # SpaceHound 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)。
-> 最后更新：2026-11-29 22:32（Asia/Shanghai）
+> 最后更新：2026-11-30（Asia/Shanghai）
 
 ## 进行中
 
@@ -15,7 +15,9 @@
 
 ## 已完成（本轮归档摘要）
 
-0.3.0 的交付、验证与发布已全部完成并迁入 [tasks-done.md](tasks-done.md)：HTML 可视化报告、文件管理器联动、大目录布局缓存、NTFS ADS 统计、扫描缓存与持久化快照、可读时间格式、0.3.0 文档与截图、三平台 CI 与 Release 发布。
+0.3.0 的交付、验证与发布已全部完成并迁入 [tasks-done.md](tasks-done.md)。
+
+0.4.0 代码整治（2026-11-30）已完成：修复 JSON/过滤/树图/空目录/快照/扫描线程等缺陷，拆分全部超过 200 行的源文件，补充语义化 ID、回归测试、MSRV 与发布校验，文档与版本号同步；详细记录见归档。
 
 - Release：[SpaceHound 0.3.0](https://github.com/sutchan/spacehound/releases/tag/v0.3.0)
 - 发布提交：`c1af52c`（tag `v0.3.0`）；其后 `main` 仅有任务文档与下载链接更新。

@@ -1,0 +1,161 @@
+use std::path::PathBuf;
+
+use spacehound::filter::Filter;
+use spacehound::model::NodeId;
+
+use crate::ui::treemap_view::DrawnTile;
+
+#[derive(Clone)]
+pub struct DiskInfo {
+    pub label: String,
+    pub mount: PathBuf,
+    pub total: u64,
+    pub free: u64,
+    pub removable: bool,
+    pub kind: String,
+}
+
+impl DiskInfo {
+    pub fn list() -> Vec<Self> {
+        let mut out = Vec::new();
+        if let Ok(disks) = sysinfo::Disks::new_with_refreshed_list() {
+            for disk in &disks {
+                let total = disk.total_space();
+                if total == 0 {
+                    continue;
+                }
+                let mount = disk.mount_point().to_path_buf();
+                let name = disk.name().to_string_lossy().trim().to_string();
+                out.push(Self {
+                    label: if name.is_empty() {
+                        mount.display().to_string()
+                    } else {
+                        name
+                    },
+                    mount,
+                    total,
+                    free: disk.available_space(),
+                    removable: disk.is_removable(),
+                    kind: format!("{:?}", disk.kind()),
+                });
+            }
+        }
+        out.sort_by(|a, b| a.mount.cmp(&b.mount));
+        out.dedup_by(|a, b| a.mount == b.mount);
+        out
+    }
+
+    pub fn used(&self) -> u64 {
+        self.total.saturating_sub(self.free)
+    }
+
+    pub fn used_fraction(&self) -> f32 {
+        if self.total == 0 {
+            0.0
+        } else {
+            (self.used() as f64 / self.total as f64) as f32
+        }
+    }
+}
+
+/// How many treemap views share the scan at once.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ViewLayout {
+    One,
+    Two,
+    Quad,
+}
+
+impl ViewLayout {
+    pub const ALL: [ViewLayout; 3] = [ViewLayout::One, ViewLayout::Two, ViewLayout::Quad];
+
+    pub fn count(self) -> usize {
+        match self {
+            ViewLayout::One => 1,
+            ViewLayout::Two => 2,
+            ViewLayout::Quad => 4,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            ViewLayout::One => "1",
+            ViewLayout::Two => "2",
+            ViewLayout::Quad => "4",
+        }
+    }
+
+    pub fn description(self) -> &'static str {
+        match self {
+            ViewLayout::One => "Single view",
+            ViewLayout::Two => "Two views side by side",
+            ViewLayout::Quad => "Four views in a grid",
+        }
+    }
+
+    pub fn from_count(count: usize) -> Self {
+        match count {
+            0 | 1 => ViewLayout::One,
+            2 | 3 => ViewLayout::Two,
+            _ => ViewLayout::Quad,
+        }
+    }
+}
+
+/// One treemap pane: its own zoom position, filter and selection, sharing the
+/// single scanned tree.
+pub struct View {
+    pub focus: NodeId,
+    pub selected: Option<NodeId>,
+    pub history: Vec<NodeId>,
+    pub filter_text: String,
+    pub filter: Filter,
+    pub filtered: Vec<u64>,
+    pub(crate) filter_key: Option<(u64, String)>,
+    pub tiles: Vec<DrawnTile>,
+    pub layout_key: Option<LayoutKey>,
+    pub layout_stats: crate::ui::treemap_view::LayoutStats,
+    pub hovered: Option<NodeId>,
+    pub depth_limit: u8,
+}
+
+/// Everything that makes tile rectangles stale. Hover, selection and colours
+/// deliberately do not appear here: they are painted on top of cached tiles.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayoutKey {
+    pub generation: u64,
+    pub focus: NodeId,
+    pub depth_limit: u8,
+    pub area: (i32, i32, i32, i32),
+    pub filter: String,
+}
+
+impl View {
+    pub fn new(focus: NodeId) -> Self {
+        Self {
+            focus,
+            selected: None,
+            history: Vec::new(),
+            filter_text: String::new(),
+            filter: Filter::default(),
+            filtered: Vec::new(),
+            filter_key: None,
+            tiles: Vec::new(),
+            layout_key: None,
+            layout_stats: crate::ui::treemap_view::LayoutStats::default(),
+            hovered: None,
+            depth_limit: 4,
+        }
+    }
+
+    pub fn filter_active(&self) -> bool {
+        !self.filter.is_empty()
+    }
+}
+
+#[cfg(feature = "screenshot")]
+pub(crate) struct ShotState {
+    pub(crate) path: PathBuf,
+    pub(crate) requested: bool,
+    pub(crate) done: std::sync::Arc<std::sync::atomic::AtomicBool>,
+}

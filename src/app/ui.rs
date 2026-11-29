@@ -1,0 +1,135 @@
+use super::*;
+
+use eframe::egui::{self, RichText, Stroke};
+
+use spacehound::format::{human_count, human_duration, human_size};
+
+use crate::ui::panels;
+use crate::ui::panes;
+use crate::ui::text::fit;
+
+impl App {
+    pub(crate) fn draw_center(&mut self, ui: &mut egui::Ui) {
+        let visible = self.layout.count().min(self.views.len());
+        for index in 0..visible {
+            self.ensure_filtered(index);
+        }
+        let palette = self.palette;
+        egui::CentralPanel::default()
+            .frame(egui::Frame::NONE.fill(palette.panel).inner_margin(8.0))
+            .show(ui, |ui| {
+                panels::breadcrumbs(self, ui);
+                ui.add_space(3.0);
+                panels::filter_bar(self, ui);
+                ui.add_space(5.0);
+
+                if self.tree.is_none() {
+                    self.empty_state(ui);
+                    return;
+                }
+                panes::show(self, ui);
+            });
+    }
+
+    pub(crate) fn empty_state(&mut self, ui: &mut egui::Ui) {
+        let palette = self.palette;
+        let height = ui.available_height();
+        ui.allocate_ui_with_layout(
+            egui::vec2(ui.available_width(), height),
+            egui::Layout::top_down(egui::Align::Center),
+            |ui| {
+                ui.add_space((height * 0.16).max(12.0));
+                ui.label(
+                    RichText::new("Sniff out what is using your disk")
+                        .size(25.0)
+                        .strong()
+                        .color(palette.accent),
+                );
+                ui.add_space(6.0);
+                ui.label(
+                    RichText::new("Drop a folder anywhere in this window, or start from a volume.")
+                        .size(13.0)
+                        .color(palette.dim),
+                );
+                ui.add_space(18.0);
+                ui.horizontal(|ui| {
+                    ui.add_space(ui.available_width() / 2.0 - 150.0);
+                    if ui.button("Scan home folder").clicked() {
+                        self.path_input = home_dir().display().to_string();
+                        self.request_scan(home_dir());
+                    }
+                    if ui.button("Choose folder…").clicked() {
+                        self.open_picker();
+                    }
+                });
+                ui.add_space(26.0);
+                ui.label(
+                    RichText::new(
+                        "Everything stays local: one scan, one window, no indexing service.",
+                    )
+                    .size(11.5)
+                    .color(palette.dim),
+                );
+            },
+        );
+    }
+
+    pub(crate) fn draw_overlays(&mut self, ctx: &egui::Context) {
+        if self.scanner.is_none() {
+            return;
+        }
+        let palette = self.palette;
+        let progress = self.progress.clone();
+        egui::Area::new(egui::Id::unique("scan-overlay"))
+            .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-18.0, -42.0))
+            .order(egui::Order::Foreground)
+            .show(ctx, |ui| {
+                egui::Frame::NONE
+                    .fill(palette.panel)
+                    .stroke(Stroke::new(1.0, palette.border))
+                    .corner_radius(8)
+                    .inner_margin(10.0)
+                    .show(ui, |ui| {
+                        ui.set_width(330.0);
+                        ui.horizontal(|ui| {
+                            ui.spinner();
+                            ui.label(RichText::new("Scanning").strong());
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    if ui.button("Stop").clicked() {
+                                        self.stop_scan();
+                                    }
+                                },
+                            );
+                        });
+                        ui.add_space(4.0);
+                        ui.add(
+                            egui::ProgressBar::new(0.0)
+                                .desired_width(310.0)
+                                .animate(true)
+                                .show_percentage(),
+                        );
+                        ui.add_space(4.0);
+                        ui.label(
+                            RichText::new(format!(
+                                "{}  ·  {} files  ·  {} folders  ·  {}",
+                                human_size(progress.bytes),
+                                human_count(progress.files),
+                                human_count(progress.dirs),
+                                human_duration(progress.elapsed.as_millis() as u64)
+                            ))
+                            .small()
+                            .color(palette.dim),
+                        );
+                        if !progress.current_dir.is_empty() {
+                            ui.label(
+                                RichText::new(fit(&progress.current_dir, 310.0, 10.5))
+                                    .small()
+                                    .color(palette.dim),
+                            );
+                        }
+                    });
+            });
+    }
+}

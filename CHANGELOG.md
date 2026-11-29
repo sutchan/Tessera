@@ -6,6 +6,49 @@ All notable changes to SpaceHound are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-30
+
+### Added
+
+- Stable semantic IDs for the scan path, per-view filters, export/tag/picker
+  inputs, each split pane and the HTML report sections, so UI automation and
+  bug reports can address exact widgets.
+- MSRV CI job (`cargo check --all-targets` on Rust 1.95) and SHA256 checksum
+  files next to every release archive.
+
+### Changed
+
+- Split every Rust source file over 200 lines into focused modules:
+  `model`, `scanner`, `cache`, `filter`, `tags`, `treemap`, `cli`, `export`,
+  `ui::dialogs`, `ui::panes` and `ui::treemap_view`.
+- Declared MSRV is now 1.95 (matching `eframe 0.37` / `sysinfo 0.40`); the
+  release workflow builds the matrix target and packages its artifacts.
+- Version bumped to 0.4.0. No standalone `/prototype` directory exists in the
+  repository; the audit used README, `docs/tasks.md` and the preview/report
+  screenshots as the visual and behaviour baseline.
+
+### Fixed
+
+- JSON export no longer emits a trailing comma for file nodes; output parses
+  with strict JSON readers.
+- `dir`/`folder` filters keep real folder weight instead of collapsing to zero.
+- Treemaps no longer truncate folders to 120 children; every weighted child is
+  laid out, and undrawn nodes are reported with their size.
+- Empty directories are accepted as valid scans; cancelled scans no longer
+  overwrite the previous snapshot.
+- Snapshot loading rejects impossible node counts, caps names at 64 KiB and
+  caps pre-allocation; saves are atomic via a temporary file and rename.
+- A panicking scan worker reports failure instead of leaving the UI stuck
+  forever; poisoned locks are recovered.
+- Filtered details use filtered sizes consistently and show `200 of N`.
+- Folder picker filters directories before the 2,500-entry cap and says when
+  the list is truncated.
+- CSV export escapes spreadsheet formulas; HTML counts and ADS figures follow
+  the filtered view; non-UTF-8 names are skipped with an error instead of
+  producing unreachable paths.
+- `--top 0`, `Top-level entries`, unknown filter tokens and default export
+  locations behave predictably.
+
 ## [0.3.0] - 2026-11-29
 
 ### Added

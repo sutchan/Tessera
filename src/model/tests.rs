@@ -1,0 +1,68 @@
+use std::path::PathBuf;
+
+use super::*;
+
+fn sample() -> Tree {
+    let mut nodes = vec![
+        Node::dir("root", None, 0),
+        Node::dir("docs", Some(0), 1),
+        Node::file("a.txt", Some(1), 2, 100, Category::Document),
+        Node::file("b.png", Some(1), 2, 300, Category::Image),
+        Node::file("c.bin", Some(0), 1, 50, Category::Other),
+    ];
+    nodes[1].children = vec![2, 3];
+    nodes[0].children = vec![1, 4];
+    nodes[1].own_size = 0;
+    let mut tree = Tree {
+        nodes,
+        root: 0,
+        root_path: PathBuf::from("/tmp/root"),
+        scanned_at: 0,
+        elapsed_ms: 0,
+        cancelled: false,
+        permission_errors: 0,
+        skipped_links: 0,
+    };
+    tree.finalize();
+    tree
+}
+
+#[test]
+fn aggregation_sums_subtree() {
+    let tree = sample();
+    assert_eq!(tree.total_size(), 450);
+    assert_eq!(tree.total_files(), 3);
+    assert_eq!(tree.node(1).size, 400);
+    assert_eq!(tree.total_dirs(), 2);
+}
+
+#[test]
+fn children_are_sorted_by_size() {
+    let tree = sample();
+    assert_eq!(tree.children(0), &[1, 4]);
+    assert_eq!(tree.children(1), &[3, 2]);
+}
+
+#[test]
+fn path_is_reconstructed() {
+    let tree = sample();
+    assert_eq!(tree.path_of(3), PathBuf::from("/tmp/root/docs/b.png"));
+}
+
+#[test]
+fn largest_files_are_ranked() {
+    let tree = sample();
+    let top = tree.largest_files(2);
+    assert_eq!(top.len(), 2);
+    assert_eq!(tree.node(top[0]).name, "b.png");
+    assert_eq!(tree.node(top[1]).name, "a.txt");
+}
+
+#[test]
+fn categories_are_summed() {
+    let tree = sample();
+    let totals = tree.category_totals();
+    assert_eq!(totals[category_index(Category::Document)], 100);
+    assert_eq!(totals[category_index(Category::Image)], 300);
+    assert_eq!(totals[category_index(Category::Other)], 50);
+}

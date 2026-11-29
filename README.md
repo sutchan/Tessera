@@ -27,15 +27,16 @@
 - **真盘上够快**：目录枚举在 rayon 线程池里递归二分，百万级条目也不靠逐文件抢锁；树图布局与绘制分离，鼠标悬停不再重排上千个矩形。
 - **SSH 环境可用**：`spacehound scan` 无窗口运行，直接输出报告与 HTML/JSON/CSV/快照。
 - **对符号链接安全**：永不跟随符号链接（只计数），无权限目录记录为错误而不中断扫描。
+- **可调试的稳定 ID**：工具栏、过滤器、导出/标签对话框、分屏与 HTML 报告的关键区域都有语义化 ID，便于 UI 自动化与问题定位。
 
 ## 获取
 
-- **Windows x64 免安装包**：[SpaceHound 0.3.0](https://github.com/sutchan/spacehound/releases/tag/v0.3.0)（解压即用，含 README、LICENSE 与 CHANGELOG）。
+- **Windows x64 免安装包**：[SpaceHound 0.3.0](https://github.com/sutchan/spacehound/releases/tag/v0.3.0)（解压即用，含 README、LICENSE 与 CHANGELOG）。0.4.0 源码已就绪，待 CI 全绿后发布。
 - **从源码构建**：见下节；Linux / macOS 目前以源码构建为主。
 
 ## 构建
 
-需要 Rust 1.80 或更新版本。
+需要 Rust 1.95 或更新版本。
 
 ```bash
 git clone https://github.com/sutchan/spacehound.git

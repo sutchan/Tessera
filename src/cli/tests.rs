@@ -1,0 +1,95 @@
+use super::*;
+
+fn args(items: &[&str]) -> Vec<String> {
+    items.iter().map(|s| s.to_string()).collect()
+}
+
+#[test]
+fn no_arguments_opens_gui() {
+    assert_eq!(
+        parse(args(&[])),
+        Ok(Command::Gui {
+            path: None,
+            shot: None,
+            views: 1
+        })
+    );
+}
+
+#[test]
+fn bare_path_opens_gui_there() {
+    match parse(args(&["/tmp"])).unwrap() {
+        Command::Gui { path, shot, .. } => {
+            assert_eq!(path, Some(PathBuf::from("/tmp")));
+            assert_eq!(shot, None);
+        }
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+#[test]
+fn shot_flag_is_parsed() {
+    match parse(args(&["--shot", "preview.png", "/tmp"])).unwrap() {
+        Command::Gui { path, shot, .. } => {
+            assert_eq!(path, Some(PathBuf::from("/tmp")));
+            assert_eq!(shot, Some(PathBuf::from("preview.png")));
+        }
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+#[test]
+fn views_flag_is_clamped() {
+    match parse(args(&["--views", "4", "/tmp"])).unwrap() {
+        Command::Gui { views, .. } => assert_eq!(views, 4),
+        other => panic!("unexpected {other:?}"),
+    }
+    match parse(args(&["--views", "9", "/tmp"])).unwrap() {
+        Command::Gui { views, .. } => assert_eq!(views, 4),
+        other => panic!("unexpected {other:?}"),
+    }
+    assert!(parse(args(&["--views", "two"])).is_err());
+}
+
+#[test]
+fn scan_parses_options() {
+    let command = parse(args(&[
+        "scan",
+        "/var",
+        "--json",
+        "out.json",
+        "--top",
+        "50",
+        "--min-size",
+        "10mb",
+    ]))
+    .unwrap();
+    match command {
+        Command::Scan(request) => {
+            assert_eq!(request.opts.root, PathBuf::from("/var"));
+            assert_eq!(request.json, Some(PathBuf::from("out.json")));
+            assert_eq!(request.top, 50);
+            assert_eq!(request.min_size, 10 * 1024 * 1024);
+        }
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+#[test]
+fn scan_requires_a_path() {
+    assert!(parse(args(&["scan"])).is_err());
+}
+
+#[test]
+fn scan_rejects_unknown_options() {
+    assert!(parse(args(&["scan", "/tmp", "--wat"]))
+        .unwrap_err()
+        .contains("unknown option"));
+}
+
+#[test]
+fn missing_option_value_is_reported() {
+    assert!(parse(args(&["scan", "/tmp", "--top"]))
+        .unwrap_err()
+        .contains("--top needs a value"));
+}

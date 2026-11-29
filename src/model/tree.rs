@@ -1,0 +1,184 @@
+use std::collections::BinaryHeap;
+use std::path::PathBuf;
+
+use super::helpers::category_index;
+use super::kinds::NodeId;
+use super::node::Node;
+
+#[derive(Clone, Debug)]
+pub struct Tree {
+    pub nodes: Vec<Node>,
+    pub root: NodeId,
+    pub root_path: PathBuf,
+    /// Unix seconds when the scan finished.
+    pub scanned_at: u64,
+    pub elapsed_ms: u64,
+    pub cancelled: bool,
+    pub permission_errors: u64,
+    pub skipped_links: u64,
+}
+
+impl Tree {
+    pub fn node(&self, id: NodeId) -> &Node {
+        &self.nodes[id as usize]
+    }
+
+    pub fn children(&self, id: NodeId) -> &[NodeId] {
+        &self.nodes[id as usize].children
+    }
+
+    pub fn total_size(&self) -> u64 {
+        self.node(self.root).size
+    }
+
+    pub fn total_files(&self) -> u64 {
+        self.node(self.root).files
+    }
+
+    pub fn total_dirs(&self) -> u64 {
+        self.node(self.root).dirs
+    }
+
+    pub fn total_streams(&self) -> u32 {
+        self.node(self.root).streams
+    }
+
+    pub fn total_stream_bytes(&self) -> u64 {
+        self.node(self.root).stream_bytes
+    }
+
+    /// Absolute path of any node, reconstructed by walking up to the root.
+    pub fn path_of(&self, id: NodeId) -> PathBuf {
+        if id == self.root {
+            return self.root_path.clone();
+        }
+        let mut names: Vec<&str> = Vec::new();
+        let mut cur = id;
+        loop {
+            let node = self.node(cur);
+            names.push(node.name.as_str());
+            match node.parent {
+                Some(parent) if parent != self.root => cur = parent,
+                Some(_) | None => break,
+            }
+        }
+        let mut path = self.root_path.clone();
+        for name in names.iter().rev() {
+            path.push(name);
+        }
+        path
+    }
+
+    pub fn path_string(&self, id: NodeId) -> String {
+        self.path_of(id).to_string_lossy().into_owned()
+    }
+
+    /// Depth-first list of ancestors, root first, excluding `id` itself.
+    pub fn ancestors(&self, id: NodeId) -> Vec<NodeId> {
+        let mut out = Vec::new();
+        let mut cur = id;
+        while let Some(parent) = self.node(cur).parent {
+            out.push(parent);
+            cur = parent;
+        }
+        out.reverse();
+        out
+    }
+
+    /// Aggregate child sizes into their parents, bottom-up, without recursion.
+    pub fn finalize(&mut self) {
+        let mut stack: Vec<(NodeId, bool)> = vec![(self.root, false)];
+        while let Some((id, visited)) = stack.pop() {
+            if visited {
+                let children = self.node(id).children.clone();
+                let mut size = self.node(id).own_size;
+                let mut files = if self.node(id).is_dir() { 0 } else { 1 };
+                let mut dirs = if self.node(id).is_dir() { 1 } else { 0 };
+                let mut errors = self.node(id).errors;
+                let mut streams = self.node(id).streams;
+                let mut stream_bytes = self.node(id).stream_bytes;
+                for child in children {
+                    let c = self.node(child);
+                    size += c.size;
+                    files += c.files;
+                    dirs += c.dirs;
+                    errors += c.errors;
+                    streams += c.streams;
+                    stream_bytes += c.stream_bytes;
+                }
+                let node = &mut self.nodes[id as usize];
+                node.size = size;
+                node.files = files;
+                node.dirs = dirs;
+                node.errors = errors;
+                node.streams = streams;
+                node.stream_bytes = stream_bytes;
+            } else {
+                stack.push((id, true));
+                let children = self.node(id).children.clone();
+                for child in children {
+                    stack.push((child, false));
+                }
+                if self.node(id).is_dir() {
+                    // own_size for folders = sum of directly attached files,
+                    // which is already included in children sizes.
+                    self.nodes[id as usize].own_size = 0;
+                }
+            }
+        }
+        self.sort();
+    }
+
+    /// Sort every child list by size (descending), name as tie-breaker.
+    pub fn sort(&mut self) {
+        let nodes = &mut self.nodes;
+        for i in 0..nodes.len() {
+            let mut kids = std::mem::take(&mut nodes[i].children);
+            kids.sort_by(|a, b| {
+                let na = &nodes[*a as usize];
+                let nb = &nodes[*b as usize];
+                nb.size.cmp(&na.size).then_with(|| na.name.cmp(&nb.name))
+            });
+            nodes[i].children = kids;
+        }
+    }
+
+    /// Largest files in the tree, at most `limit` entries.
+    pub fn largest_files(&self, limit: usize) -> Vec<NodeId> {
+        if limit == 0 {
+            return Vec::new();
+        }
+        let mut heap: BinaryHeap<std::cmp::Reverse<(u64, NodeId)>> = BinaryHeap::new();
+        for (idx, node) in self.nodes.iter().enumerate() {
+            if node.kind.is_dir() || node.size == 0 {
+                continue;
+            }
+            let item = std::cmp::Reverse((node.size, idx as NodeId));
+            if heap.len() < limit {
+                heap.push(item);
+            } else if let Some(&std::cmp::Reverse((smallest, _))) = heap.peek() {
+                if node.size > smallest {
+                    heap.pop();
+                    heap.push(item);
+                }
+            }
+        }
+        let mut out: Vec<(u64, NodeId)> = heap
+            .into_iter()
+            .map(|std::cmp::Reverse((size, id))| (size, id))
+            .collect();
+        out.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+        out.into_iter().map(|(_, id)| id).collect()
+    }
+
+    /// Total bytes per file category across the tree.
+    pub fn category_totals(&self) -> [u64; 9] {
+        let mut totals = [0u64; 9];
+        for node in &self.nodes {
+            if !node.kind.is_dir() {
+                totals[category_index(node.category)] += node.size;
+            }
+        }
+        totals
+    }
+}

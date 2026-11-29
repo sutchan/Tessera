@@ -1,0 +1,118 @@
+use super::*;
+
+use std::time::Instant;
+
+use spacehound::filter::{filtered_sizes, Filter};
+use spacehound::model::NodeId;
+
+impl App {
+    // ----- navigation ---------------------------------------------------
+
+    pub fn focus_node(&mut self, id: NodeId) {
+        if id == self.view().focus {
+            return;
+        }
+        if self.tree.is_some() {
+            let index = self.active;
+            let view = &mut self.views[index];
+            view.history.push(view.focus);
+            view.focus = id;
+            view.selected = None;
+            view.hovered = None;
+        }
+    }
+
+    pub fn go_up(&mut self) {
+        let Some(tree) = &self.tree else { return };
+        let focus = self.view().focus;
+        if let Some(parent) = tree.node(focus).parent {
+            self.focus_node(parent);
+        }
+    }
+
+    pub fn go_back(&mut self) {
+        let index = self.active;
+        let view = &mut self.views[index];
+        if let Some(previous) = view.history.pop() {
+            if self.tree.is_some() {
+                view.focus = previous;
+                view.selected = None;
+                view.hovered = None;
+            }
+        }
+    }
+
+    pub fn reveal(&mut self, id: NodeId) {
+        let Some(tree) = &self.tree else { return };
+        if !tree.node(id).is_dir() {
+            if let Some(parent) = tree.node(id).parent {
+                self.focus_node(parent);
+                let index = self.active;
+                self.views[index].selected = Some(id);
+                return;
+            }
+        }
+        self.focus_node(id);
+    }
+
+    /// Hands the node over to the platform file manager: either selects it
+    /// (`reveal`) or opens the containing folder.
+    pub fn file_manager(&mut self, id: NodeId, reveal: bool) {
+        let Some(tree) = &self.tree else { return };
+        let path = tree.path_of(id);
+        let is_dir = tree.node(id).is_dir();
+        let outcome = if reveal {
+            spacehound::shell::reveal(&path)
+        } else {
+            spacehound::shell::open_container(&path, is_dir)
+        };
+        match outcome {
+            Ok(()) => self.set_status(if reveal {
+                "Revealed in the file manager."
+            } else {
+                "Opened the containing folder."
+            }),
+            Err(err) => self.set_status(format!("Could not open the file manager: {err}")),
+        }
+    }
+
+    // ----- filters ------------------------------------------------------
+
+    pub fn apply_filter(&mut self) {
+        let text = self.view().filter_text.clone();
+        let filter = Filter::parse(&text);
+        let index = self.active;
+        let view = &mut self.views[index];
+        view.filter = filter;
+        view.filter_key = None;
+    }
+
+    pub fn clear_filter(&mut self) {
+        let index = self.active;
+        self.views[index].filter_text.clear();
+        self.apply_filter();
+    }
+
+    pub(crate) fn ensure_filtered(&mut self, index: usize) {
+        let generation = self.generation;
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        if index >= self.views.len() {
+            return;
+        }
+        let view = &mut self.views[index];
+        let key = (generation, view.filter_text.clone());
+        if view.filter_key.as_ref() == Some(&key) {
+            return;
+        }
+        view.filtered = filtered_sizes(tree, &view.filter);
+        view.filter_key = Some(key);
+    }
+
+    // ----- status -------------------------------------------------------
+
+    pub fn set_status(&mut self, message: impl Into<String>) {
+        self.status = Some((message.into(), Instant::now()));
+    }
+}

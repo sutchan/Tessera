@@ -1,5 +1,13 @@
 # 已完成任务归档
 
+## 2026-11-30
+
+- [x] 全量代码审查：定位并修复 JSON 尾逗号、目录过滤零权重、树图 120 子项截断、空目录误判失败、取消扫描覆盖快照等 P0 问题，以及快照畸形输入、扫描线程 panic 卡死、过滤详情口径、选择器截断、CSV 公式注入、HTML 统计、非 UTF-8 路径等 P1/P2 问题。
+- [x] 拆分所有超过 200 行的 Rust 源文件：`app`、`ui/panels`、`export`、`model`、`scanner`、`cache`、`filter`、`tags`、`treemap`、`cli`、`ui/dialogs`、`ui/panes`、`ui/treemap_view` 均变为职责清晰的模块目录。
+- [x] 为工具栏扫描路径、每视图过滤器、导出/标签/选择器输入、分屏和 HTML 报告区域补充语义化稳定 ID。
+- [x] 回归验证：核心 45 项 + CLI/UI 14 项测试通过；`cargo clippy --all-targets --all-features -- -D warnings`、`cargo fmt --all -- --check` 干净；真实空目录 JSON 可被严格解析器读取。
+- [x] 文档与版本：README 中英文、CHANGELOG、`docs/tasks.md` 同步；MSRV 修正为 1.95；版本 bump 至 0.4.0；CI 增加 MSRV job，Release 使用 matrix target 并输出 SHA256。
+- [x] 未提供独立 `/prototype`：以 README、任务板与 `docs/preview.png`、`docs/preview-views.png`、`docs/report.png` 作为规范与视觉基线。
 ## 2026-11-29
 
 - [x] 参考 SpaceSniffer 完成产品定义与命名：SpaceHound，crate/bin `spacehound`，标语 “Sniff out lost disk space.”
