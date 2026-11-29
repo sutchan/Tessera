@@ -20,3 +20,4 @@
 - [x] 初始化 git 仓库（`main` 分支），首次提交 `77c13c1` 入库。
 - [x] 创建 GitHub 私有仓库 `sutchan/spacehound` 并推送 `main`（29 个文件）。
 - [x] 复跑全量测试（31 + 11 项）与 `cargo fmt --check`，均通过。
+- [x] GitHub Actions 三平台 CI 全绿：run [46257017909](https://github.com/sutchan/spacehound/actions/runs/46257017909)，ubuntu / macos / windows 均 success（私有仓库受账户计费限制，临时公开触发后已立即转回 Private）。

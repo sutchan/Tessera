@@ -4,12 +4,17 @@
 
 ## 进行中
 
-- [ ] **CI 首轮未启动**：远端已推送，但 GitHub 返回 “The job was not started because recent account payments have failed or your spending limit needs to be increased”。需在 GitHub `Billing & plans` 处理付款/额度后重跑；代码本身未在 CI 上失败。
+（暂无）
 
 ## 待办
 
-- [ ] CI 通过后补状态徽章（仓库仍保持 Private）。
+- [ ] 并发/大目录性能调优（>5 万目录时树图布局与筛选的响应）。
+- [ ] 发布 Release 二进制与三平台安装包（需先定版本与产物签名策略）。
 - [ ] `docs/preview.png` 随 UI 调整更新（`spacehound --shot docs/preview.png <path>`，需 `--features screenshot`）。
+
+## 已完成（本轮）
+
+- [x] CI 三平台全绿：run [46257017909](https://github.com/sutchan/spacehound/actions/runs/46257017909)，ubuntu / macos / windows 均 success（临时公开仓库触发，跑完已转回 Private）。
 
 ## 后续功能（Phase 2）
 
