@@ -15,7 +15,7 @@
 
 ## 已完成（本轮归档摘要）
 
-0.3.0 的 8 项工作已全部完成并迁入 [tasks-done.md](tasks-done.md)：HTML 可视化报告、文件管理器联动、大目录布局缓存、NTFS ADS 统计、扫描缓存与持久化快照、可读时间格式、0.3.0 文档与截图、三平台 CI 与 Release 发布。
+0.3.0 的交付、验证与发布已全部完成并迁入 [tasks-done.md](tasks-done.md)：HTML 可视化报告、文件管理器联动、大目录布局缓存、NTFS ADS 统计、扫描缓存与持久化快照、可读时间格式、0.3.0 文档与截图、三平台 CI 与 Release 发布。
 
 - Release：[SpaceHound 0.3.0](https://github.com/sutchan/spacehound/releases/tag/v0.3.0)
 - 最新提交：`c1af52c`（tag `v0.3.0`）
