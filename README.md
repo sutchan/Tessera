@@ -1,27 +1,29 @@
 # SpaceHound
 
-**Sniff out lost disk space.**
+**嗅出被遗忘的磁盘空间（Sniff out lost disk space.）**
 
-A cross-platform disk space analyzer in Rust, inspired by [SpaceSniffer](https://www.uderzo.it/main_products/space_sniffer/index.html). Every file and folder becomes a rectangle whose area is proportional to the bytes it holds, so a glance tells you where the space went. Colour-tag what matters, open up to four views on one scan, filter the tree, and export a report — all locally, with no indexing service and no telemetry.
+简体中文 | [English](docs/README.en.md)
 
-![SpaceHound scanning C:\Windows\System32](docs/preview.png)
+用 Rust 编写的跨平台磁盘空间探测器，灵感来自 [SpaceSniffer](https://www.uderzo.it/main_products/space_sniffer/index.html)。每个文件和文件夹对应树状图中的一个矩形，面积与占用字节成正比，一眼就能看出空间去哪了。支持颜色标签、一次扫描最多四个独立视图、过滤器、JSON/CSV 导出，全程本地运行，没有索引服务，也不上传任何数据。
 
-Four views over the same scan, with colour tags painting the DLLs blue:
+![SpaceHound 正在扫描 C:\Windows\System32](docs/preview.png)
 
-![Four views and colour tags](docs/preview-views.png)
+同一份扫描开四个视图，并用颜色标签把 DLL 标成蓝色：
 
-## Why another disk analyzer?
+![四视图与颜色标签](docs/preview-views.png)
 
-- **One scan, many views.** Up to four treemap panes share the same scan, each with its own zoom position, filter and depth. The details pane and largest-files list read from the same in-memory snapshot.
-- **Colour tags.** Give a filter rule a colour (`*.dll`, `type:video`, `name:cache`, `>500mb`) and matching files are painted with it; folders get a strip when tagged content lives inside.
-- **Filters keep the picture honest.** Folder areas are recomputed from the files that survive the filter, so a filtered treemap still adds up.
-- **Fast on real disks.** Directory listings are split recursively across a rayon pool; a million-entry tree is built without a global lock per file.
-- **Works over SSH.** `spacehound scan` prints a report and writes JSON/CSV without opening a window.
-- **Safe around links.** Symlinks are never followed (they are counted), unreadable folders are recorded instead of aborting the scan.
+## 特性
 
-## Build
+- **一次扫描，多处联动**：最多四个树图视图共用同一份扫描，各自有独立的缩放位置、过滤器与深度；详情栏、最大文件列表同样读这份内存快照。
+- **颜色标签**：给过滤规则配一个颜色（`*.dll`、`type:video`、`name:cache`、`>500mb`），命中的文件直接着色，目录里有命中内容时底部出现色条。
+- **过滤后面积仍然诚实**：目录面积按过滤后仍命中的文件字节重新聚合，不会“虚胖”。
+- **真盘上够快**：目录枚举在 rayon 线程池里递归二分，百万级条目也不靠逐文件抢锁。
+- **SSH 环境可用**：`spacehound scan` 无窗口运行，直接输出报告与 JSON/CSV。
+- **对符号链接安全**：永不跟随符号链接（只计数），无权限目录记录为错误而不中断扫描。
 
-Rust 1.80 or newer is required.
+## 构建
+
+需要 Rust 1.80 或更新版本。
 
 ```bash
 git clone https://github.com/<you>/spacehound.git
@@ -29,124 +31,105 @@ cd spacehound
 cargo build --release
 ```
 
-The binary lands in `target/release/spacehound` (`spacehound.exe` on Windows).
+产物在 `target/release/spacehound`（Windows 为 `spacehound.exe`）。
 
-Platform prerequisites:
+平台依赖：
 
-| Platform | Needs |
-|----------|-------|
-| Windows | MSVC toolchain (Visual Studio Build Tools) **and** the Windows 10/11 SDK import libraries |
+| 平台 | 需要 |
+|------|------|
+| Windows | MSVC 工具链（Visual Studio Build Tools）以及 Windows 10/11 SDK 的导入库 |
 | macOS | Xcode Command Line Tools |
-| Linux | `libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev` (Debian/Ubuntu names) |
+| Linux | `libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev` |
 
-Build without the GUI (library and CLI only, no windowing dependencies):
+只要核心与命令行、不要 GUI 依赖：
 
 ```bash
 cargo build --release --no-default-features
 ```
 
-## Usage
+## 使用
 
 ```bash
-spacehound                     # open the GUI at your home folder
-spacehound ~/Downloads         # open the GUI at a path
-spacehound D:\                 # Windows volume
-spacehound --views 4 ~/Pictures   # four treemap panes on one scan
+spacehound            # 打开 GUI，默认在用户主目录
+spacehound ~/Downloads
+spacehound D:\
+spacehound --views 4 ~/Pictures   # 一次扫描开四个视图
 ```
 
-GUI options:
+GUI 选项：
 
-| Option | Meaning |
-|--------|---------|
-| `--shot <FILE>` | Render one frame, write a PNG and exit |
-| `--views <N>` | Open with N views (1, 2 or 4; default 1) |
+| 选项 | 作用 |
+|------|------|
+| `--shot <FILE>` | 渲染一帧存成 PNG 后退出 |
+| `--views <N>` | 以 N 个视图打开（1、2、4，默认 1） |
 
-Headless scan:
+无界面扫描：
 
 ```bash
 spacehound scan /var/log --json report.json --csv files.csv --top 30
 spacehound scan C:\ --min-size 10mb --depth 4 --threads 8
 ```
 
-| Option | Meaning |
-|--------|---------|
-| `--json <FILE>` | Write the full tree as JSON |
-| `--csv <FILE>` | Write one row per file, largest first |
-| `--top <N>` | Entries in the terminal report (default 20) |
-| `--min-size <SIZE>` | Ignore entries below `500kb`, `10mb`, … |
-| `--depth <N>` | Limit the JSON tree depth |
-| `--csv-limit <N>` | Export only the N largest files |
-| `--threads <N>` | Scanner threads (default: logical CPUs) |
-| `--one-file-system` | Stay on one filesystem (Unix) |
-| `--skip-hidden` | Skip dot-prefixed entries |
+| 选项 | 作用 |
+|------|------|
+| `--json <FILE>` | 导出完整树为 JSON |
+| `--csv <FILE>` | 导出文件清单（最大优先） |
+| `--top <N>` | 终端报告展示条数（默认 20） |
+| `--min-size <SIZE>` | 忽略小于阈值的条目，如 `500kb`、`10mb` |
+| `--depth <N>` | 限制 JSON 树深度 |
+| `--csv-limit <N>` | 只导出最大的 N 个文件 |
+| `--threads <N>` | 扫描线程数（默认逻辑 CPU 数） |
+| `--one-file-system` | 不跨文件系统（Unix） |
+| `--skip-hidden` | 跳过点开头的隐藏条目 |
 
-### Interface
+### 界面操作
 
-- **Treemap** — click selects, double-click a folder zooms in, `Backspace`/`Esc` goes up, `F5` rescans, `Ctrl+O` opens the folder picker.
-- **Views** — toolbar `1` / `2` / `4` (or `Ctrl+1` / `Ctrl+2` / `Ctrl+4`) splits the treemap; click a pane to make it active, then zoom and filter it independently. `--views N` opens with that layout.
-- **Colour tags** — left sidebar, `+ Add tag`: name it, type a filter rule and pick a colour. Files take the colour, folders show a strip, details list the tags. Saved as `tags.txt` in the platform config folder; up to 8 tags.
-- **Breadcrumbs** — jump back to any ancestor, with `Back`/`Up`/`Rescan` next to it. They follow the active pane.
-- **Filter box** — see the syntax below; `Depth` controls how many levels the treemap draws. Both apply to the active view.
-- **Left sidebar** — volumes with usage bars, scan summary, file-type legend, colour tags.
-- **Right sidebar** — details of the focused folder, its tags, contents, and the largest files in the scan.
-- **Drag and drop** — drop a folder anywhere in the window to scan it.
-- **Exports** — JSON or CSV from the toolbar, path editable, errors shown in the dialog.
+- 树图：单击选中，双击目录下钻，`Backspace`/`Esc` 返回上级，`F5` 重扫，`Ctrl+O` 选择目录。
+- 多视图：工具栏 `1`/`2`/`4`（或 `Ctrl+1`/`Ctrl+2`/`Ctrl+4`）切换分屏；点击某个面板使其成为当前视图，再独立缩放、过滤。
+- 颜色标签：左侧栏 `+ Add tag`，填名称、过滤规则、选颜色。文件按标签着色，目录底部出现色条，详情栏列出标签。保存在平台配置目录的 `tags.txt`，最多 8 个。
+- 面包屑：点击任意层级跳转，旁边有 `Back`/`Up`/`Rescan`，跟随当前视图。
+- 过滤框：语法见下表；`Depth` 控制树图绘制层数。两者都作用于当前视图。
+- 左侧栏：卷使用率、扫描摘要、文件类型图例、颜色标签。
+- 右侧栏：当前目录详情、标签、内容列表、全盘最大文件。
+- 拖拽：把文件夹拖进窗口即可扫描。
+- 导出：工具栏 JSON/CSV，可编辑输出路径，错误就地显示。
 
-### Filter syntax
+### 过滤语法
 
-| Token | Meaning |
-|-------|---------|
-| `>10mb`, `<1kb`, `>=2mb` | Size bounds (strict and inclusive) |
-| `*.mp4`, `ext:png,jpg` | File extension |
-| `type:video,audio` | File category (`image`, `video`, `audio`, `archive`, `code`, `document`, `data`, `exe`, `other`) |
-| `name:cache` | Case-insensitive substring of the name |
-| `dir`, `file` | Folders or files only |
-| `"my documents"` | Quoted phrase, spaces preserved |
-| `anything` | Shorthand for `name:anything` |
+| 记法 | 含义 |
+|------|------|
+| `>10mb` `<1kb` `>=2mb` | 大小界限（严格/含等号） |
+| `*.mp4` `ext:png,jpg` | 扩展名 |
+| `type:video,audio` | 类别（`image`、`video`、`audio`、`archive`、`code`、`document`、`data`、`exe`、`other`） |
+| `name:cache` | 名称子串，忽略大小写 |
+| `dir` `file` | 只看目录 / 只看文件 |
+| `"my documents"` | 引号短语，保留空格 |
+| 其他词 | 等价于 `name:词` |
 
-Tokens are ANDed. Folders match through the files they contain; the treemap area of a folder is the sum of the surviving bytes.
+多个条件按“与”组合；目录通过其内部文件命中，目录面积等于命中字节之和。
 
-## Architecture
+## 架构
 
-```
-src/
-├── lib.rs            crate root, re-exports, APP_NAME / APP_TAGLINE
-├── main.rs           entry point: parse args, run GUI or CLI
-├── cli.rs            argument parsing + headless `scan`
-├── model.rs          arena tree, categories, aggregation, largest files
-├── scanner.rs        parallel scanner, progress, cancellation
-├── treemap.rs        squarified layout (Bruls/Huizing/van Wijk)
-├── filter.rs         query parser + filtered sizes
-├── tags.rs           colour-tag rules, subtree bitmasks, text persistence
-├── export.rs         streamed JSON / CSV / text report
-├── format.rs         human sizes, counts, durations
-├── fonts.rs          cross-platform CJK font lookup
-├── app.rs            application state and egui frame
-└── ui/
-    ├── theme.rs      dark/light palettes
-    ├── panels.rs     toolbar, breadcrumbs, filter bar, sidebars
-    ├── panes.rs      view layouts, per-pane header, interaction, tooltip
-    ├── treemap_view.rs  recursive tile painting and labels
-    ├── dialogs.rs    folder picker, export window, tag editor
-    └── text.rs       width-aware truncation
-```
+- `lib.rs` / `main.rs`：库入口与程序入口。
+- `model.rs`：扁平 arena 树（`Vec<Node>` + `u32` id）、类别映射、自底向上聚合、最大文件 Top-N。
+- `scanner.rs`：并行扫描、实时进度、取消、权限错误计数。
+- `treemap.rs`：squarified 布局（Bruls/Huizing/van Wijk），纯几何、可单测。
+- `filter.rs`：查询解析与过滤后字节聚合。
+- `tags.rs`：颜色标签规则、子树位掩码、文本文件持久化。
+- `export.rs`：流式 JSON / CSV / 终端报告，手写转义。
+- `app.rs` + `ui/`：egui 界面、主题、树图绘制、多视图面板、对话框、CJK 字体回退。
 
-Design notes:
+设计要点：核心库不依赖 GUI（`gui` 为默认 feature）；扫描结束后一次性聚合尺寸，避免每文件全局锁；导出不复制整棵树，内存占用平稳。
 
-- The library is GUI-free; `gui` is a default cargo feature. `cargo test --lib --no-default-features` exercises the core in seconds.
-- The tree is a flat `Vec<Node>` with `u32` ids; sizes are aggregated once, bottom-up, after the scan finishes.
-- Treemap tiles are plain rectangles produced by the core, independent of egui, and unit-tested for overlap and proportionality.
-- JSON and CSV are written directly to the file (no `serde`, no full-tree copy) so million-entry trees export with flat memory.
+## 路线图
 
-## Roadmap
+- NTFS 备用数据流（ADS）。
+- 扫描缓存与增量重扫。
+- 系统右键菜单集成。
+- HTML 报告导出。
 
-- NTFS alternate data streams.
-- Scan cache and incremental rescan.
-- Shell context-menu integration.
-- HTML report export.
+## 许可证
 
-## Licence
+MIT，见 [LICENSE](LICENSE)。
 
-MIT — see [LICENSE](LICENSE).
-
-SpaceHound is an independent project. SpaceSniffer is a separate product by Uderzo Software; only its general idea inspired this implementation.
+SpaceHound 是独立项目；SpaceSniffer 是 Uderzo Software 的产品，本项目仅受其整体思路启发。

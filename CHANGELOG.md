@@ -26,6 +26,8 @@ All notable changes to SpaceHound are recorded here. The format follows
 
 - Breadcrumbs and the filter/depth bar now follow the active view.
 - The details pane shows tag chips for the focused folder.
+- The default README is Simplified Chinese; the English version moved to
+  `docs/README.en.md`, with cross-links in both directions.
 
 ### Known limitations
 
