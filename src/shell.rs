@@ -60,9 +60,9 @@ mod tests {
 
     #[test]
     fn containers_are_folders() {
-        let file = Path::new("C:\\demo\\clip.mp4");
-        assert_eq!(container(file, false), Path::new("C:\\demo"));
-        let folder = Path::new("C:\\demo");
-        assert_eq!(container(folder, true), Path::new("C:\\demo"));
+        let folder = Path::new("demo");
+        let file = folder.join("clip.mp4");
+        assert_eq!(container(&file, false), folder);
+        assert_eq!(container(folder, true), folder);
     }
 }
