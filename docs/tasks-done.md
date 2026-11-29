@@ -28,3 +28,18 @@
 - [x] `docs/preview.png` 与 `docs/preview-views.png` 随 0.2.0 UI 更新（应用内自截，1280×820）。
 - [x] README 默认改为中文，英文版迁至 `docs/README.en.md`，两版顶部互相链接；`docs/README.zh-CN.md` 保留为指向根 README 的短页面。
 - [x] CI 触发方式临时改为仅 `workflow_dispatch`（私有仓库受账户计费限制），避免产生误导性的启动失败；计费恢复后还原 `push` / `pull_request`。
+
+### 0.3.0
+
+- [x] **HTML 可视化报告**：`src/export.rs` 新增 `write_html(tree, path, opts, filtered)`，单文件输出深色页面、摘要卡、内嵌 1200×700 SVG 树图（递归至 `max_depth`，最多 3500 个 rect）、分类图例、悬停 `<title>` 与最大文件表；无外链、无脚本。CLI 新增 `--html`，GUI 新增 `ExportKind::Html`、工具栏按钮与导出对话框，并保留当前过滤结果。System32 实测约 721 KB。
+- [x] **文件管理器联动**：新增 `src/shell.rs`，Windows `explorer /select,<path>` / `explorer <path>`，macOS `open -R` / `open`，Linux `xdg-open` 父目录；`open_container` 与 `container` 单测。详情栏新增 `Reveal`、`Open folder` 按钮，结果显示在状态栏。
+- [x] **大目录性能调优**：`ui/treemap_view.rs` 拆分 `layout` 与 `paint`，布局只算几何、绘制按序补装饰；`app.rs` 增加 `LayoutKey`（扫描代次、焦点、深度、区域、过滤），`ui/panes.rs` 仅在 key 变化时重排。新增 5 万节点（500 目录 × 100 文件）基准，debug 构建布局 12.77 ms、tiles >3000。
+- [x] **NTFS 备用数据流（ADS）**：新增 `src/ads.rs`，Windows FFI `FindFirstStreamW`/`FindNextStreamW`/`FindClose`，排除默认 `::$DATA`；`Node` 增加 `streams`/`stream_bytes` 并自底向上聚合。`--streams`、界面 `ADS` 复选框；JSON/CSV/文本/HTML 报告均输出 ADS 字段。实测附加 `secret` 流 2050 B，报告 “ADS 1 streams, 2.0 KB extra”。ADS 字节不计入文件本体尺寸与树图面积。
+- [x] **扫描缓存与快照**：新增 `src/cache.rs`，小端二进制格式（magic `SHC1`、version 1），保存根路径、扫描时间、耗时、错误计数与逐节点数据；加载后按 parent 重建 children。`tags::config_dir()` 统一配置目录，默认快照 `%APPDATA%\SpaceHound\last-scan.shc`。App 支持最多 4 个会话内缓存、`Cached scans` 列表、`Restore last scan`、扫描后自动写快照；CLI 新增 `--snapshot`。**明确不做逐目录增量重扫**（目录 mtime 不可靠，复用子树会失真），README/CHANGELOG 已写明限制。
+- [x] **可读时间格式**：`src/format.rs` 新增 `utc_timestamp`（Howard Hinnant civil_from_days），报告与界面显示 `2026-11-29 14:19 UTC` 而非 Unix 时间戳，并补单测。
+- [x] **0.3.0 文档与截图**：`Cargo.toml`/`Cargo.lock` 升至 0.3.0；`CHANGELOG.md` 新增 0.3.0 节；README 中英文同步新增特性、`--html/--snapshot/--streams`、界面操作、架构 `ads.rs/cache.rs/shell.rs`、路线图与限制；重新生成 `docs/preview.png`、`docs/preview-views.png`（0.3.0 界面）与 `docs/report.png`（HTML 报告）。
+- [x] **0.3.0 验证**：`cargo fmt` 干净，核心库 40 项、bin 13 项测试通过，`cargo clippy --all-targets -- -D warnings` 零告警，`cargo build --release` 产出 `SpaceHound 0.3.0`。
+- [x] **0.3.0 CI**：首轮 run [46272311936](https://github.com/sutchan/spacehound/actions/runs/46272311936) 暴露 Unix 下 `shell` 单测硬编码 Windows 路径，修复为平台无关（`c1af52c`）；复跑 run [46272954833](https://github.com/sutchan/spacehound/actions/runs/46272954833) Windows / macOS / Ubuntu 全绿，仓库随即恢复 Private。
+- [x] **发布 0.3.0 Release**：tag `v0.3.0` 指向 `c1af52c`，GitHub Release [v0.3.0](https://github.com/sutchan/spacehound/releases/tag/v0.3.0) 已发布，附 Windows x64 免安装 zip（3,228,355 B，SHA256 `CFB413A1A897BD60DF5F34B20578E17FAE8E70C113B05FAE69E475742DD32EC0`）。新增 tag 触发的 `.github/workflows/release.yml` 备用。
+- [x] **安装包评估**：MSI / DMG / DEB 缺少代码签名、公证与打包链，经评估暂缓，转为后续任务保留在 `docs/tasks.md`。
+

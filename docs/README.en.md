@@ -28,12 +28,17 @@ The exported HTML report: one file with an inline SVG treemap and the largest fi
 - **Works over SSH.** `spacehound scan` prints a report and writes HTML/JSON/CSV/snapshots without opening a window.
 - **Safe around links.** Symlinks are never followed (they are counted), unreadable folders are recorded instead of aborting the scan.
 
+## Get it
+
+- **Windows x64 portable build**: [SpaceHound 0.3.0](https://github.com/sutchan/spacehound/releases/tag/v0.3.0), unzip and run (README, LICENSE and CHANGELOG included).
+- **Build from source**: see below; Linux and macOS are currently source-first.
+
 ## Build
 
 Rust 1.80 or newer is required.
 
 ```bash
-git clone https://github.com/<you>/spacehound.git
+git clone https://github.com/sutchan/spacehound.git
 cd spacehound
 cargo build --release
 ```

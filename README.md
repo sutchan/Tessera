@@ -28,12 +28,17 @@
 - **SSH 环境可用**：`spacehound scan` 无窗口运行，直接输出报告与 HTML/JSON/CSV/快照。
 - **对符号链接安全**：永不跟随符号链接（只计数），无权限目录记录为错误而不中断扫描。
 
+## 获取
+
+- **Windows x64 免安装包**：[SpaceHound 0.3.0](https://github.com/sutchan/spacehound/releases/tag/v0.3.0)（解压即用，含 README、LICENSE 与 CHANGELOG）。
+- **从源码构建**：见下节；Linux / macOS 目前以源码构建为主。
+
 ## 构建
 
 需要 Rust 1.80 或更新版本。
 
 ```bash
-git clone https://github.com/<you>/spacehound.git
+git clone https://github.com/sutchan/spacehound.git
 cd spacehound
 cargo build --release
 ```
