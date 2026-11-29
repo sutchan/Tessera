@@ -1,9 +1,11 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  # 暂时只保留手动触发：私有仓库 Actions 受账户计费限制，push 触发的 run 会在启动前失败。
+  # 计费恢复后，恢复下面两行：
+  # push:
+  #   branches: [main]
+  # pull_request:
   workflow_dispatch:
 
 env:

@@ -15,6 +15,7 @@
 ## 已完成（本轮）
 
 - [x] CI 三平台全绿：run [46257017909](https://github.com/sutchan/spacehound/actions/runs/46257017909)，ubuntu / macos / windows 均 success（临时公开仓库触发，跑完已转回 Private）。
+- [x] CI 触发方式临时改为仅 `workflow_dispatch`，避免私有仓库计费限制产生误导性的“启动失败”记录；计费恢复后恢复 `push` / `pull_request` 触发。
 
 ## 后续功能（Phase 2）
 
