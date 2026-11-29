@@ -14,6 +14,7 @@ use crate::ui::treemap_view::packed;
 pub enum ExportKind {
     Json,
     Csv,
+    Html,
 }
 
 impl ExportKind {
@@ -21,6 +22,7 @@ impl ExportKind {
         match self {
             ExportKind::Json => "JSON",
             ExportKind::Csv => "CSV",
+            ExportKind::Html => "HTML",
         }
     }
 
@@ -28,6 +30,7 @@ impl ExportKind {
         match self {
             ExportKind::Json => "json",
             ExportKind::Csv => "csv",
+            ExportKind::Html => "html",
         }
     }
 }
@@ -76,6 +79,9 @@ pub fn export(app: &mut App, ctx: &egui::Context) {
                     }
                     ExportKind::Csv => {
                         "One row per file, largest first: path, bytes, size, extension, category."
+                    }
+                    ExportKind::Html => {
+                        "Self-contained page with an SVG treemap, legend and the largest files. Uses the active view's filter."
                     }
                 })
                 .size(11.5)

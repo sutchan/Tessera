@@ -34,6 +34,8 @@ pub struct ScanOptions {
     pub max_depth: Option<u16>,
     /// Skip entries whose name starts with a dot.
     pub skip_hidden: bool,
+    /// Count NTFS alternate data streams (Windows only; extra syscalls per file).
+    pub streams: bool,
     /// Worker threads; defaults to the number of logical CPUs.
     pub threads: Option<usize>,
 }
@@ -45,6 +47,7 @@ impl ScanOptions {
             one_file_system: false,
             max_depth: None,
             skip_hidden: false,
+            streams: false,
             threads: None,
         }
     }
@@ -272,7 +275,14 @@ fn run_scan(shared: &Shared, opts: ScanOptions, root_dev: u64) -> ScanResult {
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_else(|| root_path.display().to_string());
         let category = Category::from_ext(&extension_of(&name));
-        root_id = push_node(shared, Node::file(name, None, 0, size, category));
+        let mut node = Node::file(name, None, 0, size, category);
+        if opts.streams {
+            if let Ok((streams, stream_bytes)) = crate::ads::streams(&root_path) {
+                node.streams = streams;
+                node.stream_bytes = stream_bytes;
+            }
+        }
+        root_id = push_node(shared, node);
         shared.bytes.fetch_add(size, Ordering::Relaxed);
         shared.files.fetch_add(1, Ordering::Relaxed);
     }
@@ -322,7 +332,7 @@ fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16, ctx: &Cont
     };
 
     let mut subdirs: Vec<(String, PathBuf)> = Vec::new();
-    let mut files: Vec<(String, u64, Category)> = Vec::new();
+    let mut files: Vec<(String, u64, Category, u32, u64)> = Vec::new();
     let mut local_errors = 0u32;
 
     for entry in read {
@@ -367,7 +377,12 @@ fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16, ctx: &Cont
                 Ok(meta) => {
                     let size = meta.len();
                     let category = Category::from_ext(&extension_of(&name));
-                    files.push((name, size, category));
+                    let (streams, stream_bytes) = if ctx.opts.streams {
+                        crate::ads::streams(&entry.path()).unwrap_or((0, 0))
+                    } else {
+                        (0, 0)
+                    };
+                    files.push((name, size, category, streams, stream_bytes));
                 }
                 Err(_) => local_errors += 1,
             }
@@ -384,9 +399,12 @@ fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16, ctx: &Cont
             children.push((id, path));
             ids.push(id);
         }
-        for (name, size, category) in files {
+        for (name, size, category, streams, stream_bytes) in files {
             let id = nodes.len() as NodeId;
-            nodes.push(Node::file(name, Some(dir_id), depth + 1, size, category));
+            let mut node = Node::file(name, Some(dir_id), depth + 1, size, category);
+            node.streams = streams;
+            node.stream_bytes = stream_bytes;
+            nodes.push(node);
             ids.push(id);
             shared.bytes.fetch_add(size, Ordering::Relaxed);
             shared.files.fetch_add(1, Ordering::Relaxed);

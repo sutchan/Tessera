@@ -6,7 +6,7 @@ use spacehound::format::{human_count, human_size, percent};
 use spacehound::model::{NodeId, Tree};
 use spacehound::tags::TagSet;
 
-use crate::app::{App, View, ViewLayout};
+use crate::app::{App, LayoutKey, View, ViewLayout};
 use crate::ui::text::{fit, shorten};
 use crate::ui::theme::Palette;
 use crate::ui::treemap_view::{self, Input};
@@ -78,6 +78,7 @@ fn pane(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
     let tree = app.tree.as_ref().expect("panes are only drawn with a tree");
     let tags = &app.tags;
     let tag_hits = &app.tag_hits;
+    let generation = app.generation;
     let view = &mut app.views[index];
 
     // Header: view number, path, depth and filter state.
@@ -151,7 +152,23 @@ fn pane(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
             tags,
             tag_hits,
         };
-        treemap_view::draw(&painter, content, &palette, &input, &mut view.tiles);
+        let layout_key = LayoutKey {
+            generation,
+            focus: view.focus,
+            depth_limit: view.depth_limit,
+            area: (
+                content.min.x as i32,
+                content.min.y as i32,
+                content.width() as i32,
+                content.height() as i32,
+            ),
+            filter: view.filter_text.clone(),
+        };
+        if view.layout_key.as_ref() != Some(&layout_key) {
+            treemap_view::layout(content, &input, &mut view.tiles);
+            view.layout_key = Some(layout_key);
+        }
+        treemap_view::paint(&painter, &palette, &input, &view.tiles);
     }
 
     let pointer = ui

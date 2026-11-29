@@ -6,6 +6,47 @@ All notable changes to SpaceHound are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
+### Added
+
+- HTML report export: one self-contained page with an inline SVG treemap,
+  category legend and the largest files table. Available as `--html` and from
+  the GUI toolbar; when a view has an active filter the report follows it.
+- NTFS alternate data streams: `--streams` (and an `ADS` toggle in the GUI)
+  counts named streams per file via `FindFirstStreamW`/`FindNextStreamW`, sums
+  their bytes and shows them in the summary, details, JSON, CSV, HTML and
+  terminal report. Stream bytes stay separate from the file size so treemap
+  areas remain truthful.
+- Scan cache: finished scans are kept in memory (four most recent) and can be
+  reopened from the sidebar without touching the disk. The last scan is also
+  written to a compact binary snapshot (`cache::default_path`, `--snapshot`)
+  that `Restore last scan` loads on the next launch, clearly labelled as a
+  snapshot.
+- File-manager integration: `Reveal` selects the focused item in Explorer /
+  Finder (xdg-open's parent on Linux) and `Open folder` opens its container.
+- Layout cache: tile geometry is recomputed only when focus, filter, depth,
+  area or generation changes; hover and selection repaint cached tiles.
+- Regression test that lays out a 50k-node synthetic tree and asserts the tile
+  budget and a generous time bound; measured ~13 ms in a debug build.
+
+### Changed
+
+- `treemap_view` was split into `layout` and `paint`; folder decorations
+  (tag strips, error dots) are painted after children in reverse order.
+- JSON summaries and nodes expose `ads_streams` / `ads_bytes`; CSV appends the
+  same columns; the HTML report gains an ADS note when streams were counted.
+- `tags::config_path` now builds on a shared `config_dir`.
+- Version bumped to 0.3.0.
+
+### Known limitations
+
+- Snapshots can be stale: directory timestamps cannot prove file contents are
+  unchanged, so per-directory incremental rescan is deliberately not
+  implemented; Rescan is always available.
+- Installers (MSI/DMG/DEB) require signing certificates and per-platform
+  packaging toolchains, so 0.3.0 ships as an archive.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added

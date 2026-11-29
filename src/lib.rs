@@ -3,11 +3,14 @@
 //! The GUI lives in the `spacehound` binary; everything here can be used
 //! headlessly (CLI servers, tests, alternative front-ends).
 
+pub mod ads;
+pub mod cache;
 pub mod export;
 pub mod filter;
 pub mod format;
 pub mod model;
 pub mod scanner;
+pub mod shell;
 pub mod tags;
 pub mod treemap;
 

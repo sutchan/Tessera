@@ -37,7 +37,7 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                 ui.add_space(6.0);
 
                 let scanning = app.scanner.is_some();
-                let buttons_width = if scanning { 560.0 } else { 500.0 };
+                let buttons_width = if scanning { 670.0 } else { 610.0 };
                 let input_width = (ui.available_width() - buttons_width).clamp(130.0, 700.0);
                 let response = ui.add_sized(
                     [input_width, 24.0],
@@ -60,11 +60,17 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                 if ui.button("Open…").clicked() {
                     app.open_picker();
                 }
+                #[cfg(windows)]
+                ui.checkbox(&mut app.scan_streams, "ADS")
+                    .on_hover_text("Count NTFS alternate data streams on the next scan (slower)");
                 if ui.button("JSON").clicked() {
                     app.export = Some(ExportDialog::new(ExportKind::Json));
                 }
                 if ui.button("CSV").clicked() {
                     app.export = Some(ExportDialog::new(ExportKind::Csv));
+                }
+                if ui.button("HTML").clicked() {
+                    app.export = Some(ExportDialog::new(ExportKind::Html));
                 }
                 ui.separator();
                 ui.label(RichText::new("Views").size(11.0).color(palette.dim));
@@ -225,6 +231,13 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
     let disks = app.disks.clone();
     let tags = app.tags.tags.clone();
+    let cached: Vec<(usize, String, u64)> = app
+        .cache
+        .iter()
+        .enumerate()
+        .map(|(index, (path, tree))| (index, path.display().to_string(), tree.total_size()))
+        .collect();
+    let snapshot_available = app.snapshot_available;
     let summary = app.tree.as_ref().map(|tree| {
         (
             tree.root_path.clone(),
@@ -236,10 +249,14 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
             tree.skipped_links,
             tree.cancelled,
             tree.category_totals(),
+            tree.total_streams(),
+            tree.total_stream_bytes(),
         )
     });
     let mut remove_tag: Option<usize> = None;
     let mut add_tag = false;
+    let mut open_cache: Option<usize> = None;
+    let mut restore_snapshot = false;
 
     egui::Panel::left("volumes")
         .resizable(true)
@@ -341,8 +358,19 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
                     ui.add_space(4.0);
 
                     if let Some(info) = summary {
-                        let (root, size, files, dirs, elapsed, errors, links, cancelled, totals) =
-                            info;
+                        let (
+                            root,
+                            size,
+                            files,
+                            dirs,
+                            elapsed,
+                            errors,
+                            links,
+                            cancelled,
+                            totals,
+                            ads,
+                            ads_bytes,
+                        ) = info;
                         ui.label(RichText::new("Current scan").strong().size(13.0));
                         ui.label(
                             RichText::new(fit(&root.display().to_string(), 230.0, 10.5))
@@ -378,6 +406,17 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
                                 RichText::new(format!(
                                     "{} unreadable · {} symlinks skipped",
                                     errors, links
+                                ))
+                                .size(10.5)
+                                .color(palette.dim),
+                            );
+                        }
+                        if ads > 0 {
+                            ui.label(
+                                RichText::new(format!(
+                                    "{} ADS streams · {}",
+                                    ads,
+                                    human_size(ads_bytes)
                                 ))
                                 .size(10.5)
                                 .color(palette.dim),
@@ -425,6 +464,50 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
                                 .size(11.0)
                                 .color(palette.dim),
                         );
+                    }
+
+                    if !cached.is_empty() || snapshot_available {
+                        ui.add_space(8.0);
+                        ui.separator();
+                        ui.add_space(4.0);
+                        ui.label(RichText::new("Cached scans").strong().size(13.0));
+                        for (index, path, size) in &cached {
+                            ui.horizontal(|ui| {
+                                if ui
+                                    .small_button("Open")
+                                    .on_hover_text("Show this scan without touching the disk")
+                                    .clicked()
+                                {
+                                    open_cache = Some(*index);
+                                }
+                                ui.label(
+                                    RichText::new(fit(path, 150.0, 10.0))
+                                        .size(10.0)
+                                        .color(palette.text),
+                                )
+                                .on_hover_text(path);
+                                ui.with_layout(
+                                    egui::Layout::right_to_left(egui::Align::Center),
+                                    |ui| {
+                                        ui.label(
+                                            RichText::new(human_size(*size))
+                                                .size(10.0)
+                                                .color(palette.dim),
+                                        );
+                                    },
+                                );
+                            });
+                        }
+                        if snapshot_available
+                            && ui
+                                .small_button("Restore last scan")
+                                .on_hover_text(
+                                    "Load the snapshot saved by the last scan; it may be stale",
+                                )
+                                .clicked()
+                        {
+                            restore_snapshot = true;
+                        }
                     }
 
                     ui.add_space(8.0);
@@ -496,6 +579,12 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
     if let Some(index) = remove_tag {
         app.remove_tag(index);
     }
+    if let Some(index) = open_cache {
+        app.open_cached(index);
+    }
+    if restore_snapshot {
+        app.restore_snapshot();
+    }
     if add_tag {
         app.tag_dialog = Some(TagDialog::new());
     }
@@ -518,7 +607,16 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
         .map(|tag| (tag.label.clone(), tag.color))
         .collect();
 
-    let (focus_name, focus_path, focus_size, focus_files, focus_dirs, children) = {
+    let (
+        focus_name,
+        focus_path,
+        focus_size,
+        focus_files,
+        focus_dirs,
+        focus_streams,
+        focus_stream_bytes,
+        children,
+    ) = {
         let tree = app.tree.as_ref().expect("checked above");
         let node = tree.node(focus);
         let filtered = &app.views[active].filtered;
@@ -562,6 +660,8 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
             node.size,
             node.files,
             node.dirs,
+            node.streams,
+            node.stream_bytes,
             children,
         )
     };
@@ -622,6 +722,17 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
                         .size(11.0)
                         .color(palette.dim),
                     );
+                    if focus_streams > 0 {
+                        ui.label(
+                            RichText::new(format!(
+                                "{} ADS streams · {}",
+                                focus_streams,
+                                human_size(focus_stream_bytes)
+                            ))
+                            .size(10.5)
+                            .color(palette.dim),
+                        );
+                    }
                     if focus_tags != 0 {
                         ui.add_space(6.0);
                         ui.horizontal_wrapped(|ui| {
@@ -637,6 +748,23 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
                             }
                         });
                     }
+                    ui.add_space(5.0);
+                    ui.horizontal(|ui| {
+                        if ui
+                            .small_button("Reveal")
+                            .on_hover_text("Select this item in the system file manager")
+                            .clicked()
+                        {
+                            app.file_manager(focus, true);
+                        }
+                        if ui
+                            .small_button("Open folder")
+                            .on_hover_text("Open the containing folder")
+                            .clicked()
+                        {
+                            app.file_manager(focus, false);
+                        }
+                    });
                     ui.add_space(6.0);
                     ui.separator();
 

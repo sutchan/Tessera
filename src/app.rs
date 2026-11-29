@@ -161,8 +161,20 @@ pub struct View {
     pub filtered: Vec<u64>,
     filter_key: Option<(u64, String)>,
     pub tiles: Vec<DrawnTile>,
+    pub layout_key: Option<LayoutKey>,
     pub hovered: Option<NodeId>,
     pub depth_limit: u8,
+}
+
+/// Everything that makes tile rectangles stale. Hover, selection and colours
+/// deliberately do not appear here: they are painted on top of cached tiles.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayoutKey {
+    pub generation: u64,
+    pub focus: NodeId,
+    pub depth_limit: u8,
+    pub area: (i32, i32, i32, i32),
+    pub filter: String,
 }
 
 impl View {
@@ -176,6 +188,7 @@ impl View {
             filtered: Vec::new(),
             filter_key: None,
             tiles: Vec::new(),
+            layout_key: None,
             hovered: None,
             depth_limit: 4,
         }
@@ -209,12 +222,19 @@ pub struct App {
     pub scanner: Option<Scanner>,
     pub progress: Progress,
     pub pending_scan: Option<PathBuf>,
+    /// Count NTFS alternate data streams on the next scan.
+    pub scan_streams: bool,
 
     pub tags: TagSet,
     pub tag_hits: Vec<u16>,
     pub tag_dialog: Option<TagDialog>,
 
     pub top_files: Vec<NodeId>,
+
+    /// Finished scans kept in memory so switching back is instant.
+    pub cache: Vec<(PathBuf, Tree)>,
+    /// Whether the on-disk snapshot from a previous session exists.
+    pub snapshot_available: bool,
 
     pub disks: Vec<DiskInfo>,
     pub picker_open: bool,
@@ -260,10 +280,13 @@ impl App {
             scanner: None,
             progress: Progress::default(),
             pending_scan: start_path.clone().filter(|path| path.exists()),
+            scan_streams: false,
             tags: TagSet::load_or_default(&tags::config_path()),
             tag_hits: Vec::new(),
             tag_dialog: None,
             top_files: Vec::new(),
+            cache: Vec::new(),
+            snapshot_available: spacehound::cache::default_path().exists(),
             disks: DiskInfo::list(),
             picker_open: false,
             picker: Picker::new(&start_dir),
@@ -345,7 +368,9 @@ impl App {
             scanner.cancel();
         }
 
-        match Scanner::start(ScanOptions::new(path.clone())) {
+        let mut options = ScanOptions::new(path.clone());
+        options.streams = self.scan_streams;
+        match Scanner::start(options) {
             Ok(scanner) => {
                 self.scanner = Some(scanner);
                 self.progress = Progress::default();
@@ -411,17 +436,14 @@ impl App {
             return;
         }
 
-        self.generation += 1;
-        let elapsed = tree.elapsed_ms;
-        let size = tree.total_size();
-        let files = tree.total_files();
-        let cancelled = tree.cancelled;
-        let root = tree.root;
-        self.views = (0..self.layout.count()).map(|_| View::new(root)).collect();
-        self.active = 0;
-        self.top_files = tree.largest_files(18);
-        self.tree = Some(tree);
-        self.recompute_tags();
+        self.remember_current();
+        self.install_tree(tree);
+        let scanned = self.tree.as_ref().expect("just installed");
+        let elapsed = scanned.elapsed_ms;
+        let size = scanned.total_size();
+        let files = scanned.total_files();
+        let cancelled = scanned.cancelled;
+        self.save_snapshot();
 
         let mut message = format!(
             "Scanned {} — {} in {} files ({})",
@@ -434,6 +456,93 @@ impl App {
             message.push_str(" · stopped early, figures are partial");
         }
         self.status = Some((message, Instant::now()));
+    }
+
+    /// Keeps the current tree for instant switching, newest first, at most four.
+    fn remember_current(&mut self) {
+        let Some(tree) = self.tree.take() else { return };
+        if tree.cancelled {
+            return;
+        }
+        self.cache.retain(|(path, _)| path != &tree.root_path);
+        self.cache.push((tree.root_path.clone(), tree));
+        if self.cache.len() > 4 {
+            self.cache.remove(0);
+        }
+    }
+
+    fn install_tree(&mut self, tree: Tree) {
+        self.generation += 1;
+        let root = tree.root;
+        self.views = (0..self.layout.count()).map(|_| View::new(root)).collect();
+        self.active = 0;
+        self.top_files = tree.largest_files(18);
+        self.tree = Some(tree);
+        self.recompute_tags();
+    }
+
+    fn save_snapshot(&mut self) {
+        let path = spacehound::cache::default_path();
+        let Some(tree) = &self.tree else { return };
+        if spacehound::cache::save(tree, &path).is_ok() {
+            self.snapshot_available = true;
+        }
+    }
+
+    /// Opens a tree kept in memory from an earlier scan in this session.
+    pub fn open_cached(&mut self, index: usize) {
+        if index >= self.cache.len() {
+            return;
+        }
+        let (path, tree) = self.cache.remove(index);
+        let same_path = self
+            .tree
+            .as_ref()
+            .map(|current| current.root_path == path)
+            .unwrap_or(false);
+        if same_path {
+            self.tree = None;
+        }
+        self.remember_current();
+        let size = tree.total_size();
+        self.install_tree(tree);
+        self.path_input = path.display().to_string();
+        self.status = Some((
+            format!(
+                "Opened cached scan of {} ({})",
+                shorten(&path.display().to_string(), 58),
+                human_size(size)
+            ),
+            Instant::now(),
+        ));
+    }
+
+    /// Loads the snapshot written by the last successful scan. It can be stale,
+    /// so the status line says so and Rescan is always available.
+    pub fn restore_snapshot(&mut self) {
+        let path = spacehound::cache::default_path();
+        match spacehound::cache::load(&path) {
+            Ok(tree) => {
+                let root = tree.root_path.clone();
+                self.remember_current();
+                self.install_tree(tree);
+                self.path_input = root.display().to_string();
+                self.status = Some((
+                    format!(
+                        "Restored snapshot of {} — rescan for fresh figures",
+                        shorten(&root.display().to_string(), 52)
+                    ),
+                    Instant::now(),
+                ));
+            }
+            Err(err) => {
+                self.snapshot_available = false;
+                self.status = Some((
+                    format!("Could not read the saved scan: {err}"),
+                    Instant::now(),
+                ));
+            }
+        }
     }
 
     // ----- tags ---------------------------------------------------------
@@ -526,6 +635,27 @@ impl App {
             }
         }
         self.focus_node(id);
+    }
+
+    /// Hands the node over to the platform file manager: either selects it
+    /// (`reveal`) or opens the containing folder.
+    pub fn file_manager(&mut self, id: NodeId, reveal: bool) {
+        let Some(tree) = &self.tree else { return };
+        let path = tree.path_of(id);
+        let is_dir = tree.node(id).is_dir();
+        let outcome = if reveal {
+            spacehound::shell::reveal(&path)
+        } else {
+            spacehound::shell::open_container(&path, is_dir)
+        };
+        match outcome {
+            Ok(()) => self.set_status(if reveal {
+                "Revealed in the file manager."
+            } else {
+                "Opened the containing folder."
+            }),
+            Err(err) => self.set_status(format!("Could not open the file manager: {err}")),
+        }
     }
 
     // ----- filters ------------------------------------------------------
@@ -652,6 +782,19 @@ impl App {
             ExportKind::Csv => spacehound::export::write_csv(tree, path, None, 0)
                 .map(|rows| format!("CSV report written to {} ({} rows)", path.display(), rows))
                 .map_err(|err| format!("Could not write {}: {err}", path.display())),
+            ExportKind::Html => {
+                let view = self.view();
+                let filtered = view.filter_active().then(|| view.filtered.clone());
+                spacehound::export::write_html(tree, path, options, filtered.as_deref())
+                    .map(|bytes| {
+                        format!(
+                            "HTML report written to {} ({})",
+                            path.display(),
+                            human_size(bytes)
+                        )
+                    })
+                    .map_err(|err| format!("Could not write {}: {err}", path.display()))
+            }
         };
         outcome
     }

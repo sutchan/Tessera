@@ -4,7 +4,7 @@
 
 [简体中文](../README.md) | English
 
-A cross-platform disk space analyzer in Rust, inspired by [SpaceSniffer](https://www.uderzo.it/main_products/space_sniffer/index.html). Every file and folder becomes a rectangle whose area is proportional to the bytes it holds, so a glance tells you where the space went. Colour-tag what matters, open up to four views on one scan, filter the tree, and export a report — all locally, with no indexing service and no telemetry.
+A cross-platform disk space analyzer in Rust, inspired by [SpaceSniffer](https://www.uderzo.it/main_products/space_sniffer/index.html). Every file and folder becomes a rectangle whose area is proportional to the bytes it holds, so a glance tells you where the space went. Colour-tag what matters, open up to four views on one scan, filter the tree, export HTML/JSON/CSV, count NTFS alternate streams — all locally, with no indexing service and no telemetry.
 
 ![SpaceHound scanning C:\Windows\System32](preview.png)
 
@@ -12,13 +12,20 @@ Four views over the same scan, with colour tags painting the DLLs blue:
 
 ![Four views and colour tags](preview-views.png)
 
+The exported HTML report: one file with an inline SVG treemap and the largest files table:
+
+![HTML report](report.png)
+
 ## Why another disk analyzer?
 
 - **One scan, many views.** Up to four treemap panes share the same scan, each with its own zoom position, filter and depth. The details pane and largest-files list read from the same in-memory snapshot.
 - **Colour tags.** Give a filter rule a colour (`*.dll`, `type:video`, `name:cache`, `>500mb`) and matching files are painted with it; folders get a strip when tagged content lives inside.
+- **Shareable HTML reports.** Export the current tree (filter included) as one self-contained HTML file with an SVG treemap, legend and largest-files table.
+- **NTFS alternate data streams.** Optionally count streams such as `file.txt:Zone.Identifier`; summaries, details and JSON/CSV list the extra bytes (kept separate from the file size).
+- **Scan cache.** Scans from this session reopen instantly from memory, and the last scan is saved as a snapshot so the next launch can `Restore last scan` (labelled as possibly stale, with Rescan one click away).
 - **Filters keep the picture honest.** Folder areas are recomputed from the files that survive the filter, so a filtered treemap still adds up.
-- **Fast on real disks.** Directory listings are split recursively across a rayon pool; a million-entry tree is built without a global lock per file.
-- **Works over SSH.** `spacehound scan` prints a report and writes JSON/CSV without opening a window.
+- **Fast on real disks.** Directory listings are split recursively across a rayon pool; a million-entry tree is built without a global lock per file. Layout and painting are separate, so hovering no longer re-squares thousands of tiles.
+- **Works over SSH.** `spacehound scan` prints a report and writes HTML/JSON/CSV/snapshots without opening a window.
 - **Safe around links.** Symlinks are never followed (they are counted), unreadable folders are recorded instead of aborting the scan.
 
 ## Build
@@ -74,6 +81,8 @@ spacehound scan C:\ --min-size 10mb --depth 4 --threads 8
 |--------|---------|
 | `--json <FILE>` | Write the full tree as JSON |
 | `--csv <FILE>` | Write one row per file, largest first |
+| `--html <FILE>` | Write a self-contained HTML treemap report |
+| `--snapshot <FILE>` | Save a binary snapshot the GUI can reopen |
 | `--top <N>` | Entries in the terminal report (default 20) |
 | `--min-size <SIZE>` | Ignore entries below `500kb`, `10mb`, … |
 | `--depth <N>` | Limit the JSON tree depth |
@@ -81,6 +90,7 @@ spacehound scan C:\ --min-size 10mb --depth 4 --threads 8
 | `--threads <N>` | Scanner threads (default: logical CPUs) |
 | `--one-file-system` | Stay on one filesystem (Unix) |
 | `--skip-hidden` | Skip dot-prefixed entries |
+| `--streams` | Count NTFS alternate data streams (Windows; one extra syscall per file) |
 
 ### Interface
 
@@ -90,9 +100,11 @@ spacehound scan C:\ --min-size 10mb --depth 4 --threads 8
 - **Breadcrumbs** — jump back to any ancestor, with `Back`/`Up`/`Rescan` next to it. They follow the active pane.
 - **Filter box** — see the syntax below; `Depth` controls how many levels the treemap draws. Both apply to the active view.
 - **Left sidebar** — volumes with usage bars, scan summary, file-type legend, colour tags.
-- **Right sidebar** — details of the focused folder, its tags, contents, and the largest files in the scan.
+- **Right sidebar** — details of the focused folder, its tags, ADS figures, `Reveal` (select in the file manager) / `Open folder`, contents, and the largest files in the scan.
 - **Drag and drop** — drop a folder anywhere in the window to scan it.
-- **Exports** — JSON or CSV from the toolbar, path editable, errors shown in the dialog.
+- **Exports** — JSON, CSV or HTML from the toolbar, path editable, errors shown in the dialog.
+- **Cache** — `Cached scans` in the left sidebar reopens any scan from this session without touching the disk; `Restore last scan` loads the snapshot written by the previous scan (possibly stale, Rescan is always available).
+- **ADS** — on Windows, tick `ADS` in the toolbar; the next scan also counts alternate streams and shows the extra bytes in the summary and details.
 
 ### Filter syntax
 
@@ -120,7 +132,10 @@ src/
 ├── treemap.rs        squarified layout (Bruls/Huizing/van Wijk)
 ├── filter.rs         query parser + filtered sizes
 ├── tags.rs           colour-tag rules, subtree bitmasks, text persistence
-├── export.rs         streamed JSON / CSV / text report
+├── ads.rs            NTFS stream enumeration (Windows; no-op elsewhere)
+├── cache.rs          binary snapshots of finished scans
+├── shell.rs          platform file-manager integration
+├── export.rs         streamed JSON / CSV / HTML / text report
 ├── format.rs         human sizes, counts, durations
 ├── fonts.rs          cross-platform CJK font lookup
 ├── app.rs            application state and egui frame
@@ -128,7 +143,7 @@ src/
     ├── theme.rs      dark/light palettes
     ├── panels.rs     toolbar, breadcrumbs, filter bar, sidebars
     ├── panes.rs      view layouts, per-pane header, interaction, tooltip
-    ├── treemap_view.rs  recursive tile painting and labels
+    ├── treemap_view.rs  cached tile layout, painting, labels
     ├── dialogs.rs    folder picker, export window, tag editor
     └── text.rs       width-aware truncation
 ```
@@ -139,13 +154,19 @@ Design notes:
 - The tree is a flat `Vec<Node>` with `u32` ids; sizes are aggregated once, bottom-up, after the scan finishes.
 - Treemap tiles are plain rectangles produced by the core, independent of egui, and unit-tested for overlap and proportionality.
 - JSON and CSV are written directly to the file (no `serde`, no full-tree copy) so million-entry trees export with flat memory.
+- Treemap layout is cached per pane and invalidated only by focus/filter/depth/area/generation; hover and selection repaint without re-squaring (a synthetic 50k-node tree lays out in ~13 ms even in a debug build).
+- Snapshots store a compact little-endian stream instead of JSON; the GUI labels a restored tree as a snapshot because directory timestamps cannot prove file contents are unchanged.
 
 ## Roadmap
 
-- NTFS alternate data streams.
-- Scan cache and incremental rescan.
-- Shell context-menu integration.
-- HTML report export.
+- Installers: MSI / DMG / DEB (needs signing certificates and per-platform packaging).
+- Per-directory incremental rescan is deliberately not implemented: a directory mtime does not change when an existing file is rewritten, so reusing subtrees would show stale sizes. Snapshots plus an explicit Rescan are the honest alternative.
+
+## Known limitations
+
+- A snapshot reflects the moment it was taken; rescan when you need fresh numbers.
+- ADS bytes are reported separately and do not affect treemap areas.
+- GitHub Actions on the private repository is limited by the account's billing state, so CI is currently manual.
 
 ## Licence
 

@@ -142,6 +142,10 @@ pub struct Node {
     pub dirs: u64,
     /// Unreadable entries encountered in this subtree.
     pub errors: u32,
+    /// NTFS alternate data streams found on this file / subtree.
+    pub streams: u32,
+    /// Bytes stored in those named streams (not part of `size`).
+    pub stream_bytes: u64,
     pub depth: u16,
 }
 
@@ -158,6 +162,8 @@ impl Node {
             files: 0,
             dirs: 1,
             errors: 0,
+            streams: 0,
+            stream_bytes: 0,
             depth,
         }
     }
@@ -180,6 +186,8 @@ impl Node {
             files: 1,
             dirs: 0,
             errors: 0,
+            streams: 0,
+            stream_bytes: 0,
             depth,
         }
     }
@@ -221,6 +229,14 @@ impl Tree {
 
     pub fn total_dirs(&self) -> u64 {
         self.node(self.root).dirs
+    }
+
+    pub fn total_streams(&self) -> u32 {
+        self.node(self.root).streams
+    }
+
+    pub fn total_stream_bytes(&self) -> u64 {
+        self.node(self.root).stream_bytes
     }
 
     /// Absolute path of any node, reconstructed by walking up to the root.
@@ -271,18 +287,24 @@ impl Tree {
                 let mut files = if self.node(id).is_dir() { 0 } else { 1 };
                 let mut dirs = if self.node(id).is_dir() { 1 } else { 0 };
                 let mut errors = self.node(id).errors;
+                let mut streams = self.node(id).streams;
+                let mut stream_bytes = self.node(id).stream_bytes;
                 for child in children {
                     let c = self.node(child);
                     size += c.size;
                     files += c.files;
                     dirs += c.dirs;
                     errors += c.errors;
+                    streams += c.streams;
+                    stream_bytes += c.stream_bytes;
                 }
                 let node = &mut self.nodes[id as usize];
                 node.size = size;
                 node.files = files;
                 node.dirs = dirs;
                 node.errors = errors;
+                node.streams = streams;
+                node.stream_bytes = stream_bytes;
             } else {
                 stack.push((id, true));
                 let children = self.node(id).children.clone();

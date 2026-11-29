@@ -24,6 +24,8 @@ GUI OPTIONS:
 SCAN OPTIONS:
     --json <FILE>        Write a JSON report of the whole tree
     --csv <FILE>         Write a CSV of files, largest first
+    --html <FILE>        Write a self-contained HTML treemap report
+    --snapshot <FILE>    Save a snapshot for instant reopening in the GUI
     --top <N>            Entries shown in the terminal report (default 20)
     --min-size <SIZE>    Ignore entries smaller than SIZE (e.g. 1mb, 500kb)
     --depth <N>          Limit the JSON tree depth (default: unlimited)
@@ -31,6 +33,7 @@ SCAN OPTIONS:
     --threads <N>        Scanner threads (default: logical CPU count)
     --one-file-system    Do not cross filesystem boundaries (Unix)
     --skip-hidden        Skip dot-prefixed entries
+    --streams            Count NTFS alternate data streams (Windows, slower)
 
 EXAMPLES:
     spacehound ~/Downloads
@@ -43,6 +46,8 @@ pub struct ScanRequest {
     pub opts: ScanOptions,
     pub json: Option<PathBuf>,
     pub csv: Option<PathBuf>,
+    pub html: Option<PathBuf>,
+    pub snapshot: Option<PathBuf>,
     pub top: usize,
     pub export_depth: Option<u16>,
     pub min_size: u64,
@@ -132,6 +137,8 @@ fn parse_scan(args: &[String]) -> Result<Command, String> {
         opts: ScanOptions::new(""),
         json: None,
         csv: None,
+        html: None,
+        snapshot: None,
         top: 20,
         export_depth: None,
         min_size: 0,
@@ -148,6 +155,12 @@ fn parse_scan(args: &[String]) -> Result<Command, String> {
             }
             "--csv" => {
                 request.csv = Some(PathBuf::from(value(args, &mut index, arg)?));
+            }
+            "--html" => {
+                request.html = Some(PathBuf::from(value(args, &mut index, arg)?));
+            }
+            "--snapshot" => {
+                request.snapshot = Some(PathBuf::from(value(args, &mut index, arg)?));
             }
             "--top" => {
                 request.top = number::<usize>(value(args, &mut index, arg)?, arg)?;
@@ -168,6 +181,7 @@ fn parse_scan(args: &[String]) -> Result<Command, String> {
             }
             "--one-file-system" => request.opts.one_file_system = true,
             "--skip-hidden" => request.opts.skip_hidden = true,
+            "--streams" => request.opts.streams = true,
             "--help" | "-h" => return Ok(Command::Help),
             other if other.starts_with('-') => {
                 return Err(format!("unknown option '{other}'"));
@@ -274,6 +288,24 @@ pub fn run(request: ScanRequest) -> i32 {
         match spacehound::export::write_csv(&result.tree, path, request.csv_limit, request.min_size)
         {
             Ok(rows) => println!("CSV report   {} ({rows} rows)", path.display()),
+            Err(err) => {
+                eprintln!("error: could not write {}: {err}", path.display());
+                return 1;
+            }
+        }
+    }
+    if let Some(path) = &request.html {
+        match spacehound::export::write_html(&result.tree, path, export_opts, None) {
+            Ok(bytes) => println!("HTML report  {} ({})", path.display(), human_size(bytes)),
+            Err(err) => {
+                eprintln!("error: could not write {}: {err}", path.display());
+                return 1;
+            }
+        }
+    }
+    if let Some(path) = &request.snapshot {
+        match spacehound::cache::save(&result.tree, path) {
+            Ok(bytes) => println!("Snapshot     {} ({})", path.display(), human_size(bytes)),
             Err(err) => {
                 eprintln!("error: could not write {}: {err}", path.display());
                 return 1;

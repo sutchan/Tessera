@@ -25,3 +25,6 @@
 - [x] 0.2.0 多视图：`ui/panes.rs` 1/2/4 分屏，每个面板独立焦点/过滤/深度/选中，点击激活；`--views N` 启动参数，`Ctrl+1/2/4` 切换。
 - [x] 0.2.0 验证：核心 34 + CLI/UI 12 项测试全绿，clippy `-D warnings` 与 fmt 干净；`cargo build --release` 产出 0.2.0；两张真实截图（单视图与四视图）已更新。
 - [x] 0.2.0 CI：run [46266524302](https://github.com/sutchan/spacehound/actions/runs/46266524302) 三平台 success，随后仓库恢复 Private。
+- [x] `docs/preview.png` 与 `docs/preview-views.png` 随 0.2.0 UI 更新（应用内自截，1280×820）。
+- [x] README 默认改为中文，英文版迁至 `docs/README.en.md`，两版顶部互相链接；`docs/README.zh-CN.md` 保留为指向根 README 的短页面。
+- [x] CI 触发方式临时改为仅 `workflow_dispatch`（私有仓库受账户计费限制），避免产生误导性的启动失败；计费恢复后还原 `push` / `pull_request`。
