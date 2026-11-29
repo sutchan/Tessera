@@ -21,3 +21,7 @@
 - [x] 创建 GitHub 私有仓库 `sutchan/spacehound` 并推送 `main`（29 个文件）。
 - [x] 复跑全量测试（31 + 11 项）与 `cargo fmt --check`，均通过。
 - [x] GitHub Actions 三平台 CI 全绿：run [46257017909](https://github.com/sutchan/spacehound/actions/runs/46257017909)，ubuntu / macos / windows 均 success（私有仓库受账户计费限制，临时公开触发后已立即转回 Private）。
+- [x] 0.2.0 颜色标签：`src/tags.rs` 规则解析、子树位掩码、`tags.txt` 持久化（8 个上限、默认三条），树图文件着色与目录色条、详情标签、侧栏增删与取色器对话框。
+- [x] 0.2.0 多视图：`ui/panes.rs` 1/2/4 分屏，每个面板独立焦点/过滤/深度/选中，点击激活；`--views N` 启动参数，`Ctrl+1/2/4` 切换。
+- [x] 0.2.0 验证：核心 34 + CLI/UI 12 项测试全绿，clippy `-D warnings` 与 fmt 干净；`cargo build --release` 产出 0.2.0；两张真实截图（单视图与四视图）已更新。
+- [x] 0.2.0 CI：run [46266524302](https://github.com/sutchan/spacehound/actions/runs/46266524302) 三平台 success，随后仓库恢复 Private。
