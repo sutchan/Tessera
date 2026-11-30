@@ -1,7 +1,7 @@
 # SpaceHound 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)。
-> 最后更新：2026-11-30（Asia/Shanghai）
+> 最后更新：2026-11-30 10:35（Asia/Shanghai）
 
 ## 进行中
 
@@ -12,7 +12,6 @@
 ### P2 — 发布后续
 
 - [ ] **安装包（MSI / DMG / DEB）**：依赖 Windows 代码签名证书、macOS 公证与 Linux 打包链，**暂缓**；当前以 Windows x64 免安装 zip + 源码构建承接。
-- [ ] **发布 0.4.1**：源码已就绪（type: 未知项去重、进度条误导百分比、扫描器目录克隆冗余、overlay 稳定 ID），待 CI 全绿后打 tag 并发布 Release。
 
 ## 已完成（本轮归档摘要）
 
@@ -20,9 +19,11 @@
 
 0.4.0 代码整治（2026-11-30）已完成：修复 JSON/过滤/树图/空目录/快照/扫描线程等缺陷，拆分全部超过 200 行的源文件，补充语义化 ID、回归测试、MSRV 与发布校验，文档与版本号同步；详细记录见归档。
 
-- Release：[SpaceHound 0.3.0](https://github.com/sutchan/spacehound/releases/tag/v0.3.0)
-- 发布提交：`c1af52c`（tag `v0.3.0`）；其后 `main` 仅有任务文档与下载链接更新。
-- 三平台 CI：[run 46272954833](https://github.com/sutchan/spacehound/actions/runs/46272954833) 全绿
+0.4.1 修复与发布（2026-11-30）已完成：`type:` 未知项去重、进度条误导百分比、扫描器目录克隆冗余、overlay 稳定 ID，CI 三平台 + MSRV 全绿后打 tag 并发布 Release；详细记录见归档。
+
+- Release：[SpaceHound 0.4.1](https://github.com/sutchan/spacehound/releases/tag/v0.4.1)（tag `v0.4.1` → `d5232b2`）
+- 三平台 CI + MSRV：run 46340800163 全绿
+- 历史 Release：[SpaceHound 0.3.0](https://github.com/sutchan/spacehound/releases/tag/v0.3.0)
 
 ## 已知限制
 

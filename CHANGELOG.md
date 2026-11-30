@@ -17,6 +17,13 @@ All notable changes to SpaceHound are recorded here. The format follows
   cannot know the total up front.
 - The scanner no longer clones every directory's child list just to drop it,
   removing one avoidable allocation per directory on large trees.
+- Stable IDs added to the scan overlay's progress bar and percentage labels.
+
+### Released
+
+- Tag `v0.4.1` → `d5232b2`; CI run 46340800163 green on Ubuntu / macOS /
+  Windows plus the Rust 1.95 MSRV job. Windows x64 portable zip attached to
+  [the GitHub release](https://github.com/sutchan/spacehound/releases/tag/v0.4.1).
 
 ## [0.4.0] - 2026-11-30
 

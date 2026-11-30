@@ -2,6 +2,9 @@
 
 ## 2026-11-30
 
+- [x] **0.4.1 修复与发布**：`type:` 混合未知类别不再重复计入 `unrecognized`、扫描浮层进度条不再显示误导性恒定 0%、扫描器去掉每目录一次的冗余子列表克隆、浮层控件补语义化稳定 ID；核心 46 项 + CLI/UI 14 项测试、clippy `-D warnings`、fmt 全部干净。
+- [x] **0.4.1 CI 与 Release**：临时公开仓库后 dispatch CI，run 46340800163 三平台（Ubuntu / macOS / Windows）+ MSRV 1.95 job 全绿，随即恢复 Private；tag `v0.4.1` → `d5232b2`，GitHub Release [v0.4.1](https://github.com/sutchan/spacehound/releases/tag/v0.4.1) 已发布，附 Windows x64 免安装 zip（3,234,767 B，SHA256 `8B10822355F4045F366655E4F350BEC9CE08F1F31E0AF834EA27D8AA336F06DD`）与 `.sha256` 校验文件。
+- [x] 任务板同步：README 中英文下载链接指向 0.4.1，CHANGELOG 补发布记录，`docs/tasks.md` 与本归档同步刷新（时间戳 2026-11-30 10:35）。
 - [x] 全量代码审查：定位并修复 JSON 尾逗号、目录过滤零权重、树图 120 子项截断、空目录误判失败、取消扫描覆盖快照等 P0 问题，以及快照畸形输入、扫描线程 panic 卡死、过滤详情口径、选择器截断、CSV 公式注入、HTML 统计、非 UTF-8 路径等 P1/P2 问题。
 - [x] 拆分所有超过 200 行的 Rust 源文件：`app`、`ui/panels`、`export`、`model`、`scanner`、`cache`、`filter`、`tags`、`treemap`、`cli`、`ui/dialogs`、`ui/panes`、`ui/treemap_view` 均变为职责清晰的模块目录。
 - [x] 为工具栏扫描路径、每视图过滤器、导出/标签/选择器输入、分屏和 HTML 报告区域补充语义化稳定 ID。

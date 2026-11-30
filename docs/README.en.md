@@ -30,7 +30,7 @@ The exported HTML report: one file with an inline SVG treemap and the largest fi
 
 ## Get it
 
-- **Windows x64 portable build**: [SpaceHound 0.3.0](https://github.com/sutchan/spacehound/releases/tag/v0.3.0), unzip and run (README, LICENSE and CHANGELOG included). The 0.4.0 source is ready and will be released after CI passes.
+- **Windows x64 portable build**: [SpaceHound 0.4.1](https://github.com/sutchan/spacehound/releases/tag/v0.4.1), unzip and run (README, LICENSE and CHANGELOG included).
 - **Build from source**: see below; Linux and macOS are currently source-first.
 
 ## Build
