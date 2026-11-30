@@ -31,7 +31,7 @@
 
 ## 获取
 
-- **Windows x64 免安装包**：[SpaceHound 0.3.0](https://github.com/sutchan/spacehound/releases/tag/v0.3.0)（解压即用，含 README、LICENSE 与 CHANGELOG）。0.4.0 源码已就绪，待 CI 全绿后发布。
+- **Windows x64 免安装包**：[SpaceHound 0.3.0](https://github.com/sutchan/spacehound/releases/tag/v0.3.0)（解压即用，含 README、LICENSE 与 CHANGELOG）。0.4.1 源码已就绪，待 CI 全绿后发布。
 - **从源码构建**：见下节；Linux / macOS 目前以源码构建为主。
 
 ## 构建

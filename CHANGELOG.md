@@ -6,6 +6,18 @@ All notable changes to SpaceHound are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-11-30
+
+### Fixed
+
+- `type:` filters mixing known and unknown categories (e.g. `type:video,xyz`)
+  no longer duplicate the token in the status bar's `unrecognized:` note.
+- The scan overlay's progress bar no longer shows a misleading constant 0%
+  percentage; it stays an animated indeterminate bar because the scanner
+  cannot know the total up front.
+- The scanner no longer clones every directory's child list just to drop it,
+  removing one avoidable allocation per directory on large trees.
+
 ## [0.4.0] - 2026-11-30
 
 ### Added

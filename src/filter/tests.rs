@@ -95,3 +95,13 @@ fn unknown_operator_does_not_silently_match_all() {
     assert!(f.describe().contains("unrecognized"));
     assert!(!f.matches(&node("movie.mp4", 10, Category::Video)));
 }
+
+#[test]
+fn unknown_type_token_is_reported_once() {
+    let f = Filter::parse("type:xyz,abc");
+    let describe = f.describe();
+    assert_eq!(describe.matches("unrecognized").count(), 1);
+    let f = Filter::parse("type:video,xyz");
+    assert!(f.categories.contains(&Category::Video));
+    assert_eq!(f.describe().matches("unrecognized").count(), 1);
+}

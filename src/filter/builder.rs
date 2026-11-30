@@ -13,16 +13,22 @@ impl Filter {
             let lower = token.to_ascii_lowercase();
             if let Some(rest) = lower.strip_prefix("type:") {
                 let mut matched = false;
+                // 同一 token 只在 unknown 中登记一次，避免状态栏重复展示。
+                let mut reported = false;
                 for part in rest.split(',') {
                     match Category::from_key(part) {
                         Some(category) => {
                             filter.categories.push(category);
                             matched = true;
                         }
-                        None => filter.unknown.push(token.clone()),
+                        None if !reported => {
+                            filter.unknown.push(token.clone());
+                            reported = true;
+                        }
+                        None => {}
                     }
                 }
-                if !matched {
+                if !matched && !reported {
                     filter.unknown.push(token.clone());
                 }
             } else if let Some(rest) = lower.strip_prefix("ext:") {

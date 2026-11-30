@@ -104,11 +104,11 @@ impl App {
                             );
                         });
                         ui.add_space(4.0);
+                        // 扫描总量未知，只展示动画条，避免恒为 0% 的误导百分比。
                         ui.add(
                             egui::ProgressBar::new(0.0)
                                 .desired_width(310.0)
-                                .animate(true)
-                                .show_percentage(),
+                                .animate(true),
                         );
                         ui.add_space(4.0);
                         ui.label(

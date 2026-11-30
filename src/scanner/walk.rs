@@ -96,7 +96,7 @@ pub(super) fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16,
     }
 
     let mut children: Vec<(NodeId, PathBuf)> = Vec::with_capacity(subdirs.len());
-    let child_ids: Vec<NodeId> = {
+    {
         let mut nodes = lock(&shared.nodes);
         let mut ids = Vec::with_capacity(subdirs.len() + files.len());
         for (name, path) in subdirs {
@@ -115,11 +115,9 @@ pub(super) fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16,
             shared.bytes.fetch_add(size, Ordering::Relaxed);
             shared.files.fetch_add(1, Ordering::Relaxed);
         }
-        nodes[dir_id as usize].children = ids.clone();
+        nodes[dir_id as usize].children = ids;
         nodes[dir_id as usize].errors += local_errors;
-        ids
-    };
-    drop(child_ids);
+    }
 
     shared.dirs.fetch_add(1, Ordering::Relaxed);
     if depth <= 3 {
