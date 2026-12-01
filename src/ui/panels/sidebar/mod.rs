@@ -53,6 +53,27 @@ pub(super) struct SidebarActions {
 }
 
 pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
+    // 侧栏统计只随树内容变化，按 generation 缓存，避免每帧遍历整棵树。
+    let summary = match app.tree.as_ref() {
+        Some(tree) => {
+            let totals = app.frame_cache.category_totals(tree, app.generation);
+            Some(ScanSummary {
+                root: tree.root_path.display().to_string(),
+                size: tree.total_size(),
+                files: tree.total_files(),
+                dirs: tree.total_dirs(),
+                elapsed_ms: tree.elapsed_ms,
+                errors: tree.permission_errors,
+                links: tree.skipped_links,
+                cancelled: tree.cancelled,
+                preview: app.tree_is_preview,
+                totals,
+                ads: tree.total_streams(),
+                ads_bytes: tree.total_stream_bytes(),
+            })
+        }
+        None => None,
+    };
     let data = SidebarData {
         lang: app.lang,
         palette: app.palette,
@@ -66,20 +87,7 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
             .map(|(index, (path, tree))| (index, path.display().to_string(), tree.total_size()))
             .collect(),
         snapshot_available: app.snapshot_available,
-        summary: app.tree.as_ref().map(|tree| ScanSummary {
-            root: tree.root_path.display().to_string(),
-            size: tree.total_size(),
-            files: tree.total_files(),
-            dirs: tree.total_dirs(),
-            elapsed_ms: tree.elapsed_ms,
-            errors: tree.permission_errors,
-            links: tree.skipped_links,
-            cancelled: tree.cancelled,
-            preview: app.tree_is_preview,
-            totals: tree.category_totals(),
-            ads: tree.total_streams(),
-            ads_bytes: tree.total_stream_bytes(),
-        }),
+        summary,
     };
     let mut actions = SidebarActions::default();
 

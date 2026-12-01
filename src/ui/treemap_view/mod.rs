@@ -100,7 +100,7 @@ impl LayoutCtx<'_> {
             self.count_omitted(parent);
             return;
         }
-        let mut items: Vec<(NodeId, u64)> = self
+        let items: Vec<(NodeId, u64)> = self
             .tree
             .children(parent)
             .iter()
@@ -116,7 +116,7 @@ impl LayoutCtx<'_> {
         if items.is_empty() {
             return;
         }
-        items.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        // squarify 内部已按权重降序排序，这里不再重复排一次（大目录切换时每层都省下 O(k log k)）。
 
         let mut layout_tiles = Vec::new();
         squarify(

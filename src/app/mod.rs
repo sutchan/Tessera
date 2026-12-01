@@ -10,6 +10,7 @@ use crate::ui::theme::{self, Palette};
 
 mod actions;
 mod core;
+mod frame_cache;
 mod help;
 mod nav;
 mod scan;

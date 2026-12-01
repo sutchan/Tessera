@@ -1,0 +1,88 @@
+//! 派生数据的帧缓存：以 `generation` 为失效键，避免逐帧重复遍历整棵树。
+//!
+//! 树换入（扫描预览 / 完成扫描 / 打开缓存）时 `generation` 递增，缓存自然失效。
+//! 颜色不缓存：标签编辑会即时改写 `tag_hits`，颜色由调用方按当前标签与主题叠加。
+
+use tessera::model::{Category, NodeId, Tree};
+
+use super::state::View;
+
+/// 子节点行的结构部分。权重已按过滤口径计算，名称只在缓存未命中时克隆。
+#[derive(Clone)]
+pub(crate) struct ChildRow {
+    pub(crate) id: NodeId,
+    pub(crate) name: String,
+    pub(crate) weight: u64,
+    pub(crate) is_dir: bool,
+    pub(crate) category: Category,
+}
+
+struct ChildCache {
+    key: (u64, NodeId, String),
+    rows: Vec<ChildRow>,
+    total: usize,
+}
+
+/// 侧栏统计与详情栏列表的缓存。
+#[derive(Default)]
+pub(crate) struct FrameCache {
+    totals: Option<(u64, [u64; 9])>,
+    children: Option<ChildCache>,
+}
+
+impl FrameCache {
+    /// 全树文件类型字节统计。只在 generation 变化时遍历一次。
+    pub(crate) fn category_totals(&mut self, tree: &Tree, generation: u64) -> [u64; 9] {
+        if let Some((cached_generation, totals)) = self.totals {
+            if cached_generation == generation {
+                return totals;
+            }
+        }
+        let totals = tree.category_totals();
+        self.totals = Some((generation, totals));
+        totals
+    }
+
+    /// 焦点节点的子节点列表（权重降序，最多 200 条）及过滤后的原始总数。
+    pub(crate) fn children(
+        &mut self,
+        tree: &Tree,
+        view: &View,
+        generation: u64,
+    ) -> (&[ChildRow], usize) {
+        let key = (generation, view.focus, view.filter_text.clone());
+        if !matches!(&self.children, Some(cache) if cache.key == key) {
+            // 缓存只放结构和权重；颜色留给调用方逐帧叠加，标签编辑才能即时生效。
+            let filtered = &view.filtered;
+            let filter_active = view.filter_active();
+            let mut rows: Vec<ChildRow> = tree
+                .children(view.focus)
+                .iter()
+                .filter_map(|id| {
+                    let child = tree.node(*id);
+                    let weight = if filter_active {
+                        filtered.get(*id as usize).copied().unwrap_or(0)
+                    } else {
+                        child.size
+                    };
+                    if weight == 0 {
+                        return None;
+                    }
+                    Some(ChildRow {
+                        id: *id,
+                        name: child.name.clone(),
+                        weight,
+                        is_dir: child.is_dir(),
+                        category: child.category,
+                    })
+                })
+                .collect();
+            rows.sort_by(|a, b| b.weight.cmp(&a.weight).then_with(|| a.name.cmp(&b.name)));
+            let total = rows.len();
+            rows.truncate(200);
+            self.children = Some(ChildCache { key, rows, total });
+        }
+        let cache = self.children.as_ref().expect("cache ensured above");
+        (&cache.rows, cache.total)
+    }
+}

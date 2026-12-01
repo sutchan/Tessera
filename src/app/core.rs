@@ -10,6 +10,7 @@ use crate::fonts;
 use crate::ui::dialogs::{ExportDialog, Picker, TagDialog};
 use crate::ui::theme::{Palette, ThemeMode};
 
+use super::frame_cache::FrameCache;
 use super::home_dir;
 #[cfg(feature = "screenshot")]
 use super::state::ShotState;
@@ -44,6 +45,8 @@ pub struct App {
     pub tag_dialog: Option<TagDialog>,
 
     pub top_files: Vec<NodeId>,
+    /// Derived per-frame data, invalidated by `generation` when a tree is swapped in.
+    pub(crate) frame_cache: FrameCache,
 
     /// Finished scans kept in memory so switching back is instant.
     pub cache: Vec<(PathBuf, Tree)>,
@@ -105,6 +108,7 @@ impl App {
             tag_hits: Vec::new(),
             tag_dialog: None,
             top_files: Vec::new(),
+            frame_cache: FrameCache::default(),
             cache: Vec::new(),
             snapshot_available: tessera::cache::default_path().exists(),
             disks: DiskInfo::list(),
