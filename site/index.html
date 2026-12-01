@@ -742,6 +742,10 @@
       .nav-cta span { display: none; }
       .nav-cta { padding: 9px 10px; }
     }
+    @media (max-width: 340px) {
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .hero-actions .btn { width: 100%; flex: none; }
+    }
   </style>
 </head>
 <body id="top">
@@ -827,7 +831,7 @@
       <a href="#engineering">工程</a>
       <a href="#download">获取</a>
     </nav>
-    <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换到浅色模式" aria-pressed="false" title="切换到浅色模式">
+    <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="深色模式" title="切换到浅色模式">
       <svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
       <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
     </button>
@@ -1208,12 +1212,10 @@ cargo build <span class="v">--release --no-default-features</span></pre>
       }
     }
     function syncTheme() {
-      var light = root.dataset.theme === 'light';
-      var action = light ? '切换到深色模式' : '切换到浅色模式';
-      themeToggle.setAttribute('aria-pressed', light ? 'true' : 'false');
-      themeToggle.setAttribute('aria-label', action);
-      themeToggle.title = action;
-      if (themeMeta) themeMeta.setAttribute('content', light ? '#f5f7f1' : '#080b0a');
+      var dark = root.dataset.theme !== 'light';
+      themeToggle.setAttribute('aria-checked', dark ? 'true' : 'false');
+      themeToggle.title = dark ? '切换到浅色模式' : '切换到深色模式';
+      if (themeMeta) themeMeta.setAttribute('content', dark ? '#080b0a' : '#f5f7f1');
     }
     themeToggle.addEventListener('click', function () {
       var next = root.dataset.theme === 'light' ? 'dark' : 'light';

@@ -24,12 +24,11 @@ All notable changes to SpaceHound are recorded here. The format follows
   libraries). `vercel.json` pins `framework: null`, a no-op build command and
   `outputDirectory: site`; `.vercelignore` keeps `Cargo.toml`/`target/` out of
   the build input.
-
-### Fixed
-
 - Filter keywords are consistently case-insensitive: `NAME:`, `TYPE:`, `EXT:`
   and `DIR`/`FILE` all work in any case, and the original value after `name:`
   is preserved for display.
+- Showcase theme toggle exposes a stable `role="switch"` / `aria-checked`
+  state, and the 320px hero buttons stack instead of wrapping.
 
 ### Docs
 

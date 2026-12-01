@@ -1,7 +1,7 @@
 # SpaceHound 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)。
-> 最后更新：2026-12-01 19:25（Asia/Shanghai）
+> 最后更新：2026-12-01 19:45（Asia/Shanghai）
 
 ## 进行中
 
@@ -26,6 +26,8 @@
 2026-12-01 项目展示页与 Vercel 部署修复已完成：新增 `site/` 纯静态展示页（单文件 HTML、内联样式与脚本、响应式、截图灯箱），`vercel.json` 固定静态输出并覆盖原 `cargo build` 命令，`.vercelignore` 排除 Rust 源码与构建产物，避免在 rustc 1.92 环境触发 1.95 MSRV 失败；详细记录见归档。
 
 2026-12-01 展示页深浅色切换已完成：默认跟随系统，顶栏按钮手动切换并记忆到 `localStorage`，ARIA 状态与 `theme-color` 同步；浅色主题补齐调色板与组件覆盖，截图、代码块、下载面板、页脚、灯箱等保持深色岛。桌面与 390/360/320 窄屏均无横向溢出；详细记录见归档。
+
+2026-12-01 项目复审已完成：fmt、clippy 严格模式、无 GUI 核心测试 47 项、全量 47 + 14 项与 release 构建全通过；展示页锚点、资源、图片替代文本与按钮类型检查无异常，`vercel.json` 与锁文件入库正常。复查将主题开关改为 `role="switch"` + `aria-checked`，并修复 320px 首屏按钮换行；详细记录见归档。
 
 - Release：[SpaceHound 0.4.1](https://github.com/sutchan/spacehound/releases/tag/v0.4.1)（tag `v0.4.1` → `d5232b2`）
 - 三平台 CI + MSRV：run 46340800163 全绿
