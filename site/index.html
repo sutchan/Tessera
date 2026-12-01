@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpaceHound — 嗅出被遗忘的磁盘空间</title>
+  <meta name="description" content="SpaceHound 是一款用 Rust 与 egui 编写的跨平台磁盘空间树图分析器。一次扫描，最多四个独立视图，单文件 HTML 报告，NTFS 备用数据流统计，全程本地运行。">
+  <meta name="theme-color" content="#080b0a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SpaceHound — 嗅出被遗忘的磁盘空间">
+  <meta property="og:description" content="把文件和目录铺成按真实字节计算的矩形。Rust + egui，跨平台，本地运行，零上传。">
+  <meta property="og:image" content="assets/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>document.documentElement.classList.add('js');</script>
+  <style>
+    :root {
+      --bg: #080b0a;
+      --bg-2: #0b110e;
+      --panel: #101914;
+      --panel-2: #0d1511;
+      --line: #22342a;
+      --line-soft: rgba(197, 255, 106, .14);
+      --text: #e9f2ea;
+      --muted: #96aa9c;
+      --dim: #6a7e70;
+      --lime: #c5ff6a;
+      --lime-deep: #9ee94f;
+      --mint: #63dfc2;
+      --amber: #ffc266;
+      --red: #ff7d7d;
+      --radius: 18px;
+      --mono: "Cascadia Code", "SFMono-Regular", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+      --sans: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --shadow: 0 30px 80px rgba(0, 0, 0, .5);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(900px 540px at 78% -8%, rgba(197, 255, 106, .10), transparent 62%),
+        radial-gradient(720px 520px at 4% 22%, rgba(99, 223, 194, .07), transparent 66%),
+        var(--bg);
+      font-family: var(--sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(197, 255, 106, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(197, 255, 106, .035) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 12%, #000 20%, transparent 78%);
+      z-index: -1;
+    }
+    ::selection { background: var(--lime); color: #10160f; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    button { font: inherit; color: inherit; }
+
+    .wrap { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+    .mono { font-family: var(--mono); }
+    .muted { color: var(--muted); }
+    .dim { color: var(--dim); }
+
+    /* ---------- header ---------- */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid transparent;
+      transition: background .25s ease, border-color .25s ease;
+    }
+    .site-header.scrolled {
+      background: rgba(8, 11, 10, .78);
+      backdrop-filter: blur(16px) saturate(1.2);
+      border-bottom-color: var(--line);
+    }
+    .nav { height: 74px; display: flex; align-items: center; gap: 34px; }
+    .brand { display: flex; align-items: center; gap: 11px; flex-shrink: 0; }
+    .brand-mark { width: 34px; height: 34px; }
+    .brand-name { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+    .brand-name em { color: var(--lime); font-style: normal; }
+    .brand-sub {
+      display: block; margin-top: 4px; color: var(--dim);
+      font: 9px/1 var(--mono); letter-spacing: .22em;
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; margin-left: auto; }
+    .nav-links a {
+      color: var(--muted); font-size: 14px; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 15px; border-radius: 999px;
+      border: 1px solid rgba(197, 255, 106, .38);
+      background: rgba(197, 255, 106, .07);
+      color: var(--lime) !important; font-weight: 600;
+    }
+    .nav-cta:hover { background: rgba(197, 255, 106, .13); }
+    .nav-cta svg { width: 14px; height: 14px; }
+
+    /* ---------- hero ---------- */
+    .hero { padding: 76px 0 42px; }
+    .hero-grid {
+      display: grid; grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr);
+      gap: 56px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--lime); font: 11px/1 var(--mono); letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow .pulse {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--lime); box-shadow: 0 0 0 5px rgba(197, 255, 106, .10);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(197, 255, 106, .02); opacity: .7; } }
+    h1 {
+      margin: 20px 0 0;
+      font-size: clamp(44px, 6.2vw, 76px);
+      line-height: 1.04; letter-spacing: -.045em; font-weight: 750;
+    }
+    h1 em {
+      font-style: normal; color: var(--lime);
+      background: linear-gradient(100deg, var(--lime) 0%, #e7ffbc 42%, var(--mint) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-lead {
+      max-width: 560px; margin: 24px 0 0; color: #b8c9bd;
+      font-size: 17px; line-height: 1.8;
+    }
+    .hero-lead strong { color: var(--text); font-weight: 650; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 46px; padding: 0 20px; border-radius: 12px;
+      font-size: 14px; font-weight: 650; letter-spacing: .01em;
+      border: 1px solid transparent; cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      color: #0d140e; background: var(--lime);
+      box-shadow: 0 10px 30px rgba(197, 255, 106, .18);
+    }
+    .btn-primary:hover { background: #d3ff8f; }
+    .btn-ghost {
+      color: var(--text); background: rgba(255, 255, 255, .035);
+      border-color: var(--line);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, .065); border-color: #35503f; }
+    .btn svg { width: 16px; height: 16px; }
+    .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 7px;
+      border: 1px solid var(--line); background: rgba(255, 255, 255, .025);
+      color: var(--muted); font: 11px/1.5 var(--mono);
+    }
+    .chip i { width: 5px; height: 5px; border-radius: 50%; background: var(--mint); }
+
+    .hero-visual { position: relative; }
+    .hero-visual::before {
+      content: ""; position: absolute; inset: -18% 0 -14% -8%;
+      background: radial-gradient(circle at 60% 45%, rgba(197, 255, 106, .13), transparent 58%);
+      filter: blur(10px); z-index: -1;
+    }
+    .window {
+      border: 1px solid #2b4434; border-radius: 14px; overflow: hidden;
+      background: #0b100d; box-shadow: var(--shadow), 0 0 0 1px rgba(255, 255, 255, .03) inset;
+      transform: perspective(1200px) rotateY(-3deg) rotateX(1.4deg);
+      transition: transform .5s ease;
+    }
+    .window:hover { transform: perspective(1200px) rotateY(0) rotateX(0); }
+    .window-bar {
+      height: 38px; display: flex; align-items: center; gap: 8px;
+      padding: 0 13px; border-bottom: 1px solid #24352b;
+      background: linear-gradient(#111a15, #0d1410);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 9px; height: 9px; border-radius: 50%; background: #3a4b3f; }
+    .dots i:nth-child(1) { background: #ff7d6e; }
+    .dots i:nth-child(2) { background: #ffc266; }
+    .dots i:nth-child(3) { background: #8fd76a; }
+    .window-title {
+      flex: 1; text-align: center; color: #81988a;
+      font: 11px/1 var(--mono); letter-spacing: .02em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .window-bar .live {
+      color: var(--lime); font: 9px/1 var(--mono); letter-spacing: .12em;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .window-bar .live::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--lime); }
+    .window img { width: 100%; height: auto; aspect-ratio: 1280 / 820; object-fit: cover; }
+    .window-caption {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 14px; border-top: 1px solid #24352b;
+      color: #8ba393; font: 10px/1.4 var(--mono); background: #0b120e;
+    }
+    .window-caption b { color: var(--lime); font-weight: 500; }
+    .float-card {
+      position: absolute; right: 0; bottom: 60px;
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 14px; border-radius: 11px;
+      border: 1px solid rgba(197, 255, 106, .3);
+      background: rgba(13, 22, 16, .92); backdrop-filter: blur(10px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, .4);
+      color: var(--text); font: 11px/1.4 var(--mono);
+    }
+    .float-card .big { color: var(--lime); font-size: 20px; font-weight: 700; }
+    .float-card span { color: var(--dim); display: block; font-size: 9px; letter-spacing: .1em; }
+
+    /* ---------- stats strip ---------- */
+    .stats {
+      margin-top: 52px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      background: rgba(10, 16, 12, .55);
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .stat { padding: 26px 24px; border-right: 1px solid var(--line); }
+    .stat:last-child { border-right: 0; }
+    .stat b { display: block; color: var(--lime); font: 600 30px/1 var(--mono); letter-spacing: -.03em; }
+    .stat span { display: block; margin-top: 9px; color: var(--dim); font-size: 12px; }
+
+    /* ---------- sections ---------- */
+    .section { padding: 96px 0; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 38px; }
+    .kicker {
+      display: block; color: var(--lime); font: 10px/1 var(--mono);
+      letter-spacing: .2em; text-transform: uppercase; margin-bottom: 14px;
+    }
+    h2 {
+      margin: 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.12;
+      letter-spacing: -.035em; font-weight: 720;
+    }
+    .section-head p { max-width: 390px; margin: 0 0 4px; color: var(--muted); font-size: 14px; line-height: 1.75; }
+    .divider { height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+
+    /* ---------- feature grid ---------- */
+    .feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .feature {
+      position: relative; min-height: 208px; padding: 24px 22px;
+      border: 1px solid var(--line); border-radius: var(--radius);
+      background: linear-gradient(160deg, rgba(20, 31, 25, .92), rgba(11, 17, 14, .92));
+      overflow: hidden; transition: border-color .25s, transform .25s, background .25s;
+    }
+    .feature::after {
+      content: attr(data-num); position: absolute; right: 16px; top: 13px;
+      color: rgba(197, 255, 106, .26); font: 10px/1 var(--mono); letter-spacing: .1em;
+    }
+    .feature:hover { transform: translateY(-4px); border-color: #35513e; background: linear-gradient(160deg, #14241b, #0d1712); }
+    .f-icon {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border: 1px solid rgba(99, 223, 194, .24); border-radius: 11px;
+      background: rgba(99, 223, 194, .07); color: var(--mint);
+    }
+    .f-icon svg { width: 21px; height: 21px; }
+    .feature h3 { margin: 18px 0 8px; font-size: 17px; line-height: 1.35; letter-spacing: -.01em; }
+    .feature p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .feature code { color: var(--lime); font-family: var(--mono); font-size: 12px; }
+
+    /* ---------- split blocks ---------- */
+    .split { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 54px; align-items: center; }
+    .split.rev { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+    .split-copy h3 { margin: 0 0 14px; font-size: 26px; letter-spacing: -.025em; }
+    .split-copy p { margin: 0 0 18px; color: #b4c7ba; font-size: 15px; line-height: 1.8; }
+    .ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: 11px; }
+    .ticks li { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); font-size: 13.5px; }
+    .ticks svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 4px; color: var(--lime); }
+    .ticks b { color: var(--text); font-weight: 600; }
+
+    .shot { position: relative; border-radius: 14px; border: 1px solid #2a4233; background: #0b100d; overflow: hidden; box-shadow: 0 22px 60px rgba(0, 0, 0, .4); }
+    .shot img { width: 100%; height: auto; }
+    .shot .shot-label {
+      position: absolute; left: 12px; bottom: 12px;
+      padding: 6px 9px; border-radius: 6px; background: rgba(6, 10, 8, .78);
+      border: 1px solid rgba(197, 255, 106, .2);
+      color: var(--lime); font: 9px/1 var(--mono); letter-spacing: .1em;
+      backdrop-filter: blur(6px);
+    }
+    .view-badge {
+      position: absolute; top: 12px; right: 12px; display: flex; gap: 4px;
+      padding: 4px; border-radius: 7px; background: rgba(6, 10, 8, .8);
+      border: 1px solid var(--line);
+    }
+    .view-badge i {
+      width: 20px; height: 20px; display: grid; place-items: center;
+      border-radius: 4px; color: var(--dim); font: 9px/1 var(--mono); font-style: normal;
+    }
+    .view-badge i.on { background: var(--lime); color: #10160f; }
+
+    .browser { border-radius: 14px; border: 1px solid #2a4233; background: #0d1410; overflow: hidden; box-shadow: var(--shadow); }
+    .browser-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #22352a; background: #0a100c; }
+    .browser-bar .url {
+      flex: 1; padding: 4px 10px; border: 1px solid #213329; border-radius: 5px;
+      color: #738a7b; font: 9px/1.5 var(--mono); white-space: nowrap; overflow: hidden;
+    }
+    .browser img { width: 100%; height: auto; max-height: 540px; object-fit: contain; background: #fff; }
+    .zoomable { cursor: zoom-in; }
+
+    /* ---------- filter ---------- */
+    .filter-shell { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 44px; align-items: start; }
+    .terminal { border: 1px solid #294333; border-radius: 14px; overflow: hidden; background: #070c09; box-shadow: 0 22px 60px rgba(0, 0, 0, .35); }
+    .term-bar { display: flex; align-items: center; gap: 8px; padding: 10px 13px; border-bottom: 1px solid #1e3025; background: #0c1310; }
+    .term-bar .name { flex: 1; color: #6f8777; font: 10px/1 var(--mono); }
+    .term-bar .copy {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 7px; border: 1px solid #2a4032; border-radius: 5px;
+      background: #101b15; color: #9db3a3; font: 9px/1 var(--mono); cursor: pointer;
+    }
+    .term-bar .copy:hover { color: var(--lime); border-color: #44644f; }
+    .term-bar .copy svg { width: 11px; height: 11px; }
+    .term-body { padding: 20px 18px 22px; overflow-x: auto; }
+    .term-body pre { margin: 0; font: 13px/2.05 var(--mono); white-space: pre; }
+    .term-body .c { color: #546b5b; }
+    .term-body .k { color: var(--mint); }
+    .term-body .v { color: var(--lime); }
+    .term-body .o { color: var(--amber); }
+    .term-body .p { color: var(--dim); }
+    .filter-notes { display: grid; gap: 12px; }
+    .note-row { padding: 15px 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, .02); }
+    .note-row code { display: block; color: var(--lime); font: 12px/1.6 var(--mono); }
+    .note-row span { display: block; margin-top: 5px; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+
+    /* ---------- architecture ---------- */
+    .flow { display: grid; grid-template-columns: 1fr 24px 1fr 24px 1fr 24px 1fr; align-items: center; gap: 8px; }
+    .flow-node { padding: 20px 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel-2); min-height: 118px; }
+    .flow-node .tag { color: var(--mint); font: 9px/1 var(--mono); letter-spacing: .14em; }
+    .flow-node h4 { margin: 9px 0 5px; font-size: 14px; }
+    .flow-node p { margin: 0; color: var(--dim); font-size: 11.5px; line-height: 1.55; }
+    .flow-arrow { color: #3d5a47; text-align: center; }
+    .flow-arrow svg { width: 18px; height: 18px; }
+    .module-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+    .module {
+      display: flex; justify-content: space-between; gap: 12px;
+      padding: 10px 13px; border: 1px solid #1e2f25; border-radius: 8px;
+      background: rgba(255, 255, 255, .015);
+      font: 10.5px/1.5 var(--mono); color: #8aa091;
+    }
+    .module b { color: #c9d8cc; font-weight: 500; }
+    .module span { color: #5f7768; text-align: right; }
+
+    /* ---------- engineering ---------- */
+    .rigor { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 18px; }
+    .gate {
+      border: 1px solid var(--line); border-radius: var(--radius);
+      background: linear-gradient(150deg, #101a14, #0b120e); overflow: hidden;
+    }
+    .gate-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 17px; border-bottom: 1px solid var(--line); }
+    .gate-head span { color: var(--dim); font: 9px/1 var(--mono); letter-spacing: .18em; }
+    .gate-head b { color: var(--lime); font: 10px/1 var(--mono); font-weight: 500; }
+    .gate-list { padding: 8px 0; }
+    .gate-row { display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: center; padding: 9px 17px; border-bottom: 1px solid rgba(34, 52, 42, .45); }
+    .gate-row:last-child { border-bottom: 0; }
+    .gate-row svg { width: 14px; height: 14px; color: var(--lime); }
+    .gate-row span { color: #b9cabd; font-size: 12.5px; }
+    .gate-row em { color: var(--dim); font: 9.5px/1.4 var(--mono); font-style: normal; text-align: right; }
+    .side-notes { display: grid; gap: 12px; }
+    .side-note { padding: 19px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel-2); }
+    .side-note .num { color: var(--lime); font: 600 25px/1 var(--mono); }
+    .side-note h4 { margin: 10px 0 6px; font-size: 14px; }
+    .side-note p { margin: 0; color: var(--dim); font-size: 12px; line-height: 1.65; }
+
+    /* ---------- download ---------- */
+    .download-panel {
+      position: relative; border: 1px solid #35513d; border-radius: 24px; overflow: hidden;
+      background:
+        radial-gradient(800px 300px at 80% 0%, rgba(197, 255, 106, .12), transparent 65%),
+        linear-gradient(155deg, #111d16, #0a100c);
+      box-shadow: var(--shadow);
+    }
+    .download-panel::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: linear-gradient(rgba(197, 255, 106, .03) 1px, transparent 1px), linear-gradient(90deg, rgba(197, 255, 106, .03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(120deg, transparent 30%, #000 100%);
+    }
+    .download-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 40px; padding: 46px; }
+    .download-inner > * { min-width: 0; }
+    .ver-badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(197, 255, 106, .3); color: var(--lime); font: 10px/1.5 var(--mono); letter-spacing: .08em; }
+    .download-inner h2 { margin: 18px 0 12px; font-size: clamp(28px, 3.4vw, 40px); }
+    .download-inner p { margin: 0 0 22px; color: #b5c8ba; font-size: 14px; max-width: 540px; }
+    .download-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .dl-meta { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 9px; }
+    .dl-meta div { display: flex; justify-content: space-between; gap: 14px; font: 10.5px/1.5 var(--mono); color: var(--dim); }
+    .dl-meta b { color: #c8d9cc; font-weight: 500; text-align: right; }
+    .sha { display: flex; gap: 8px; align-items: center; margin-top: 9px; }
+    .sha code {
+      flex: 1; min-width: 0; padding: 7px 9px; border: 1px solid #243a2a; border-radius: 6px;
+      background: #080e0a; color: #9cb3a2; font: 9px/1.5 var(--mono);
+      overflow-wrap: anywhere; word-break: break-all;
+    }
+    .sha .copy { border: 1px solid #2c4636; border-radius: 6px; background: #0f1a13; color: #9cb3a2; padding: 6px; cursor: pointer; display: grid; place-items: center; }
+    .sha .copy:hover { color: var(--lime); border-color: #456852; }
+    .sha .copy svg { width: 12px; height: 12px; }
+    .build-col {
+      min-width: 0;
+      padding: 22px; border: 1px solid var(--line); border-radius: 14px;
+      background: rgba(6, 11, 8, .62); align-self: start;
+    }
+    .build-col .lbl { display: flex; justify-content: space-between; color: var(--dim); font: 9px/1 var(--mono); letter-spacing: .15em; margin-bottom: 13px; }
+    .build-col pre { margin: 0; color: #b8ccbc; font: 11.5px/1.85 var(--mono); overflow-x: auto; }
+    .build-col .c { color: #5e7666; }
+    .build-col .v { color: var(--lime); }
+    .build-col .note { margin-top: 13px; color: var(--dim); font-size: 10.5px; line-height: 1.6; }
+    .private-note { display: flex; gap: 8px; align-items: flex-start; margin-top: 16px; color: #8fa694; font-size: 11px; line-height: 1.6; }
+    .private-note svg { width: 13px; height: 13px; flex-shrink: 0; margin-top: 2px; color: var(--amber); }
+
+    /* ---------- boundary / roadmap ---------- */
+    .boundary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .b-card { padding: 23px 21px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .018); }
+    .b-card .b-tag { color: var(--amber); font: 9px/1 var(--mono); letter-spacing: .15em; }
+    .b-card h4 { margin: 11px 0 8px; font-size: 15px; }
+    .b-card p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+
+    /* ---------- footer ---------- */
+    .site-footer { margin-top: 90px; border-top: 1px solid var(--line); background: #070a08; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 34px 0; }
+    .footer-brand { display: flex; align-items: center; gap: 10px; }
+    .footer-brand svg { width: 26px; height: 26px; }
+    .footer-brand b { font-size: 14px; letter-spacing: -.01em; }
+    .footer-brand span { display: block; color: var(--dim); font: 9px/1.5 var(--mono); letter-spacing: .12em; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 20px; color: var(--dim); font: 10.5px/1.5 var(--mono); }
+    .footer-links a:hover { color: var(--lime); }
+    .footer-copy { color: #516456; font: 10px/1.6 var(--mono); }
+
+    /* ---------- lightbox / toast ---------- */
+    dialog.lightbox {
+      width: min(1180px, calc(100% - 32px)); max-height: calc(100vh - 32px);
+      padding: 0; border: 1px solid #35513d; border-radius: 14px;
+      background: #080d0a; color: var(--text); overflow: hidden;
+      box-shadow: 0 40px 120px rgba(0, 0, 0, .75);
+    }
+    dialog.lightbox::backdrop { background: rgba(3, 6, 4, .82); backdrop-filter: blur(8px); }
+    .lb-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+    .lb-head span { color: var(--muted); font: 10px/1.4 var(--mono); }
+    .lb-close { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 7px; background: #101914; cursor: pointer; }
+    .lb-close:hover { border-color: #4a6b56; color: var(--lime); }
+    .lb-close svg { width: 14px; height: 14px; }
+    .lb-img-wrap { padding: 12px; overflow: auto; max-height: calc(100vh - 120px); background: #050806; }
+    .lb-img-wrap img { margin: 0 auto; max-height: calc(100vh - 150px); width: auto; border-radius: 8px; }
+
+    #toast {
+      position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 18px);
+      padding: 9px 15px; border: 1px solid #446a52; border-radius: 8px;
+      background: rgba(12, 24, 17, .95); color: var(--lime);
+      font: 11px/1.4 var(--mono); opacity: 0; pointer-events: none;
+      transition: opacity .2s, transform .2s; z-index: 70;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- reveal ---------- */
+    .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+    .js .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .js .reveal { opacity: 1; transform: none; transition: none; }
+      .window, .feature, .btn { transition: none; }
+      .eyebrow .pulse { animation: none; }
+    }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 1020px) {
+      .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+      .hero-visual { max-width: 760px; }
+      .float-card { right: 10px; }
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat:nth-child(2) { border-right: 0; }
+      .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .split, .split.rev, .filter-shell, .rigor { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+      .download-inner { grid-template-columns: minmax(0, 1fr); padding: 32px; }
+      .boundary { grid-template-columns: minmax(0, 1fr); }
+      .flow { grid-template-columns: minmax(0, 1fr); }
+      .flow-arrow { transform: rotate(90deg); }
+      .section { padding: 72px 0; }
+    }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 32px, 1180px); }
+      .nav { height: 64px; gap: 14px; }
+      .nav-links { display: none; }
+      .nav-cta { margin-left: auto; padding: 8px 12px; font-size: 12px; }
+      .hero { padding-top: 48px; }
+      .hero-actions .btn { flex: 1; }
+      .float-card { display: none; }
+      .window { transform: none; }
+      .section-head { display: block; margin-bottom: 28px; }
+      .section-head p { margin-top: 14px; }
+      .feature-grid { grid-template-columns: minmax(0, 1fr); }
+      .feature { min-height: 0; }
+      .module-grid { grid-template-columns: minmax(0, 1fr); }
+      .stat b { font-size: 25px; }
+      .term-body pre { font-size: 11.5px; }
+      .footer-inner { display: block; }
+      .footer-links { margin: 18px 0; }
+      .download-inner { padding: 24px; }
+      .browser img { max-height: 420px; }
+    }
+  </style>
+</head>
+<body id="top">
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <path d="M3 10h18M10 10v11M10 3v7M16 10v11"/>
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="8" height="16" rx="1.5"/>
+      <rect x="13" y="4" width="8" height="7" rx="1.5"/>
+      <rect x="13" y="13" width="8" height="7" rx="1.5"/>
+    </symbol>
+    <symbol id="i-funnel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 5h18M6 12h12M9.5 19h5"/>
+    </symbol>
+    <symbol id="i-report" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h4"/><path d="M9 12h6M9 16h6"/>
+    </symbol>
+    <symbol id="i-stream" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+      <path d="M3 8c3-4 6 4 9 0s6 4 9 0M3 16c3-4 6 4 9 0s6 4 9 0"/>
+    </symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.2" cy="7.2" r="1.1" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3l8 3v6c0 4.5-3.4 7.6-8 9-4.6-1.4-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>
+    </symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12.5 15h4"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14M13 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 12.5l5 5L20 6"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>
+    </symbol>
+    <symbol id="i-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 17L17 7M8 7h9v9"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="SpaceHound 首页">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="11.5" fill="none" stroke="#c5ff6a" stroke-opacity=".28" stroke-width="1.4"/>
+        <circle cx="16" cy="16" r="7" fill="none" stroke="#c5ff6a" stroke-opacity=".55" stroke-width="1.4"/>
+        <path d="M16 3.5v4M16 24.5v4M3.5 16h4M24.5 16h4" stroke="#63dfc2" stroke-width="1.4"/>
+        <path d="M16 16 24.5 7.5" stroke="#63dfc2" stroke-width="1.6"/>
+        <circle cx="16" cy="16" r="2.6" fill="#c5ff6a"/>
+        <circle cx="24.5" cy="7.5" r="1.6" fill="#63dfc2"/>
+      </svg>
+      <span class="brand-name">Space<em>Hound</em><span class="brand-sub">DISK FORENSICS</span></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#features">能力</a>
+      <a href="#views">多视图</a>
+      <a href="#report">报告</a>
+      <a href="#engineering">工程</a>
+      <a href="#download">获取</a>
+    </nav>
+    <a class="nav-cta" href="#download">获取 v0.4.1 <svg aria-hidden="true"><use href="#i-download"/></svg></a>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow"><i class="pulse"></i> RUST · EGUI · CROSS-PLATFORM</span>
+        <h1 id="hero-title">每一字节<br><em>都无处可藏。</em></h1>
+        <p class="hero-lead">
+          SpaceHound 是一款用 <strong>Rust</strong> 编写的磁盘空间树图分析器。一次扫描，把文件和目录铺成面积等于真实字节的矩形——<strong>谁在占地方，一眼看到。</strong>
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#views">看看界面 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost" href="https://github.com/sutchan/spacehound" target="_blank" rel="noopener">GitHub 仓库 <svg aria-hidden="true"><use href="#i-up-right"/></svg></a>
+        </div>
+        <div class="hero-chips">
+          <span class="chip"><i></i> 本地运行</span>
+          <span class="chip"><i></i> 零上传</span>
+          <span class="chip"><i></i> MSRV 1.95</span>
+          <span class="chip"><i></i> MIT</span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="window">
+          <div class="window-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="window-title">SpaceHound — C:\Windows\System32</span>
+            <span class="live">LIVE</span>
+          </div>
+          <img src="assets/preview.png" alt="SpaceHound 正在扫描 C:\Windows\System32，界面以树图展示文件和目录占用" width="1280" height="820" fetchpriority="high">
+          <div class="window-caption"><span>SCAN COMPLETE · 1 VIEW</span><span><b>8.8 GB</b> · 19,492 FILES</span></div>
+        </div>
+        <div class="float-card">
+          <div><span class="big">4.9s</span><span>SCAN TIME</span></div>
+          <div><span class="big">0</span><span>BYTES SENT</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stats-grid">
+        <div class="stat"><b>8.8 GB</b><span>System32 单次扫描体积</span></div>
+        <div class="stat"><b>19,492</b><span>单次扫描文件数</span></div>
+        <div class="stat"><b>4.9 s</b><span>本机扫描耗时</span></div>
+        <div class="stat"><b>0</b><span>上传字节 · 全程本地</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="features" aria-labelledby="features-title">
+    <div class="section-head reveal">
+      <div>
+        <span class="kicker">01 / WHAT IT SEES</span>
+        <h2 id="features-title">不是文件列表，<br>是一张空间地图。</h2>
+      </div>
+      <p>矩形面积与占用字节严格成正比。目录通过内部文件命中，过滤后的面积重新聚合——不虚胖，也不藏东西。</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature reveal" data-num="01">
+        <div class="f-icon"><svg><use href="#i-grid"/></svg></div>
+        <h3>面积就是字节</h3>
+        <p>squarified treemap 布局，每个矩形对应一个文件或目录。5 万节点合成树约 <code>13 ms</code> 完成布局。</p>
+      </article>
+      <article class="feature reveal" data-num="02">
+        <div class="f-icon"><svg><use href="#i-layers"/></svg></div>
+        <h3>一次扫描，四种看法</h3>
+        <p>最多四个视图共享同一份内存快照，各自独立缩放、过滤与深度。切视图不重新读盘。</p>
+      </article>
+      <article class="feature reveal" data-num="03">
+        <div class="f-icon"><svg><use href="#i-funnel"/></svg></div>
+        <h3>过滤，但不撒谎</h3>
+        <p>目录面积按过滤后仍命中的文件字节重算。支持大小、扩展名、类别、名称、目录/文件与引号短语。</p>
+      </article>
+      <article class="feature reveal" data-num="04">
+        <div class="f-icon"><svg><use href="#i-report"/></svg></div>
+        <h3>报告可以直接发出去</h3>
+        <p>单文件 HTML，内嵌 SVG 树图、图例与最大文件表。双击就能看，不依赖服务器，也不丢样式。</p>
+      </article>
+      <article class="feature reveal" data-num="05">
+        <div class="f-icon"><svg><use href="#i-stream"/></svg></div>
+        <h3>NTFS 备用数据流</h3>
+        <p>统计 <code>file.txt:Zone.Identifier</code> 这类隐藏流；摘要、详情与 JSON/CSV 都会列出额外占用。</p>
+      </article>
+      <article class="feature reveal" data-num="06">
+        <div class="f-icon"><svg><use href="#i-tag"/></svg></div>
+        <h3>颜色标签</h3>
+        <p>给规则配颜色：<code>*.dll</code>、<code>type:video</code>、<code>name:cache</code>。命中文件直接着色，目录底部出现色条。</p>
+      </article>
+      <article class="feature reveal" data-num="07">
+        <div class="f-icon"><svg><use href="#i-terminal"/></svg></div>
+        <h3>SSH 里也能扫</h3>
+        <p><code>spacehound scan</code> 无窗口运行，输出终端报告与 HTML / JSON / CSV / 二进制快照。核心库不依赖 GUI。</p>
+      </article>
+      <article class="feature reveal" data-num="08">
+        <div class="f-icon"><svg><use href="#i-shield"/></svg></div>
+        <h3>本地、克制、可预期</h3>
+        <p>没有索引服务，不上传任何数据；符号链接永不跟随，权限错误只计数不中断。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="views" aria-labelledby="views-title">
+    <div class="section-head reveal">
+      <div>
+        <span class="kicker">02 / ONE SCAN, FOUR LENSES</span>
+        <h2 id="views-title">同一份内存，<br>四种看法。</h2>
+      </div>
+      <p>左侧看卷与标签，右侧看详情与最大文件。中间每个面板都是独立镜头，点击即可切换焦点。</p>
+    </div>
+
+    <div class="split reveal">
+      <div class="split-copy">
+        <h3>把“找空间”变成“看空间”</h3>
+        <p>不用在层层目录里来回点击。先看整张图，再双击下钻；按住 <span class="mono">Backspace</span> 返回，<span class="mono">F5</span> 随时重扫。</p>
+        <ul class="ticks">
+          <li><svg><use href="#i-check"/></svg><span><b>1 / 2 / 4 分屏</b>：工具栏或 <span class="mono">Ctrl+1/2/4</span> 切换，每个视图独立过滤与深度。</span></li>
+          <li><svg><use href="#i-check"/></svg><span><b>共享扫描结果</b>：详情栏、最大文件列表与所有视图读同一份快照，不重复读盘。</span></li>
+          <li><svg><use href="#i-check"/></svg><span><b>标签联动</b>：规则命中的文件着色，目录有命中内容时底部显示色条。</span></li>
+          <li><svg><use href="#i-check"/></svg><span><b>缓存与快照</b>：本次会话扫过的目录一键切回；上次扫描可秒开，并明确标注可能过期。</span></li>
+        </ul>
+      </div>
+      <div class="shot">
+        <img class="zoomable" src="assets/preview-views.png" alt="SpaceHound 四视图界面，DLL 文件以蓝色标签着色" width="1280" height="820" loading="lazy" data-caption="四视图与颜色标签：同一份扫描，DLL 标成蓝色">
+        <div class="view-badge" aria-hidden="true"><i>1</i><i>2</i><i class="on">4</i></div>
+        <span class="shot-label">4 VIEWS · SHARED SNAPSHOT</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="report" aria-labelledby="report-title">
+    <div class="section-head reveal">
+      <div>
+        <span class="kicker">03 / SHIP THE EVIDENCE</span>
+        <h2 id="report-title">报告不是截图，<br>是可以交互的树。</h2>
+      </div>
+      <p>导出的 HTML 是一个自包含文件：SVG 树图、图例、统计与最大文件表都在里面。</p>
+    </div>
+
+    <div class="split rev reveal">
+      <div class="browser">
+        <div class="browser-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="url">file:///…/spacehound-report.html</span>
+        </div>
+        <img class="zoomable" src="assets/report.png" alt="SpaceHound 导出的单文件 HTML 报告，含 SVG 树图、图例与最大文件表" width="1280" height="1200" loading="lazy" data-caption="单文件 HTML 报告：内嵌 SVG 树图、图例与最大文件表">
+      </div>
+      <div class="split-copy">
+        <h3>把磁盘现场打包带走</h3>
+        <p>排查完不用口头解释“那个目录很大”。把报告发给同事、附进工单，或者留档对比下一次扫描。</p>
+        <ul class="ticks">
+          <li><svg><use href="#i-check"/></svg><span><b>零依赖</b>：单个 HTML，内嵌 SVG 与样式，不联网也能打开。</span></li>
+          <li><svg><use href="#i-check"/></svg><span><b>保留过滤结果</b>：导出当前视图看到的树，而不是另一份全量数据。</span></li>
+          <li><svg><use href="#i-check"/></svg><span><b>同时可机读</b>：JSON 保留完整树，CSV 按最大优先输出文件清单。</span></li>
+          <li><svg><use href="#i-check"/></svg><span><b>转义与注入防护</b>：手写 JSON/CSV/HTML 转义，CSV 公式注入有专门处理。</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="filter-title">
+    <div class="section-head reveal">
+      <div>
+        <span class="kicker">04 / ASK BETTER QUESTIONS</span>
+        <h2 id="filter-title">过滤，<br>但不改变事实。</h2>
+      </div>
+      <p>多个条件按“与”组合；关键字大小写不敏感，值保留原样。目录面积始终等于命中字节之和。</p>
+    </div>
+
+    <div class="filter-shell reveal">
+      <div class="terminal">
+        <div class="term-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="name">filter.txt</span>
+          <button class="copy" type="button" data-copy="#filter-snippet" aria-label="复制过滤示例">
+            <svg aria-hidden="true"><use href="#i-copy"/></svg> copy
+          </button>
+        </div>
+        <div class="term-body">
+<pre id="filter-snippet"><span class="c"># 大于 10 MB 的视频或音频</span>
+<span class="o">&gt;10mb</span> <span class="k">type:</span><span class="v">video,audio</span>
+
+<span class="c"># 扩展名匹配 + 名称子串（忽略大小写）</span>
+<span class="o">*.mp4</span> <span class="k">NAME:</span><span class="v">holiday</span>
+
+<span class="c"># 只看目录，或只看文件</span>
+<span class="k">dir</span>
+<span class="k">file</span>
+
+<span class="c"># 带空格的短语</span>
+<span class="p">"</span><span class="v">my documents</span><span class="p">"</span></pre>
+        </div>
+      </div>
+      <div class="filter-notes">
+        <div class="note-row"><code>&gt;10mb &nbsp; &lt;1kb &nbsp; &gt;=2mb</code><span>大小界限，严格比较与含等号比较分开处理。</span></div>
+        <div class="note-row"><code>type:video,audio</code><span>类别过滤：image、video、audio、archive、code、document、data、exe、other。</span></div>
+        <div class="note-row"><code>name:cache &nbsp; cache</code><span>名称子串，忽略大小写；裸词等价于 <span class="mono">name:词</span>。</span></div>
+        <div class="note-row"><code>"my documents"</code><span>引号保留空格；目录通过内部文件命中，面积等于命中字节之和。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="engineering" aria-labelledby="architecture-title">
+    <div class="section-head reveal">
+      <div>
+        <span class="kicker">05 / UNDER THE HOOD</span>
+        <h2 id="architecture-title">核心不依赖 GUI，<br>每个模块都收得住。</h2>
+      </div>
+      <p>扫描、布局、过滤、导出都能单独测试；<span class="mono">gui</span> 只是默认 feature，关掉就能在无窗口环境跑命令行。</p>
+    </div>
+
+    <div class="flow reveal" aria-label="数据流：扫描器 → 内存树 → 树图布局 → 导出与界面">
+      <div class="flow-node"><span class="tag">01 / READ</span><h4>并行扫描</h4><p>rayon 递归二分，实时进度、取消、权限错误计数。</p></div>
+      <div class="flow-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
+      <div class="flow-node"><span class="tag">02 / HOLD</span><h4>扁平 arena 树</h4><p><span class="mono">Vec&lt;Node&gt;</span> + <span class="mono">u32</span> id，自底向上聚合，百万节点不膨胀。</p></div>
+      <div class="flow-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
+      <div class="flow-node"><span class="tag">03 / PLACE</span><h4>squarified 布局</h4><p>纯几何输出，面积与字节成正比，悬停不重排。</p></div>
+      <div class="flow-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
+      <div class="flow-node"><span class="tag">04 / SHOW</span><h4>egui / 导出</h4><p>多视图绘制，或流式输出 HTML、JSON、CSV、快照。</p></div>
+    </div>
+
+    <div class="module-grid reveal" aria-label="模块拆分">
+      <div class="module"><b>model/</b><span>arena · 聚合 · Top-N</span></div>
+      <div class="module"><b>scanner/</b><span>walk · 并行 · 取消</span></div>
+      <div class="module"><b>treemap/</b><span>squarified 几何</span></div>
+      <div class="module"><b>filter/</b><span>解析 · 匹配 · 聚合</span></div>
+      <div class="module"><b>export/</b><span>HTML · JSON · CSV</span></div>
+      <div class="module"><b>cache/</b><span>二进制快照</span></div>
+      <div class="module"><b>ads.rs</b><span>NTFS 流 FFI</span></div>
+      <div class="module"><b>tags/</b><span>规则 · 位掩码</span></div>
+      <div class="module"><b>ui/</b><span>egui · 主题 · 多视图</span></div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="rigor-title">
+    <div class="section-head reveal">
+      <div>
+        <span class="kicker">06 / OBSESSIVE BY DEFAULT</span>
+        <h2 id="rigor-title">工程上的偏执，<br>体现在门禁里。</h2>
+      </div>
+      <p>没有“应该能跑”。格式、静态检查、全量测试与 MSRV 都是 CI 的硬门禁。</p>
+    </div>
+
+    <div class="rigor reveal">
+      <div class="gate">
+        <div class="gate-head"><span>LOCAL GATE / 2026-12-01</span><b>ALL GREEN</b></div>
+        <div class="gate-list">
+          <div class="gate-row"><svg><use href="#i-check"/></svg><span>cargo test --all-targets</span><em>47 + 14 PASSED</em></div>
+          <div class="gate-row"><svg><use href="#i-check"/></svg><span>cargo clippy --all-targets --all-features</span><em>-D WARNINGS · CLEAN</em></div>
+          <div class="gate-row"><svg><use href="#i-check"/></svg><span>cargo fmt --all -- --check</span><em>CLEAN</em></div>
+          <div class="gate-row"><svg><use href="#i-check"/></svg><span>源码文件规模</span><em>ALL ≤ 200 LINES</em></div>
+          <div class="gate-row"><svg><use href="#i-check"/></svg><span>CI matrix</span><em>UBUNTU / MACOS / WINDOWS + MSRV 1.95</em></div>
+          <div class="gate-row"><svg><use href="#i-check"/></svg><span>发布校验</span><em>SHA256 PER ASSET</em></div>
+        </div>
+      </div>
+      <div class="side-notes">
+        <div class="side-note"><div class="num">1.95</div><h4>最低 Rust 版本</h4><p>与 egui 0.37 的实际要求一致；CI 单独跑 MSRV job，不靠“本机能编译”。</p></div>
+        <div class="side-note"><div class="num">01</div><h4>唯一的 unsafe 面</h4><p>只出现在 <span class="mono">ads.rs</span> 的 Windows NTFS FFI：句柄在 <span class="mono">INVALID_HANDLE_VALUE</span> 时提前返回，正常路径必定 <span class="mono">FindClose</span>。</p></div>
+        <div class="side-note"><div class="num">0</div><h4>生产代码 panic 宏</h4><p>没有 <span class="mono">todo!/unimplemented!/panic!</span>；扫描线程用 <span class="mono">catch_unwind</span> 兜底，panic 也不会让界面永久卡住。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="download" aria-labelledby="download-title">
+    <div class="download-panel reveal">
+      <div class="download-inner">
+        <div>
+          <span class="ver-badge">LATEST · v0.4.1</span>
+          <h2 id="download-title">把 SpaceHound<br>带回你的磁盘。</h2>
+          <p>Windows x64 免安装包解压即用；Linux / macOS 目前从源码构建。所有扫描都在本机完成。</p>
+          <div class="download-actions">
+            <a class="btn btn-primary" href="https://github.com/sutchan/spacehound/releases/tag/v0.4.1" target="_blank" rel="noopener">
+              <svg aria-hidden="true"><use href="#i-download"/></svg> 前往 GitHub Release
+            </a>
+            <a class="btn btn-ghost" href="#build">从源码构建 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="dl-meta">
+            <div><span>Windows x64 · zip</span><b>3.09 MiB</b></div>
+            <div><span>SHA256</span><b>已校验</b></div>
+          </div>
+          <div class="sha">
+            <code id="sha-text">8b10822355f4045f366655e4f350bec9ce08f1f31e0af834ea27d8aa336f06dd</code>
+            <button class="copy" type="button" data-copy="#sha-text" aria-label="复制 SHA256"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+          </div>
+          <div class="private-note">
+            <svg aria-hidden="true"><use href="#i-lock"/></svg>
+            <span>仓库当前为私有，Release 与源码需要具备权限的 GitHub 账号访问；展示页不托管安装包。</span>
+          </div>
+        </div>
+
+        <div class="build-col" id="build">
+          <div class="lbl"><span>BUILD FROM SOURCE</span><span>RUST ≥ 1.95</span></div>
+<pre><span class="c"># clone &amp; build</span>
+git clone https://github.com/sutchan/spacehound.git
+<span class="c"># 进入目录后</span>
+cargo build <span class="v">--release</span>
+
+<span class="c"># 只要核心 + CLI，不要 GUI 依赖</span>
+cargo build <span class="v">--release --no-default-features</span></pre>
+          <p class="note">Linux 需要 <span class="mono">libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev</span>；macOS 需要 Xcode Command Line Tools。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="boundary-title">
+    <div class="section-head reveal">
+      <div>
+        <span class="kicker">07 / HONEST BOUNDARIES</span>
+        <h2 id="boundary-title">知道边界，<br>才敢相信数字。</h2>
+      </div>
+      <p>这些不是待修 Bug，而是明确的设计取舍；写进 README，也写进任务板。</p>
+    </div>
+    <div class="boundary reveal">
+      <div class="b-card"><span class="b-tag">ROADMAP / P2</span><h4>安装包仍在路上</h4><p>MSI / DMG / DEB 依赖 Windows 代码签名、macOS 公证与 Linux 打包链，当前以 Windows zip + 源码构建承接。</p></div>
+      <div class="b-card"><span class="b-tag">BY DESIGN</span><h4>不做“假增量”</h4><p>目录 mtime 不能反映文件内容修改，直接复用子树会让尺寸失真；当前用快照 + 显式重扫替代逐目录增量。</p></div>
+      <div class="b-card"><span class="b-tag">BEST EFFORT</span><h4>ADS 与权限错误</h4><p>ADS 枚举按尽力而为，读不到命名流按 0 条处理；权限不足只计数不中断。符号链接永不跟随。</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="11.5" fill="none" stroke="#c5ff6a" stroke-opacity=".3" stroke-width="1.4"/>
+        <circle cx="16" cy="16" r="7" fill="none" stroke="#c5ff6a" stroke-opacity=".55" stroke-width="1.4"/>
+        <path d="M16 16 24.5 7.5" stroke="#63dfc2" stroke-width="1.6"/>
+        <circle cx="16" cy="16" r="2.6" fill="#c5ff6a"/>
+      </svg>
+      <div><b>SpaceHound</b><span>SNIFF OUT LOST DISK SPACE</span></div>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/sutchan/spacehound" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/sutchan/spacehound/blob/main/README.md" target="_blank" rel="noopener">README</a>
+      <a href="https://github.com/sutchan/spacehound/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>
+      <a href="https://github.com/sutchan/spacehound/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+    </div>
+    <div class="footer-copy">© 2026 · RUST + EGUI · MADE FOR LOCAL DISKS</div>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="截图预览">
+  <div class="lb-head"><span id="lb-caption">预览</span><button class="lb-close" type="button" aria-label="关闭预览"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="lb-img-wrap"><img id="lb-image" src="" alt=""></div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite">已复制</div>
+
+<script>
+  (function () {
+    var header = document.getElementById('siteHeader');
+    var onScroll = function () {
+      header.classList.toggle('scrolled', window.scrollY > 12);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    var dialog = document.getElementById('lightbox');
+    var lbImage = document.getElementById('lb-image');
+    var lbCaption = document.getElementById('lb-caption');
+    document.querySelectorAll('.zoomable').forEach(function (img) {
+      img.addEventListener('click', function () {
+        lbImage.src = img.currentSrc || img.src;
+        lbImage.alt = img.alt || '';
+        lbCaption.textContent = img.getAttribute('data-caption') || img.alt || '预览';
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else window.open(img.src, '_blank', 'noopener');
+      });
+    });
+    function closeLightbox() { if (dialog.open) dialog.close(); }
+    dialog.querySelector('.lb-close').addEventListener('click', closeLightbox);
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) closeLightbox(); });
+
+    var toast = document.getElementById('toast');
+    var toastTimer;
+    function showToast(text) {
+      toast.textContent = text || '已复制';
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1600);
+    }
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand('copy') ? resolve() : reject(); }
+        catch (err) { reject(err); }
+        finally { area.remove(); }
+      });
+    }
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = document.querySelector(btn.getAttribute('data-copy'));
+        if (!target) return;
+        copyText(target.textContent.trim()).then(function () {
+          showToast('已复制到剪贴板');
+        }).catch(function () {
+          showToast('复制失败，请手动选择');
+        });
+      });
+    });
+
+    var reveals = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+      reveals.forEach(function (el) { io.observe(el); });
+    } else {
+      reveals.forEach(function (el) { el.classList.add('in'); });
+    }
+  })();
+</script>
+</body>
+</html>

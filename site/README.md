@@ -1,0 +1,30 @@
+# SpaceHound 展示页
+
+纯静态项目页，目录即 Vercel 的 Output Directory。没有构建依赖，不读取 `Cargo.toml`，也不编译 Rust。
+
+## 本地预览
+
+直接双击 `index.html`，或在仓库根目录启动任意静态服务器：
+
+```bash
+python -m http.server 8080
+# 打开 http://localhost:8080/site/
+```
+
+## 部署
+
+仓库根目录的 `vercel.json` 已固定：
+
+- `framework: null`
+- `buildCommand` 仅输出一行提示，跳过 `cargo build`
+- `outputDirectory: site`
+
+`.vercelignore` 把 Rust 源码、`target/` 与文档排除在上传之外，避免 Vercel 再按 Rust 项目探测并调用当前环境不支持的 rustc 1.92。
+
+## 资源
+
+- `assets/preview.png`：0.3.0 单视图扫描截图
+- `assets/preview-views.png`：四视图 + DLL 颜色标签截图
+- `assets/report.png`：单文件 HTML 报告截图
+
+截图目前沿用 0.3.0 时期素材；UI 大版本变化后应重新生成并覆盖。

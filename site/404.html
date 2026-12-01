@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 — SpaceHound</title>
+  <meta name="theme-color" content="#080b0a">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root { --lime:#c5ff6a; --mint:#63dfc2; --muted:#96aa9c; --line:#22342a; --mono:"Cascadia Code","Consolas",ui-monospace,monospace; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      color: #e9f2ea; background: radial-gradient(700px 400px at 70% 0%, rgba(197,255,106,.1), transparent 65%), #080b0a;
+      font-family: "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    }
+    .card {
+      width: min(560px, 100%); padding: 42px; border: 1px solid var(--line); border-radius: 18px;
+      background: linear-gradient(155deg, #111d16, #0a100c); box-shadow: 0 30px 80px rgba(0,0,0,.5);
+    }
+    .code { color: var(--lime); font: 11px/1 var(--mono); letter-spacing: .2em; }
+    h1 { margin: 18px 0 12px; font-size: clamp(34px, 7vw, 54px); line-height: 1.1; letter-spacing: -.04em; }
+    h1 span { color: var(--lime); }
+    p { margin: 0 0 26px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+    a {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
+      border-radius: 10px; background: var(--lime); color: #0d140e; font-size: 13px; font-weight: 650;
+      text-decoration: none;
+    }
+    a:hover { background: #d3ff8f; }
+    code { color: var(--mint); font-family: var(--mono); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="code">ERR_SECTOR_NOT_FOUND · 404</div>
+    <h1>这个扇区<br><span>没有数据。</span></h1>
+    <p>页面可能被移动或删除了。回到展示页，重新扫描一遍。</p>
+    <a href="/">返回 SpaceHound <span aria-hidden="true">→</span></a>
+  </main>
+</body>
+</html>

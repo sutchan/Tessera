@@ -5,6 +5,9 @@
 # Local reports produced by `spacehound scan --json/--csv` defaults
 /spacehound-report-*
 
+# Vercel CLI project link (machine-local)
+.vercel/
+
 # Editor and IDE folders (never commit machine-local settings)
 .vscode/
 .idea/

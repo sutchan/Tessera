@@ -32,6 +32,9 @@ The exported HTML report: one file with an inline SVG treemap and the largest fi
 
 - **Windows x64 portable build**: [SpaceHound 0.4.1](https://github.com/sutchan/spacehound/releases/tag/v0.4.1), unzip and run (README, LICENSE and CHANGELOG included).
 - **Build from source**: see below; Linux and macOS are currently source-first.
+- **Project showcase**: the static page lives in `site/` and Vercel serves that
+  directory directly; see [`site/README.md`](../site/README.md) for the build
+  setup.
 
 ## Build
 

@@ -33,6 +33,7 @@
 
 - **Windows x64 免安装包**：[SpaceHound 0.4.1](https://github.com/sutchan/spacehound/releases/tag/v0.4.1)（解压即用，含 README、LICENSE 与 CHANGELOG）。
 - **从源码构建**：见下节；Linux / macOS 目前以源码构建为主。
+- **项目展示页**：静态单页位于 `site/`，Vercel 直接以该目录为输出，构建说明见 [`site/README.md`](site/README.md)。
 
 ## 构建
 

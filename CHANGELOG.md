@@ -6,6 +6,20 @@ All notable changes to SpaceHound are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Standalone static project showcase at `site/` (single-file HTML, inline CSS
+  and JS, self-contained screenshots, lightbox, responsive layout). Vercel
+  deploys it as a static site; Rust sources are excluded from the upload.
+
+### Fixed
+
+- Vercel deployment no longer runs `cargo build` in an environment whose rustc
+  1.92 cannot satisfy the project's 1.95 MSRV (and which lacks Linux GUI
+  libraries). `vercel.json` pins `framework: null`, a no-op build command and
+  `outputDirectory: site`; `.vercelignore` keeps `Cargo.toml`/`target/` out of
+  the build input.
+
 ### Fixed
 
 - Filter keywords are consistently case-insensitive: `NAME:`, `TYPE:`, `EXT:`

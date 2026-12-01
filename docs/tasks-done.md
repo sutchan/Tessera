@@ -6,6 +6,10 @@
 - [x] **过滤器关键字大小写统一**：`name:` 改为与 `type:`/`ext:`/`dir`/`file` 一致的大小写不敏感匹配，同时保留 `name:` 后用户输入值的原始大小写用于展示与匹配；新增 `filter_keywords_are_case_insensitive` 回归测试覆盖 `TYPE:`/`EXT:`/`NAME:`/`DIR`。
 - [x] **ADS 枚举语义文档化**：确认 `src/scanner/walk.rs` 中 `crate::ads::streams(...).unwrap_or((0, 0))` 为有意的最佳努力策略，不纳入 `permission_errors`；在 README 中英文“已知限制”与 CHANGELOG `[Unreleased]` 中明确“无法读取命名流按 0 条处理、不中断扫描”。
 - [x] **回归验证与任务板同步**：`cargo fmt --all -- --check` 通过，47 + 14 项测试全通过，clippy 严格模式干净；`docs/tasks.md` 与 `docs/tasks-done.md` 同步至 2026-12-01 17:40，唯一待办仍为暂缓的安装包（MSI / DMG / DEB）。本次为审查收尾修复，未切版本、未发 Release。
+- [x] **独立项目展示页**：新增 `site/index.html` 纯静态单页，内联 CSS/JS、响应式布局、三张真实截图与灯箱预览、过滤语法示例、架构与门禁说明、下载/源码构建入口；配套 `favicon.svg`、`404.html`、`robots.txt`、`site/README.md`。页面不依赖任何外部字体、框架或 CDN。
+- [x] **Vercel 部署错误修复**：原构建在 Vercel 的 rustc 1.92 环境执行 `cargo build`，与 egui 0.37 及项目要求的 1.95 MSRV 冲突，且 Linux 构建还缺 X11/Wayland 图形库。新增根目录 `vercel.json`，显式 `framework: null`、静态 no-op build、`outputDirectory: site`，覆盖项目设置中的 cargo 命令；新增 `.vercelignore` 排除 `Cargo.toml`、`Cargo.lock`、`target/`、`src/`、`docs/` 等，Vercel 不再把仓库识别成 Rust 项目。
+- [x] **展示页验收**：Chrome 无头渲染 1440×1000 首屏与整页、390×844 移动端；修正下载区 grid 的 `minmax(0,1fr)` 与 SHA 换行后，移动端无横向溢出，三张截图与资源均正常加载；`vercel.json` JSON 解析通过，本地按 `echo` 构建命令与 `site` 输出目录校验通过。
+- [x] **远端部署说明**：本机 Vercel CLI 未登录，无法发起临时部署做远端验证；推送后由现有 Vercel Git 集成按新 `vercel.json` 重新构建。任务板同步至 2026-12-01 18:05。
 
 ## 2026-11-30
 

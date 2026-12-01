@@ -1,0 +1,12 @@
+# Vercel 只部署静态展示页，不需要也不应该编译 Rust。
+target/
+.git/
+.github/
+src/
+docs/
+Cargo.toml
+Cargo.lock
+CHANGELOG.md
+LICENSE
+README.md
+spacehound.code-workspace
