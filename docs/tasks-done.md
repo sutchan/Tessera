@@ -10,6 +10,8 @@
 - [x] **Vercel 部署错误修复**：原构建在 Vercel 的 rustc 1.92 环境执行 `cargo build`，与 egui 0.37 及项目要求的 1.95 MSRV 冲突，且 Linux 构建还缺 X11/Wayland 图形库。新增根目录 `vercel.json`，显式 `framework: null`、静态 no-op build、`outputDirectory: site`，覆盖项目设置中的 cargo 命令；新增 `.vercelignore` 排除 `Cargo.toml`、`Cargo.lock`、`target/`、`src/`、`docs/` 等，Vercel 不再把仓库识别成 Rust 项目。
 - [x] **展示页验收**：Chrome 无头渲染 1440×1000 首屏与整页、390×844 移动端；修正下载区 grid 的 `minmax(0,1fr)` 与 SHA 换行后，移动端无横向溢出，三张截图与资源均正常加载；`vercel.json` JSON 解析通过，本地按 `echo` 构建命令与 `site` 输出目录校验通过。
 - [x] **远端部署说明**：本机 Vercel CLI 未登录，无法发起临时部署做远端验证；推送后由现有 Vercel Git 集成按新 `vercel.json` 重新构建。任务板同步至 2026-12-01 18:05。
+- [x] **展示页深浅色切换**：`site/index.html` 在页面渲染前读取 `localStorage`（`spacehound-theme`），无有效值时跟随 `prefers-color-scheme`；顶栏 `#themeToggle` 手动切换并持久化，同步 `aria-pressed`、动作标签、`title` 与 `theme-color`，仅在无显式选择时监听系统主题变化。浅色主题补齐完整变量与组件覆盖，`.hero-visual`、截图、代码块、下载面板、页脚、灯箱与 Toast 保留深色岛；窄屏 CTA 补 `aria-label`。
+- [x] **主题验收与文档同步**：Chrome CDP 验证系统浅/深色默认、手动选择优先级、刷新持久化与 ARIA/`theme-color` 同步；1440×1000 桌面及 390/360/320 移动端无横向溢出，浅色首屏、能力区、多视图、报告、工程、边界、下载与灯箱渲染正常。`CHANGELOG.md`、`docs/tasks.md`、`docs/tasks-done.md` 更新至 2026-12-01 19:25；未切版本、未发 Release。
 
 ## 2026-11-30
 

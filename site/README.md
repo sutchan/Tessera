@@ -2,6 +2,8 @@
 
 纯静态项目页，目录即 Vercel 的 Output Directory。没有构建依赖，不读取 `Cargo.toml`，也不编译 Rust。
 
+页面支持右上角深浅色切换：默认跟随 `prefers-color-scheme`，手动选择写入 `localStorage` 的 `spacehound-theme`。应用截图、代码块与下载面板在浅色模式下仍保持深色。
+
 ## 本地预览
 
 直接双击 `index.html`，或在仓库根目录启动任意静态服务器：

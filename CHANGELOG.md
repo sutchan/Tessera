@@ -11,6 +11,11 @@ All notable changes to SpaceHound are recorded here. The format follows
 - Standalone static project showcase at `site/` (single-file HTML, inline CSS
   and JS, self-contained screenshots, lightbox, responsive layout). Vercel
   deploys it as a static site; Rust sources are excluded from the upload.
+- Showcase light/dark theme switch: the header toggle persists the choice in
+  `localStorage` (`spacehound-theme`), otherwise follows
+  `prefers-color-scheme`; ARIA state and `theme-color` stay in sync. App
+  screenshots, code blocks, the download panel, footer, lightbox and toast
+  remain dark islands in light mode.
 
 ### Fixed
 
