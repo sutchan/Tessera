@@ -1,6 +1,6 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-01 22:48（Asia/Shanghai）
+> 最后更新：2026-12-01（Asia/Shanghai）
 
 ## 2026-12-01
 
@@ -27,6 +27,8 @@
 2026-12-01 项目定名 Tessera 已完成：`Cargo.toml` package/lib/bin 为 `tessera` / `tessera-cli`，CLI 入口为 `src/bin/tessera-cli.rs`；`APP_NAME=Tessera`，标语为 “See where your disk space went.”。配置目录、字体变量、TSC1 快照 magic、README 中英文、CHANGELOG、LICENSE、docs、site、Vercel 与 release workflow 已统一；GitHub 仓库、本机目录与构建产物均为 `tessera`。门禁：fmt、Clippy、49 + 15 + 8 测试、headless check、release 双 bin 通过，PE 2/3，GUI 标题与 CLI 扫描验证通过；版本仍 0.4.1，未提交、未发布；详细记录见本节下方对应条目。
 
 2026-12-01 项目复审已完成：fmt、clippy 严格模式、无 GUI 核心测试 47 项、全量 47 + 14 项与 release 构建全通过；展示页锚点、资源、图片替代文本与按钮类型检查无异常，`vercel.json` 与锁文件入库正常。复查将主题开关改为 `role="switch"` + `aria-checked`，并修复 320px 首屏按钮换行；详细记录见本节下方对应条目。
+
+2026-12-01 目录切换性能优化（PERF-1）已完成：侧栏统计与详情栏子节点按 `generation` 缓存，treemap 去掉与 `squarify` 重复的排序；新增 3 项缓存单测，fmt / Clippy / 49 + 18 + 8 项测试全绿，版本 bump 至 0.4.2；详细记录见本节下方对应条目。
 
 - Release：[0.4.1](https://github.com/sutchan/tessera/releases/tag/v0.4.1)（tag `v0.4.1` → `d5232b2`）
 - 三平台 CI + MSRV：run 46340800163 全绿
@@ -60,6 +62,9 @@
 - [x] **展示页深浅色切换**：`site/index.html` 在页面渲染前读取 `localStorage`（`tessera-theme`），无有效值时跟随 `prefers-color-scheme`；顶栏 `#themeToggle` 手动切换并持久化，采用 `role="switch"` + `aria-checked` 表达深色状态，同步动作 `title` 与 `theme-color`，仅在无显式选择时监听系统主题变化。浅色主题补齐完整变量与组件覆盖，`.hero-visual`、截图、代码块、下载面板、页脚、灯箱与 Toast 保留深色岛；窄屏 CTA 补 `aria-label`。
 - [x] **主题验收与文档同步**：Chrome CDP 验证系统浅/深色默认、手动选择优先级、刷新持久化与 `aria-checked`/`theme-color` 同步；1440×1000 桌面及 390/360/320 移动端无横向溢出，浅色首屏、能力区、多视图、报告、工程、边界、下载与灯箱渲染正常。`CHANGELOG.md`、`docs/tasks.md`、`docs/tasks-done.md` 更新至 2026-12-01 19:25；未切版本、未发 Release。
 - [x] **项目复审（2026-12-01）**：工作树干净，HEAD `74a25ca`；`cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings` 通过，无 GUI 核心测试 47 项、全量测试 47 + 14 项全通过，release 构建成功。Rust 源文件最大 188 行；`unsafe` 仅限 `src/ads.rs` 的 Windows ADS FFI；抽查 Windows junction 被识别为 symlink 并跳过。展示页静态检查无重复 ID、断链锚点、缺失图标/资源、缺 `alt` 或无 `type` 按钮；`vercel.json` JSON 有效，锁文件与工作区文件已入库。复查修复主题开关 ARIA 语义（稳定名称 + `aria-checked`）与 320px 首屏按钮换行；本机未安装 1.95 工具链，MSRV 由 CI 的 1.95 job 覆盖，远端 Vercel 构建仍未登录验证。
+
+- [x] **PERF-1 目录切换与逐帧渲染提速**：新增 `src/app/frame_cache.rs`，侧栏 `category_totals` 按 `generation` 缓存，不再每帧遍历全树；详情栏子节点按 `(generation, focus, filter_text)` 缓存结构与权重，颜色逐帧叠加以保证标签编辑与主题切换即时生效；`treemap_view::draw_children` 去掉与 `squarify` 内部重复的排序。按 200 行规则将 `ui/panels/details/mod.rs` 的数据构建拆到 `details/data.rs`。新增 `frame_cache::tests` 3 项缓存命中/失效回归测试，覆盖代次、焦点、过滤变化与排序截断。
+- [x] **验证与版本同步**：`cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo test --lib --no-default-features`（49 项）、`cargo check --no-default-features --all-targets`、`cargo test --all-targets`（49 lib + 18 main + 8 CLI）全部通过；本机通过 rustup 工具链 + NuGet `winsdk-x64`（um/ucrt 导入库）完成实际链接运行。`Cargo.toml` / `Cargo.lock` 版本 bump 至 0.4.2；CHANGELOG 新增 0.4.2 段，架构 / 功能规格 / 可行性 / 项目规范的基线同步；未打 tag、未发 Release，README 与展示页下载链接仍指向已发布的 0.4.1。性能优化效果以结构性消除每帧 O(N) 遍历与重复排序为准，未做 GUI 交互计时（本机无 UI 自动化验收工具）。
 
 ## 2026-11-30
 

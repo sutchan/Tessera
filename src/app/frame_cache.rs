@@ -86,3 +86,6 @@ impl FrameCache {
         (&cache.rows, cache.total)
     }
 }
+
+#[cfg(test)]
+mod tests;

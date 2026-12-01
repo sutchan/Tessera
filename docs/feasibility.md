@@ -1,7 +1,7 @@
 # Tessera 可行性分析
 
 > 评估日期：2026-12-01（Asia/Shanghai）
-> 评估基线：`0.4.1`，提交 `ce44187`（`feat(ui): live scan preview, settings and bilingual interface`）
+> 评估基线：`0.4.2`，提交 `ce44187`（`feat(ui): live scan preview, settings and bilingual interface`）
 > 评估方式：代码与构建配置审查、真实磁盘基准、本地门禁、产物与 PE 头核验、文档一致性检查。
 > 本文是决策文档，不是宣传页；结论和限制以当前代码为准。
 

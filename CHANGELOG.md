@@ -66,6 +66,17 @@ All notable changes to Tessera are recorded here. The format follows
 - Clarified that NTFS alternate-data-stream enumeration is best-effort: an
   unreadable stream is treated as zero streams and never aborts the scan.
 
+## [0.4.2] - 2026-12-01
+
+### Fixed
+
+- Directory navigation on large scans is now much faster. The sidebar's
+  file-category totals are cached by scan `generation` instead of walking the
+  whole tree every frame; the details panel caches each folder's sorted child
+  list by `(generation, focus, filter)` while colours still update instantly
+  when tags or the theme change; and the treemap no longer sorts child nodes
+  twice because `squarify` already sorts them by weight.
+
 ## [0.4.1] - 2026-11-30
 
 ### Fixed
