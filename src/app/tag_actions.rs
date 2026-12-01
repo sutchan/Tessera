@@ -1,6 +1,6 @@
 use super::*;
 
-use spacehound::tags::{self, Tag};
+use tessera::tags::{self, Tag};
 
 use crate::ui::dialogs::TagDialog;
 
@@ -17,10 +17,10 @@ impl App {
     pub fn add_tag(&mut self, dialog: &TagDialog) -> Result<(), String> {
         if self.tags.full() {
             return Err(match self.lang {
-                spacehound::i18n::Lang::En => {
+                tessera::i18n::Lang::En => {
                     format!("At most {} tags — remove one first.", tags::MAX_TAGS)
                 }
-                spacehound::i18n::Lang::ZhCn => {
+                tessera::i18n::Lang::ZhCn => {
                     format!("最多 {} 个标签 — 请先删除一个。", tags::MAX_TAGS)
                 }
             });
@@ -61,8 +61,8 @@ impl App {
     pub(crate) fn persist_tags(&mut self) {
         if let Err(err) = self.tags.save(&tags::config_path()) {
             let message = match self.lang {
-                spacehound::i18n::Lang::En => format!("Could not save tags: {err}"),
-                spacehound::i18n::Lang::ZhCn => format!("无法保存标签：{err}"),
+                tessera::i18n::Lang::En => format!("Could not save tags: {err}"),
+                tessera::i18n::Lang::ZhCn => format!("无法保存标签：{err}"),
             };
             self.set_status(message);
         }

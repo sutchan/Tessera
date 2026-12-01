@@ -1,6 +1,6 @@
 use eframe::egui::{self, RichText};
 
-use spacehound::tags::COLORS;
+use tessera::tags::COLORS;
 
 use crate::app::App;
 use crate::ui::treemap_view::packed;

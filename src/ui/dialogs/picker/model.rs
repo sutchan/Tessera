@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use spacehound::i18n::Lang;
+use tessera::i18n::Lang;
 
 pub struct PickerEntry {
     pub name: String,

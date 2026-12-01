@@ -33,12 +33,12 @@ pub fn write_html(
         out,
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
     )?;
-    writeln!(out, "<title>SpaceHound — {root_path}</title>")?;
+    writeln!(out, "<title>Tessera — {root_path}</title>")?;
     writeln!(out, "<style>{HTML_STYLE}</style>")?;
     writeln!(out, "</head>")?;
     writeln!(out, "<body>")?;
     writeln!(out, "<header id=\"report-header\">")?;
-    writeln!(out, "<div class=\"brand\">SPACEHOUND</div>")?;
+    writeln!(out, "<div class=\"brand\">TESSERA</div>")?;
     writeln!(out, "<h1>{root_path}</h1>")?;
     writeln!(
         out,
@@ -146,7 +146,7 @@ pub fn write_html(
 
     writeln!(
         out,
-        "<footer id=\"report-footer\">由 SpaceHound 生成 · 单文件报告，无外部依赖</footer>"
+        "<footer id=\"report-footer\">由 Tessera 生成 · 单文件报告，无外部依赖</footer>"
     )?;
     writeln!(out, "</body></html>")?;
     out.flush()?;

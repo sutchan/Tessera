@@ -1,6 +1,6 @@
 //! Console companion for the GUI executable.
 //!
-//! `spacehound` is built with the Windows GUI subsystem so double-clicking it
+//! `tessera` is built with the Windows GUI subsystem so double-clicking it
 //! never flashes a terminal. Servers and scripts use this console binary for
 //! the same headless `scan` command.
 
@@ -25,7 +25,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         cli::Command::Version => {
-            println!("{} {}", spacehound::APP_NAME, env!("CARGO_PKG_VERSION"));
+            println!("{} {}", tessera::APP_NAME, env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS
         }
         cli::Command::Scan(request) => {
@@ -37,7 +37,7 @@ fn main() -> ExitCode {
             }
         }
         cli::Command::Gui { .. } => {
-            eprintln!("This is the console-only binary. Use `spacehound` for the GUI.");
+            eprintln!("This is the console-only binary. Use `tessera` for the GUI.");
             ExitCode::from(2)
         }
     }

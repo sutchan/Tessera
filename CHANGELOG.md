@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to SpaceHound are recorded here. The format follows
+All notable changes to Tessera are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
@@ -12,7 +12,7 @@ All notable changes to SpaceHound are recorded here. The format follows
   and JS, self-contained screenshots, lightbox, responsive layout). Vercel
   deploys it as a static site; Rust sources are excluded from the upload.
 - Showcase light/dark theme switch: the header toggle persists the choice in
-  `localStorage` (`spacehound-theme`), otherwise follows
+  `localStorage` (`tessera-theme`), otherwise follows
   `prefers-color-scheme`; ARIA state and `theme-color` stay in sync. App
   screenshots, code blocks, the download panel, footer, lightbox and toast
   remain dark islands in light mode.
@@ -24,7 +24,7 @@ All notable changes to SpaceHound are recorded here. The format follows
   skip-hidden, scanner threads and restore-on-launch. The status bar adds a
   one-click 中文 / English toggle, and the whole GUI (toolbar, sidebars, dialogs,
   help, exports and status messages) is localised.
-- `spacehound-cli` console binary. Release `spacehound.exe` now uses the
+- `tessera-cli` console binary. Release `tessera.exe` now uses the
   Windows GUI subsystem (`Subsystem 2`), so launching the GUI no longer opens a
   console window; the CLI keeps the console subsystem for scripts and SSH.
 
@@ -41,8 +41,28 @@ All notable changes to SpaceHound are recorded here. The format follows
 - Showcase theme toggle exposes a stable `role="switch"` / `aria-checked`
   state, and the 320px hero buttons stack instead of wrapping.
 
+### Changed
+
+- Project naming is now Tessera throughout: crate/library, both binaries, the
+  platform config directory, font environment variables, docs and the showcase
+  use `Tessera` / `tessera`, and snapshot magic is `TSC1`.
+- CI Clippy now covers `--all-features` (including the development-only
+  `screenshot` feature), and a headless `cargo check --no-default-features
+  --all-targets` step verifies both binaries without GUI dependencies.
+
 ### Docs
 
+- Added a project documentation set: `docs/architecture.md` (module
+  boundaries, data flow, formats, invariants), `docs/functional-spec.md`
+  (requirements, CLI contract, acceptance), `docs/project-standard.md`
+  (SSOT, tasks, quality gates, release and security rules) and
+  `docs/feasibility.md` (feasibility verdict, measured baseline, risks and
+  gates), plus `docs/README.md` as the index.
+- README (Chinese and English) now indexes the documentation, uses current
+  module paths, localises the Chinese UI labels it quotes, and records the
+  measured 408k-file/146s/162MB baseline plus the real limitations: logical
+  versus allocated size, hard links, non-UTF-8 names, export-filter scope,
+  fixed CLI/HTML languages, CLI Ctrl-C/BrokenPipe and CJK font fallback.
 - Clarified that NTFS alternate-data-stream enumeration is best-effort: an
   unreadable stream is treated as zero streams and never aborts the scan.
 
@@ -63,7 +83,7 @@ All notable changes to SpaceHound are recorded here. The format follows
 
 - Tag `v0.4.1` → `d5232b2`; CI run 46340800163 green on Ubuntu / macOS /
   Windows plus the Rust 1.95 MSRV job. Windows x64 portable zip attached to
-  [the GitHub release](https://github.com/sutchan/spacehound/releases/tag/v0.4.1).
+  [the GitHub release](https://github.com/sutchan/tessera/releases/tag/v0.4.1).
 
 ## [0.4.0] - 2026-11-30
 
@@ -190,7 +210,7 @@ All notable changes to SpaceHound are recorded here. The format follows
 - Exports: streamed JSON tree, CSV of the largest files, and a terminal report.
 - GUI: volumes sidebar, details pane, largest-files list, dark/light themes,
   CJK font fallback, drag-and-drop folders, in-app export dialog.
-- CLI: `spacehound scan` for headless use over SSH with `--json`, `--csv`,
+- CLI: `tessera scan` for headless use over SSH with `--json`, `--csv`,
   `--top`, `--min-size`, `--depth`, `--csv-limit`, `--threads`,
   `--one-file-system`, `--skip-hidden`.
 - Optional `screenshot` feature to capture the window for documentation.
@@ -200,4 +220,4 @@ All notable changes to SpaceHound are recorded here. The format follows
 ### Fixed
 
 - Strict size filters (`>1kb`) no longer match the boundary value.
-- `spacehound --shot FILE PATH` parsed the screenshot path as a scan path.
+- `tessera --shot FILE PATH` parsed the screenshot path as a scan path.

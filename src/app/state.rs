@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
-use spacehound::filter::Filter;
-use spacehound::model::NodeId;
+use tessera::filter::Filter;
+use tessera::model::NodeId;
 
 use crate::ui::treemap_view::DrawnTile;
 
@@ -85,7 +85,7 @@ impl ViewLayout {
         }
     }
 
-    pub fn description(self, lang: spacehound::i18n::Lang) -> &'static str {
+    pub fn description(self, lang: tessera::i18n::Lang) -> &'static str {
         match self {
             ViewLayout::One => lang.t("Single view", "单视图"),
             ViewLayout::Two => lang.t("Two views side by side", "双视图并排"),

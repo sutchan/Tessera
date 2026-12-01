@@ -37,9 +37,9 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
                         .small_button(&disk.label)
                         .on_hover_text(format!(
                             "{} {} {}",
-                            spacehound::format::human_size(disk.free),
+                            tessera::format::human_size(disk.free),
                             lang.t("free of", "可用，共"),
-                            spacehound::format::human_size(disk.total)
+                            tessera::format::human_size(disk.total)
                         ))
                         .clicked()
                     {

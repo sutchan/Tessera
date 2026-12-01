@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use eframe::egui::{self, RichText};
 
-use spacehound::format::{human_count, human_duration, human_size};
+use tessera::format::{human_count, human_duration, human_size};
 
 use crate::ui::text::fit;
 
@@ -49,14 +49,14 @@ impl App {
                         );
                     } else if let Some(tree) = &self.tree {
                         let stats = match lang {
-                            spacehound::i18n::Lang::En => format!(
+                            tessera::i18n::Lang::En => format!(
                                 "{}  ·  {} files  ·  {} folders  ·  scanned in {}",
                                 human_size(tree.total_size()),
                                 human_count(tree.total_files()),
                                 human_count(tree.total_dirs()),
                                 human_duration(tree.elapsed_ms)
                             ),
-                            spacehound::i18n::Lang::ZhCn => format!(
+                            tessera::i18n::Lang::ZhCn => format!(
                                 "{}  ·  {} 个文件  ·  {} 个文件夹  ·  用时 {}",
                                 human_size(tree.total_size()),
                                 human_count(tree.total_files()),
@@ -76,7 +76,7 @@ impl App {
                         ui.label(
                             RichText::new(format!(
                                 "{} v{}  ·  {} {}",
-                                spacehound::APP_NAME,
+                                tessera::APP_NAME,
                                 env!("CARGO_PKG_VERSION"),
                                 tiles,
                                 lang.t("tiles", "个方块")
@@ -95,8 +95,8 @@ impl App {
                         if ui
                             .add(egui::Button::new(
                                 RichText::new(match self.lang {
-                                    spacehound::i18n::Lang::En => "中文",
-                                    spacehound::i18n::Lang::ZhCn => "EN",
+                                    tessera::i18n::Lang::En => "中文",
+                                    tessera::i18n::Lang::ZhCn => "EN",
                                 })
                                 .size(11.0),
                             ))
@@ -114,10 +114,10 @@ impl App {
                         if let Some(tree) = &self.tree {
                             if tree.permission_errors > 0 {
                                 let errors = match self.lang {
-                                    spacehound::i18n::Lang::En => {
+                                    tessera::i18n::Lang::En => {
                                         format!("{} unreadable", tree.permission_errors)
                                     }
-                                    spacehound::i18n::Lang::ZhCn => {
+                                    tessera::i18n::Lang::ZhCn => {
                                         format!("{} 项无法读取", tree.permission_errors)
                                     }
                                 };
@@ -134,8 +134,8 @@ impl App {
         }
         if toggle_lang {
             self.lang = match self.lang {
-                spacehound::i18n::Lang::En => spacehound::i18n::Lang::ZhCn,
-                spacehound::i18n::Lang::ZhCn => spacehound::i18n::Lang::En,
+                tessera::i18n::Lang::En => tessera::i18n::Lang::ZhCn,
+                tessera::i18n::Lang::ZhCn => tessera::i18n::Lang::En,
             };
             self.settings.lang = self.lang;
             let _ = self.settings.save();

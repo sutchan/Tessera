@@ -1,32 +1,36 @@
 use std::path::PathBuf;
 
-pub fn config_dir() -> PathBuf {
+fn app_dir() -> PathBuf {
     #[cfg(target_os = "windows")]
     {
         if let Ok(appdata) = std::env::var("APPDATA") {
             if !appdata.is_empty() {
-                return PathBuf::from(appdata).join("SpaceHound");
+                return PathBuf::from(appdata).join("Tessera");
             }
         }
     }
     #[cfg(target_os = "macos")]
     {
         if let Ok(home) = std::env::var("HOME") {
-            return PathBuf::from(home).join("Library/Application Support/SpaceHound");
+            return PathBuf::from(home).join("Library/Application Support/Tessera");
         }
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
         if let Ok(config) = std::env::var("XDG_CONFIG_HOME") {
             if !config.is_empty() {
-                return PathBuf::from(config).join("spacehound");
+                return PathBuf::from(config).join("tessera");
             }
         }
         if let Ok(home) = std::env::var("HOME") {
-            return PathBuf::from(home).join(".config/spacehound");
+            return PathBuf::from(home).join(".config/tessera");
         }
     }
     PathBuf::from(".")
+}
+
+pub fn config_dir() -> PathBuf {
+    app_dir()
 }
 
 /// Where the tag file lives, following each platform's convention.

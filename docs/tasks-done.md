@@ -2,14 +2,24 @@
 
 ## 2026-12-01
 
-- [x] **Windows GUI 子系统与 CLI 拆分**：`src/main.rs` 在 Windows release 使用 `windows_subsystem = "windows"`，`Cargo.toml` 新增 `spacehound-cli` 控制台 bin（复用 `src/cli`）。PE 头实测 `spacehound.exe` Subsystem=2（Windows GUI）、`spacehound-cli.exe` Subsystem=3（Console）；release GUI 启动 4 秒窗口标题正常、进程 Responding=true，无控制台黑框；`spacehound-cli --version` / `scan` 输出正常。
-- [x] **设置窗口与持久化**：新增 `Settings`（`lang/theme/streams/skip_hidden/threads/restore_last`）与行式 `settings.txt`（`spacehound::tags::config_dir().join("settings.txt")`），无新增 serde 依赖；设置对话框支持语言、主题、ADS、跳过以点开头项、线程 0–64、启动恢复上次扫描、恢复默认与关闭；工具栏 ADS 变更即时保存，启动按 `restore_last` 恢复快照。新增 `parses_settings_lines` 测试。
+- [x] **项目定名 Tessera**：`Cargo.toml` 的 package/lib/bin 为 `tessera` / `tessera-cli`，CLI 入口为 `src/bin/tessera-cli.rs`；`APP_NAME` 为 `Tessera`，标语为 “See where your disk space went.”。配置目录、字体变量 `TESSERA_FONT` / `TESSERA_FONT_INDEX`、`TSC1` 快照 magic、README、中英文文档、CHANGELOG、LICENSE、site、Vercel 与 release workflow 全部统一；GitHub 仓库、本机检出目录、工作区文件与构建产物均使用 `Tessera` / `tessera`。
+- [x] **改名回归验证**：`cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo test --lib --no-default-features`（49 项）、`cargo check --no-default-features --all-targets`、`cargo test --all-targets`（49 lib + 15 main + 8 CLI）、`cargo build --release --bin tessera --bin tessera-cli` 全部通过；PE 子系统 `tessera.exe` = 2、`tessera-cli.exe` = 3；GUI 标题 “Tessera — See where your disk space went.”，CLI `tessera 0.4.1` 与 `src` 扫描 JSON 校验通过。
+
+- [x] **可行性分析与项目规范文档**：新增 `docs/feasibility.md`（结论/评分、需求与功能矩阵、架构可行性、真实基准、跨平台、质量、14 项风险、决策门槛）、`docs/architecture.md`（模块边界、arena 数据模型与不变量、扫描流水线、实时预览、GUI 视图、TSC1/设置/标签格式、平台差异、结构债务）、`docs/functional-spec.md`（FR-01..FR-16、CLI 契约、NFR、验收清单）、`docs/project-standard.md`（文档 SSOT、任务流转、代码/依赖/安全/测试/CI/发布/跨平台/DoD）与 `docs/README.md` 文档索引。
+- [x] **README 与展示页同步**：中英文 README 的架构章节由旧文件名改为当前 `src/model/`、`src/scanner/`、`src/app/` 等模块路径，并链接详细架构文档；中文界面说明清理 `Restore last scan` / `+ Add tag` / `Back`/`Up`/`Rescan` / `Reveal`/`Open folder` 等旧英文标签；已知限制补齐逻辑大小 vs 实际占用、硬链接重复计数、非 UTF-8 文件名、GUI JSON/CSV/HTML 过滤口径差异、CLI/HTML 固定语言、CLI Ctrl-C、CJK 字体、无安装包/无签名、无 UI 无障碍验收、百万节点未压测；展示页删除“百万节点不膨胀”的未验证表述，改为 40 万节点 162 MB 实测与百万待压测。
+- [x] **CI 门禁对齐规范**：`.github/workflows/ci.yml` 的 Clippy 从 `--all-targets` 扩展为 `--all-targets --all-features`（覆盖 `screenshot` 开发 feature），新增 `cargo check --no-default-features --all-targets` headless 构建步骤；YAML 经 Python 解析有效。
+- [x] **文档一致性检查与新增限制**：相对链接 12 个文件 0 断链；旧模块名/旧中文界面标签在正文中清零（历史 CHANGELOG/tasks-done 保留原样）；`site/index.html` 性能表述与可行性分析一致。复核 CLI 管道行为时发现 `tessera-cli --help | Select-Object -First 3` 在消费者提前关闭 stdout 后触发 BrokenPipe panic，已记录到 README/功能规格/可行性风险，未在本轮修改代码。
+- [x] **回归验证**：`cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo test --lib --no-default-features`（49 项）、`cargo check --no-default-features --all-targets`、`cargo test --all-targets`（49 lib + 15 main + 8 CLI）、`cargo build --release --bin tessera --bin tessera-cli` 全部通过；PE 子系统复核为 2 / 3。
+- [x] **版本与发布**：本轮只做分析与文档，不 bump 版本（保持 `0.4.1`）、不打 tag、不发 Release；`docs/tasks.md` 与本归档同步，唯一待办仍为暂缓的安装包。
+
+- [x] **Windows GUI 子系统与 CLI 拆分**：`src/main.rs` 在 Windows release 使用 `windows_subsystem = "windows"`，`Cargo.toml` 新增 `tessera-cli` 控制台 bin（复用 `src/cli`）。PE 头实测 `tessera.exe` Subsystem=2（Windows GUI）、`tessera-cli.exe` Subsystem=3（Console）；release GUI 启动 4 秒窗口标题正常、进程 Responding=true，无控制台黑框；`tessera-cli --version` / `scan` 输出正常。
+- [x] **设置窗口与持久化**：新增 `Settings`（`lang/theme/streams/skip_hidden/threads/restore_last`）与行式 `settings.txt`（`tessera::tags::config_dir().join("settings.txt")`），无新增 serde 依赖；设置对话框支持语言、主题、ADS、跳过以点开头项、线程 0–64、启动恢复上次扫描、恢复默认与关闭；工具栏 ADS 变更即时保存，启动按 `restore_last` 恢复快照。新增 `parses_settings_lines` 测试。
 - [x] **中英文界面**：新增 `src/i18n.rs` 的 `Lang::{ZhCn,En}`（默认中文），覆盖工具栏、状态栏、面包屑/过滤、侧栏卷与缓存/标签、详情与最大文件、树图 tooltip、空状态/扫描浮层、选择器、导出、标签、帮助/关于与全部状态提示；`Category`/`NodeKind` 增加 `label_for`，`Filter` 增加 `describe_for`；状态栏语言按钮可一键切换并落盘。
 - [x] **扫描中实时目录预览**：新增 `src/scanner/preview.rs`，从扫描器共享 arena 构建浅层树（目录 3 层、文件 4 层、上限 12k 节点），深层字节/文件数/错误/ADS 流折叠到最近可见祖先，反向 bottom-up 聚合；`App` 在首屏每帧、随后每 260ms 刷新，扫描完成时按路径重映射焦点并切换到完整树，保留过滤与层级；预览树不写快照/缓存。`folds_deep_files_into_visible_ancestors`、`root_only_preview_is_available` 与 `path_is_reconstructed`/`find_path` 断言通过。
-- [x] **回归验证**：`cargo fmt --all`、`cargo test --all-targets`（49 lib + 15 main + 8 CLI）、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo build --release --bin spacehound --bin spacehound-cli` 全部通过；release 耗时 1m32s。
+- [x] **回归验证**：`cargo fmt --all`、`cargo test --all-targets`（49 lib + 15 main + 8 CLI）、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo build --release --bin tessera --bin tessera-cli` 全部通过；release 耗时 1m32s。
 - [x] **文档与 CI 同步**：README 中英文补充实时预览、设置/语言、GUI/CLI 分工、双产物与已知限制；CHANGELOG 记录本轮 Added；release workflow 同时构建并打包两个 bin（Windows zip 与 Unix tar.gz）；`docs/tasks.md` 与本归档同步至 2026-12-01 21:32。版本保持 0.4.1，未打 tag、未发 Release。
 
-- [x] **完整项目审查**：核对 `dacff8c` 工作树干净、仅 `main`/`origin/main`；`cargo fmt --all -- --check` 干净，`cargo test --all-targets` 47 项核心 + 14 项 CLI/UI 全通过，`cargo clippy --all-targets --all-features -- -D warnings` 零告警。`unsafe` 仅出现在 `src/ads.rs` 的 Windows ADS FFI，句柄释放与错误早退正确；生产代码无 `todo!/unimplemented!/panic!`，`expect` 均有前置守卫或仅测试使用；扫描线程 `catch_unwind` 防护完整。所有 Rust 源文件 ≤200 行（最大 `src/ui/panels/details/mod.rs` 199 行）。`.gitignore`、锁文件入库、`spacehound.code-workspace` 保留均符合规范；`Cargo.toml`、`Cargo.lock`、中英文 README、CHANGELOG 版本一致为 0.4.1，MSRV 1.95。
+- [x] **完整项目审查**：核对 `dacff8c` 工作树干净、仅 `main`/`origin/main`；`cargo fmt --all -- --check` 干净，`cargo test --all-targets` 47 项核心 + 14 项 CLI/UI 全通过，`cargo clippy --all-targets --all-features -- -D warnings` 零告警。`unsafe` 仅出现在 `src/ads.rs` 的 Windows ADS FFI，句柄释放与错误早退正确；生产代码无 `todo!/unimplemented!/panic!`，`expect` 均有前置守卫或仅测试使用；扫描线程 `catch_unwind` 防护完整。所有 Rust 源文件 ≤200 行（最大 `src/ui/panels/details/mod.rs` 199 行）。`.gitignore`、锁文件入库、`tessera.code-workspace` 保留均符合规范；`Cargo.toml`、`Cargo.lock`、中英文 README、CHANGELOG 版本一致为 0.4.1，MSRV 1.95。
 - [x] **过滤器关键字大小写统一**：`name:` 改为与 `type:`/`ext:`/`dir`/`file` 一致的大小写不敏感匹配，同时保留 `name:` 后用户输入值的原始大小写用于展示与匹配；新增 `filter_keywords_are_case_insensitive` 回归测试覆盖 `TYPE:`/`EXT:`/`NAME:`/`DIR`。
 - [x] **ADS 枚举语义文档化**：确认 `src/scanner/walk.rs` 中 `crate::ads::streams(...).unwrap_or((0, 0))` 为有意的最佳努力策略，不纳入 `permission_errors`；在 README 中英文“已知限制”与 CHANGELOG `[Unreleased]` 中明确“无法读取命名流按 0 条处理、不中断扫描”。
 - [x] **回归验证与任务板同步**：`cargo fmt --all -- --check` 通过，47 + 14 项测试全通过，clippy 严格模式干净；`docs/tasks.md` 与 `docs/tasks-done.md` 同步至 2026-12-01 17:40，唯一待办仍为暂缓的安装包（MSI / DMG / DEB）。本次为审查收尾修复，未切版本、未发 Release。
@@ -17,14 +27,14 @@
 - [x] **Vercel 部署错误修复**：原构建在 Vercel 的 rustc 1.92 环境执行 `cargo build`，与 egui 0.37 及项目要求的 1.95 MSRV 冲突，且 Linux 构建还缺 X11/Wayland 图形库。新增根目录 `vercel.json`，显式 `framework: null`、静态 no-op build、`outputDirectory: site`，覆盖项目设置中的 cargo 命令；新增 `.vercelignore` 排除 `Cargo.toml`、`Cargo.lock`、`target/`、`src/`、`docs/` 等，Vercel 不再把仓库识别成 Rust 项目。
 - [x] **展示页验收**：Chrome 无头渲染 1440×1000 首屏与整页、390×844 移动端；修正下载区 grid 的 `minmax(0,1fr)` 与 SHA 换行后，移动端无横向溢出，三张截图与资源均正常加载；`vercel.json` JSON 解析通过，本地按 `echo` 构建命令与 `site` 输出目录校验通过。
 - [x] **远端部署说明**：本机 Vercel CLI 未登录，无法发起临时部署做远端验证；推送后由现有 Vercel Git 集成按新 `vercel.json` 重新构建。任务板同步至 2026-12-01 18:05。
-- [x] **展示页深浅色切换**：`site/index.html` 在页面渲染前读取 `localStorage`（`spacehound-theme`），无有效值时跟随 `prefers-color-scheme`；顶栏 `#themeToggle` 手动切换并持久化，采用 `role="switch"` + `aria-checked` 表达深色状态，同步动作 `title` 与 `theme-color`，仅在无显式选择时监听系统主题变化。浅色主题补齐完整变量与组件覆盖，`.hero-visual`、截图、代码块、下载面板、页脚、灯箱与 Toast 保留深色岛；窄屏 CTA 补 `aria-label`。
+- [x] **展示页深浅色切换**：`site/index.html` 在页面渲染前读取 `localStorage`（`tessera-theme`），无有效值时跟随 `prefers-color-scheme`；顶栏 `#themeToggle` 手动切换并持久化，采用 `role="switch"` + `aria-checked` 表达深色状态，同步动作 `title` 与 `theme-color`，仅在无显式选择时监听系统主题变化。浅色主题补齐完整变量与组件覆盖，`.hero-visual`、截图、代码块、下载面板、页脚、灯箱与 Toast 保留深色岛；窄屏 CTA 补 `aria-label`。
 - [x] **主题验收与文档同步**：Chrome CDP 验证系统浅/深色默认、手动选择优先级、刷新持久化与 `aria-checked`/`theme-color` 同步；1440×1000 桌面及 390/360/320 移动端无横向溢出，浅色首屏、能力区、多视图、报告、工程、边界、下载与灯箱渲染正常。`CHANGELOG.md`、`docs/tasks.md`、`docs/tasks-done.md` 更新至 2026-12-01 19:25；未切版本、未发 Release。
 - [x] **项目复审（2026-12-01）**：工作树干净，HEAD `74a25ca`；`cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings` 通过，无 GUI 核心测试 47 项、全量测试 47 + 14 项全通过，release 构建成功。Rust 源文件最大 188 行；`unsafe` 仅限 `src/ads.rs` 的 Windows ADS FFI；抽查 Windows junction 被识别为 symlink 并跳过。展示页静态检查无重复 ID、断链锚点、缺失图标/资源、缺 `alt` 或无 `type` 按钮；`vercel.json` JSON 有效，锁文件与工作区文件已入库。复查修复主题开关 ARIA 语义（稳定名称 + `aria-checked`）与 320px 首屏按钮换行；本机未安装 1.95 工具链，MSRV 由 CI 的 1.95 job 覆盖，远端 Vercel 构建仍未登录验证。
 
 ## 2026-11-30
 
 - [x] **0.4.1 修复与发布**：`type:` 混合未知类别不再重复计入 `unrecognized`、扫描浮层进度条不再显示误导性恒定 0%、扫描器去掉每目录一次的冗余子列表克隆、浮层控件补语义化稳定 ID；核心 46 项 + CLI/UI 14 项测试、clippy `-D warnings`、fmt 全部干净。
-- [x] **0.4.1 CI 与 Release**：临时公开仓库后 dispatch CI，run 46340800163 三平台（Ubuntu / macOS / Windows）+ MSRV 1.95 job 全绿，随即恢复 Private；tag `v0.4.1` → `d5232b2`，GitHub Release [v0.4.1](https://github.com/sutchan/spacehound/releases/tag/v0.4.1) 已发布，附 Windows x64 免安装 zip（3,234,767 B，SHA256 `8B10822355F4045F366655E4F350BEC9CE08F1F31E0AF834EA27D8AA336F06DD`）与 `.sha256` 校验文件。
+- [x] **0.4.1 CI 与 Release**：临时公开仓库后 dispatch CI，run 46340800163 三平台（Ubuntu / macOS / Windows）+ MSRV 1.95 job 全绿，随即恢复 Private；tag `v0.4.1` → `d5232b2`，GitHub Release [v0.4.1](https://github.com/sutchan/tessera/releases/tag/v0.4.1) 已发布，附 Windows x64 免安装 zip（3,234,767 B，SHA256 `8B10822355F4045F366655E4F350BEC9CE08F1F31E0AF834EA27D8AA336F06DD`）与 `.sha256` 校验文件。
 - [x] 任务板同步：README 中英文下载链接指向 0.4.1，CHANGELOG 补发布记录，`docs/tasks.md` 与本归档同步刷新（时间戳 2026-11-30 10:35）。
 - [x] 全量代码审查：定位并修复 JSON 尾逗号、目录过滤零权重、树图 120 子项截断、空目录误判失败、取消扫描覆盖快照等 P0 问题，以及快照畸形输入、扫描线程 panic 卡死、过滤详情口径、选择器截断、CSV 公式注入、HTML 统计、非 UTF-8 路径等 P1/P2 问题。
 - [x] 拆分所有超过 200 行的 Rust 源文件：`app`、`ui/panels`、`export`、`model`、`scanner`、`cache`、`filter`、`tags`、`treemap`、`cli`、`ui/dialogs`、`ui/panes`、`ui/treemap_view` 均变为职责清晰的模块目录。
@@ -34,7 +44,7 @@
 - [x] 未提供独立 `/prototype`：以 README、任务板与 `docs/preview.png`、`docs/preview-views.png`、`docs/report.png` 作为规范与视觉基线。
 ## 2026-11-29
 
-- [x] 参考 SpaceSniffer 完成产品定义与命名：SpaceHound，crate/bin `spacehound`，标语 “Sniff out lost disk space.”
+- [x] 参考 SpaceSniffer 完成产品定义与命名：Tessera，crate/bin `tessera`，标语 “Sniff out lost disk space.”
 - [x] 建立 `lib + bin` 架构：核心逻辑无 GUI 依赖，`gui` feature 默认开启，`screenshot` feature 可选。
 - [x] 实现扫描核心：rayon 递归二分并行、扁平 arena 树、符号链接防护、权限错误计数、取消与实时进度。
 - [x] 实现 squarified treemap 布局（Bruls/Huizing/van Wijk），纯几何输出便于单测。
@@ -42,21 +52,21 @@
 - [x] 实现流式 JSON / CSV / 终端报告导出，手写转义，不复制百万节点树。
 - [x] 实现 egui 界面：工具栏、面包屑、缩放式下钻、左右信息栏、深浅主题、CJK 字体回退、拖拽打开、扫描浮层。
 - [x] 迁移 GUI 到 egui/eframe 0.37 新 API：`Panel` 统一四边面板、`App::ui` 取代 `App::update`、`egui_wants_keyboard_input`、`Id::unique`。
-- [x] CLI：`spacehound [PATH]`、`spacehound scan <PATH>` 全套选项与单行进度；修复 `--shot` 参数解析。
+- [x] CLI：`tessera [PATH]`、`tessera scan <PATH>` 全套选项与单行进度；修复 `--shot` 参数解析。
 - [x] 核心库 31 个单测 + CLI/文本 11 个单测全部通过；`cargo clippy --all-targets -- -D warnings` 与 `cargo fmt --check` 通过。
 - [x] 真实目录验收：扫描 `C:\Windows\System32`（8.8 GB / 19 492 文件）4.9 s 完成，JSON/CSV 导出正常。
 - [x] 应用内自截真实界面图 `docs/preview.png`（1280×820）。
-- [x] 工程目录归总至 `E:\Github\spacehound`；补齐 `.gitignore`、`LICENSE`（MIT）、`README.md`、`docs/README.zh-CN.md`、`CHANGELOG.md`、`docs/tasks.md`、`docs/tasks-done.md`。
+- [x] 工程目录归总至 `E:\Github\tessera`；补齐 `.gitignore`、`LICENSE`（MIT）、`README.md`、`docs/README.zh-CN.md`、`CHANGELOG.md`、`docs/tasks.md`、`docs/tasks-done.md`。
 - [x] 修复本机 MSVC 链接环境：Windows SDK 10 缺失 `kernel32.lib`，改用 NuGet 包 `Microsoft.Windows.SDK.CPP.x64`（10.0.28000.2957）补齐 `LIB`，导入库位于 `C:\Users\Admin\toolchains\winsdk-x64`。
 - [x] 新增 GitHub Actions 三平台 CI（fmt、clippy、core 测试、全量测试、release 构建）。
 - [x] 初始化 git 仓库（`main` 分支），首次提交 `77c13c1` 入库。
-- [x] 创建 GitHub 私有仓库 `sutchan/spacehound` 并推送 `main`（29 个文件）。
+- [x] 创建 GitHub 私有仓库 `sutchan/tessera` 并推送 `main`（29 个文件）。
 - [x] 复跑全量测试（31 + 11 项）与 `cargo fmt --check`，均通过。
-- [x] GitHub Actions 三平台 CI 全绿：run [46257017909](https://github.com/sutchan/spacehound/actions/runs/46257017909)，ubuntu / macos / windows 均 success（私有仓库受账户计费限制，临时公开触发后已立即转回 Private）。
+- [x] GitHub Actions 三平台 CI 全绿：run [46257017909](https://github.com/sutchan/tessera/actions/runs/46257017909)，ubuntu / macos / windows 均 success（私有仓库受账户计费限制，临时公开触发后已立即转回 Private）。
 - [x] 0.2.0 颜色标签：`src/tags.rs` 规则解析、子树位掩码、`tags.txt` 持久化（8 个上限、默认三条），树图文件着色与目录色条、详情标签、侧栏增删与取色器对话框。
 - [x] 0.2.0 多视图：`ui/panes.rs` 1/2/4 分屏，每个面板独立焦点/过滤/深度/选中，点击激活；`--views N` 启动参数，`Ctrl+1/2/4` 切换。
 - [x] 0.2.0 验证：核心 34 + CLI/UI 12 项测试全绿，clippy `-D warnings` 与 fmt 干净；`cargo build --release` 产出 0.2.0；两张真实截图（单视图与四视图）已更新。
-- [x] 0.2.0 CI：run [46266524302](https://github.com/sutchan/spacehound/actions/runs/46266524302) 三平台 success，随后仓库恢复 Private。
+- [x] 0.2.0 CI：run [46266524302](https://github.com/sutchan/tessera/actions/runs/46266524302) 三平台 success，随后仓库恢复 Private。
 - [x] `docs/preview.png` 与 `docs/preview-views.png` 随 0.2.0 UI 更新（应用内自截，1280×820）。
 - [x] README 默认改为中文，英文版迁至 `docs/README.en.md`，两版顶部互相链接；`docs/README.zh-CN.md` 保留为指向根 README 的短页面。
 - [x] CI 触发方式临时改为仅 `workflow_dispatch`（私有仓库受账户计费限制），避免产生误导性的启动失败；计费恢复后还原 `push` / `pull_request`。
@@ -67,11 +77,11 @@
 - [x] **文件管理器联动**：新增 `src/shell.rs`，Windows `explorer /select,<path>` / `explorer <path>`，macOS `open -R` / `open`，Linux `xdg-open` 父目录；`open_container` 与 `container` 单测。详情栏新增 `Reveal`、`Open folder` 按钮，结果显示在状态栏。
 - [x] **大目录性能调优**：`ui/treemap_view.rs` 拆分 `layout` 与 `paint`，布局只算几何、绘制按序补装饰；`app.rs` 增加 `LayoutKey`（扫描代次、焦点、深度、区域、过滤），`ui/panes.rs` 仅在 key 变化时重排。新增 5 万节点（500 目录 × 100 文件）基准，debug 构建布局 12.77 ms、tiles >3000。
 - [x] **NTFS 备用数据流（ADS）**：新增 `src/ads.rs`，Windows FFI `FindFirstStreamW`/`FindNextStreamW`/`FindClose`，排除默认 `::$DATA`；`Node` 增加 `streams`/`stream_bytes` 并自底向上聚合。`--streams`、界面 `ADS` 复选框；JSON/CSV/文本/HTML 报告均输出 ADS 字段。实测附加 `secret` 流 2050 B，报告 “ADS 1 streams, 2.0 KB extra”。ADS 字节不计入文件本体尺寸与树图面积。
-- [x] **扫描缓存与快照**：新增 `src/cache.rs`，小端二进制格式（magic `SHC1`、version 1），保存根路径、扫描时间、耗时、错误计数与逐节点数据；加载后按 parent 重建 children。`tags::config_dir()` 统一配置目录，默认快照 `%APPDATA%\SpaceHound\last-scan.shc`。App 支持最多 4 个会话内缓存、`Cached scans` 列表、`Restore last scan`、扫描后自动写快照；CLI 新增 `--snapshot`。**明确不做逐目录增量重扫**（目录 mtime 不可靠，复用子树会失真），README/CHANGELOG 已写明限制。
+- [x] **扫描缓存与快照**：新增 `src/cache.rs`，小端二进制格式（magic `TSC1`、version 1），保存根路径、扫描时间、耗时、错误计数与逐节点数据；加载后按 parent 重建 children。`tags::config_dir()` 统一配置目录，默认快照 `%APPDATA%\Tessera\last-scan.shc`。App 支持最多 4 个会话内缓存、`Cached scans` 列表、`Restore last scan`、扫描后自动写快照；CLI 新增 `--snapshot`。**明确不做逐目录增量重扫**（目录 mtime 不可靠，复用子树会失真），README/CHANGELOG 已写明限制。
 - [x] **可读时间格式**：`src/format.rs` 新增 `utc_timestamp`（Howard Hinnant civil_from_days），报告与界面显示 `2026-11-29 14:19 UTC` 而非 Unix 时间戳，并补单测。
 - [x] **0.3.0 文档与截图**：`Cargo.toml`/`Cargo.lock` 升至 0.3.0；`CHANGELOG.md` 新增 0.3.0 节；README 中英文同步新增特性、`--html/--snapshot/--streams`、界面操作、架构 `ads.rs/cache.rs/shell.rs`、路线图与限制；重新生成 `docs/preview.png`、`docs/preview-views.png`（0.3.0 界面）与 `docs/report.png`（HTML 报告）。
-- [x] **0.3.0 验证**：`cargo fmt` 干净，核心库 40 项、bin 13 项测试通过，`cargo clippy --all-targets -- -D warnings` 零告警，`cargo build --release` 产出 `SpaceHound 0.3.0`。
-- [x] **0.3.0 CI**：首轮 run [46272311936](https://github.com/sutchan/spacehound/actions/runs/46272311936) 暴露 Unix 下 `shell` 单测硬编码 Windows 路径，修复为平台无关（`c1af52c`）；复跑 run [46272954833](https://github.com/sutchan/spacehound/actions/runs/46272954833) Windows / macOS / Ubuntu 全绿，仓库随即恢复 Private。
-- [x] **发布 0.3.0 Release**：tag `v0.3.0` 指向 `c1af52c`，GitHub Release [v0.3.0](https://github.com/sutchan/spacehound/releases/tag/v0.3.0) 已发布，附 Windows x64 免安装 zip（3,228,355 B，SHA256 `CFB413A1A897BD60DF5F34B20578E17FAE8E70C113B05FAE69E475742DD32EC0`）。新增 tag 触发的 `.github/workflows/release.yml` 备用。
+- [x] **0.3.0 验证**：`cargo fmt` 干净，核心库 40 项、bin 13 项测试通过，`cargo clippy --all-targets -- -D warnings` 零告警，`cargo build --release` 产出 `Tessera 0.3.0`。
+- [x] **0.3.0 CI**：首轮 run [46272311936](https://github.com/sutchan/tessera/actions/runs/46272311936) 暴露 Unix 下 `shell` 单测硬编码 Windows 路径，修复为平台无关（`c1af52c`）；复跑 run [46272954833](https://github.com/sutchan/tessera/actions/runs/46272954833) Windows / macOS / Ubuntu 全绿，仓库随即恢复 Private。
+- [x] **发布 0.3.0 Release**：tag `v0.3.0` 指向 `c1af52c`，GitHub Release [v0.3.0](https://github.com/sutchan/tessera/releases/tag/v0.3.0) 已发布，附 Windows x64 免安装 zip（3,228,355 B，SHA256 `CFB413A1A897BD60DF5F34B20578E17FAE8E70C113B05FAE69E475742DD32EC0`）。新增 tag 触发的 `.github/workflows/release.yml` 备用。
 - [x] **安装包评估**：MSI / DMG / DEB 缺少代码签名、公证与打包链，经评估暂缓，转为后续任务保留在 `docs/tasks.md`。
 

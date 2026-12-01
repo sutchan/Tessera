@@ -1,5 +1,5 @@
-use spacehound::format::{human_count, human_duration, human_size};
-use spacehound::scanner::{Progress, Scanner};
+use tessera::format::{human_count, human_duration, human_size};
+use tessera::scanner::{Progress, Scanner};
 
 use super::ScanRequest;
 
@@ -12,7 +12,7 @@ pub fn run(request: ScanRequest) -> i32 {
     }
     println!(
         "{} {} — scanning {}",
-        spacehound::APP_NAME,
+        tessera::APP_NAME,
         env!("CARGO_PKG_VERSION"),
         root.display()
     );
@@ -48,7 +48,7 @@ pub fn run(request: ScanRequest) -> i32 {
     println!();
     print!(
         "{}",
-        spacehound::export::text_report(&result.tree, request.top)
+        tessera::export::text_report(&result.tree, request.top)
     );
     if result.tree.cancelled {
         println!("\nScan was cancelled; figures are incomplete.");
@@ -60,13 +60,13 @@ pub fn run(request: ScanRequest) -> i32 {
         }
     }
 
-    let export_opts = spacehound::export::ExportOptions {
+    let export_opts = tessera::export::ExportOptions {
         max_depth: request.export_depth,
         min_size: request.min_size,
     };
 
     if let Some(path) = &request.json {
-        match spacehound::export::write_json(&result.tree, path, export_opts) {
+        match tessera::export::write_json(&result.tree, path, export_opts) {
             Ok(bytes) => println!("\nJSON report  {} ({})", path.display(), human_size(bytes)),
             Err(err) => {
                 eprintln!("error: could not write {}: {err}", path.display());
@@ -75,8 +75,7 @@ pub fn run(request: ScanRequest) -> i32 {
         }
     }
     if let Some(path) = &request.csv {
-        match spacehound::export::write_csv(&result.tree, path, request.csv_limit, request.min_size)
-        {
+        match tessera::export::write_csv(&result.tree, path, request.csv_limit, request.min_size) {
             Ok(rows) => println!("CSV report   {} ({rows} rows)", path.display()),
             Err(err) => {
                 eprintln!("error: could not write {}: {err}", path.display());
@@ -85,7 +84,7 @@ pub fn run(request: ScanRequest) -> i32 {
         }
     }
     if let Some(path) = &request.html {
-        match spacehound::export::write_html(&result.tree, path, export_opts, None) {
+        match tessera::export::write_html(&result.tree, path, export_opts, None) {
             Ok(bytes) => println!("HTML report  {} ({})", path.display(), human_size(bytes)),
             Err(err) => {
                 eprintln!("error: could not write {}: {err}", path.display());
@@ -94,7 +93,7 @@ pub fn run(request: ScanRequest) -> i32 {
         }
     }
     if let Some(path) = &request.snapshot {
-        match spacehound::cache::save(&result.tree, path) {
+        match tessera::cache::save(&result.tree, path) {
             Ok(bytes) => println!("Snapshot     {} ({})", path.display(), human_size(bytes)),
             Err(err) => {
                 eprintln!("error: could not write {}: {err}", path.display());

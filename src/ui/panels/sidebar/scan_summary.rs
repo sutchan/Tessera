@@ -1,7 +1,7 @@
 use eframe::egui::{self, RichText, Sense};
 
-use spacehound::format::{human_count, human_duration, human_size, percent};
-use spacehound::model::Category;
+use tessera::format::{human_count, human_duration, human_size, percent};
+use tessera::model::Category;
 
 use crate::ui::text::fit;
 
@@ -48,13 +48,13 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData) {
             .color(palette.text),
     );
     let stats = match data.lang {
-        spacehound::i18n::Lang::En => format!(
+        tessera::i18n::Lang::En => format!(
             "{} files in {} folders · {}",
             human_count(info.files),
             human_count(info.dirs),
             human_duration(info.elapsed_ms)
         ),
-        spacehound::i18n::Lang::ZhCn => format!(
+        tessera::i18n::Lang::ZhCn => format!(
             "{} 个文件，{} 个文件夹 · {}",
             human_count(info.files),
             human_count(info.dirs),
@@ -71,11 +71,11 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData) {
     }
     if info.errors > 0 || info.links > 0 {
         let issues = match data.lang {
-            spacehound::i18n::Lang::En => format!(
+            tessera::i18n::Lang::En => format!(
                 "{} unreadable · {} symlinks skipped",
                 info.errors, info.links
             ),
-            spacehound::i18n::Lang::ZhCn => format!(
+            tessera::i18n::Lang::ZhCn => format!(
                 "{} 项无法读取 · {} 个符号链接已跳过",
                 info.errors, info.links
             ),
@@ -84,10 +84,10 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData) {
     }
     if info.ads > 0 {
         let ads = match data.lang {
-            spacehound::i18n::Lang::En => {
+            tessera::i18n::Lang::En => {
                 format!("{} ADS streams · {}", info.ads, human_size(info.ads_bytes))
             }
-            spacehound::i18n::Lang::ZhCn => {
+            tessera::i18n::Lang::ZhCn => {
                 format!("{} 个数据流 · {}", info.ads, human_size(info.ads_bytes))
             }
         };

@@ -1,0 +1,28 @@
+# Tessera 文档索引
+
+> 中文文档为主；英文产品说明见 [README.en.md](README.en.md)。最后更新：2026-12-01。
+
+## 产品与决策
+
+- [项目 README](../README.md)：产品定位、特性、构建、使用、已知限制。
+- [English README](README.en.md)：英文产品说明与构建/使用入口。
+- [可行性分析](feasibility.md)：技术/功能/性能/跨平台判断、基准数据、风险登记、投产门槛。
+
+## 规范与实现
+
+- [技术架构](architecture.md)：模块边界、arena 数据模型、扫描与预览、GUI 状态、数据格式、平台差异。
+- [功能规格](functional-spec.md)：功能需求、CLI 契约、非功能需求、验收清单。
+- [项目规范](project-standard.md)：文档 SSOT、任务流转、代码/测试/CI/发布/安全/跨平台规则。
+
+## 任务与变更
+
+- [任务清单](tasks.md)：唯一未完成任务来源。
+- [已完成任务](tasks-done.md)：历史交付、验证与提交记录。
+- [CHANGELOG](../CHANGELOG.md)：版本变更记录。
+- [展示页说明](../site/README.md)：`site/` 静态页的构建与部署。
+
+## 阅读建议
+
+- 第一次了解项目：README → 可行性分析 → 功能规格。
+- 改代码前：技术架构 → 项目规范 → 任务清单。
+- 发版前：项目规范第 4/8 节 → 任务清单 → CHANGELOG。

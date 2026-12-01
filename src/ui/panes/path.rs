@@ -1,12 +1,12 @@
 use eframe::egui::{self, Color32, FontId, Rect, Stroke, StrokeKind};
 
-use spacehound::format::{human_count, human_size, percent};
-use spacehound::model::{NodeId, Tree};
+use tessera::format::{human_count, human_size, percent};
+use tessera::model::{NodeId, Tree};
 
 use crate::app::View;
 use crate::ui::text::{fit, shorten};
 use crate::ui::theme::Palette;
-use spacehound::tags::TagSet;
+use tessera::tags::TagSet;
 
 pub(super) fn relative_path(tree: &Tree, focus: NodeId) -> String {
     if focus == tree.root {
@@ -41,21 +41,21 @@ pub(super) fn tooltip(
     id: NodeId,
     pointer: egui::Pos2,
     focus_size: u64,
-    lang: spacehound::i18n::Lang,
+    lang: tessera::i18n::Lang,
 ) {
     let node = tree.node(id);
     let path = tree.path_string(id);
     let mut lines = vec![fit(&path, 440.0, 11.0)];
     if node.is_dir() {
         let stats = match lang {
-            spacehound::i18n::Lang::En => format!(
+            tessera::i18n::Lang::En => format!(
                 "{}  ·  {} of view  ·  {} files in {} folders",
                 human_size(node.size),
                 percent(node.size, focus_size),
                 human_count(node.files),
                 human_count(node.dirs)
             ),
-            spacehound::i18n::Lang::ZhCn => format!(
+            tessera::i18n::Lang::ZhCn => format!(
                 "{}  ·  占视图 {}  ·  {} 个文件，{} 个文件夹",
                 human_size(node.size),
                 percent(node.size, focus_size),
@@ -67,13 +67,13 @@ pub(super) fn tooltip(
         lines.push(lang.t("Double-click to zoom in", "双击放大").to_string());
     } else {
         let stats = match lang {
-            spacehound::i18n::Lang::En => format!(
+            tessera::i18n::Lang::En => format!(
                 "{}  ·  {} of view  ·  {}",
                 human_size(node.size),
                 percent(node.size, focus_size),
                 node.category.label()
             ),
-            spacehound::i18n::Lang::ZhCn => format!(
+            tessera::i18n::Lang::ZhCn => format!(
                 "{}  ·  占视图 {}  ·  {}",
                 human_size(node.size),
                 percent(node.size, focus_size),

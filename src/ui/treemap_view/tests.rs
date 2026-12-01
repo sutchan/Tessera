@@ -1,7 +1,7 @@
 use super::*;
-use spacehound::model::{Category, Node, Tree};
 use std::path::PathBuf;
 use std::time::Instant;
+use tessera::model::{Category, Node, Tree};
 
 /// 50k nodes spread over 500 folders: layout must respect the tile budget
 /// and stay fast enough for interactive repainting.

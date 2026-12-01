@@ -85,12 +85,12 @@ impl Scanner {
 
         let worker = shared.clone();
         let handle = std::thread::Builder::new()
-            .name("spacehound-scan".into())
+            .name("tessera-scan".into())
             .spawn(move || {
                 let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     let pool = rayon::ThreadPoolBuilder::new()
                         .num_threads(threads)
-                        .thread_name(|i| format!("spacehound-{i}"))
+                        .thread_name(|i| format!("tessera-{i}"))
                         .build();
                     match pool {
                         Ok(pool) => pool.install(|| run_scan(&worker, opts, root_dev)),

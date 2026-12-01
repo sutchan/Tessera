@@ -12,7 +12,7 @@ pub fn write_json(tree: &Tree, path: &Path, opts: ExportOptions) -> io::Result<u
     let file = File::create(path)?;
     let mut out = BufWriter::new(file);
     writeln!(out, "{{")?;
-    writeln!(out, "  \"tool\": \"spacehound\",")?;
+    writeln!(out, "  \"tool\": \"tessera\",")?;
     writeln!(out, "  \"version\": \"{}\",", env!("CARGO_PKG_VERSION"))?;
     writeln!(
         out,

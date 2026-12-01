@@ -1,6 +1,6 @@
 use eframe::egui::{self, RichText};
 
-use spacehound::model::NodeId;
+use tessera::model::NodeId;
 
 use crate::app::App;
 use crate::ui::text::shorten;

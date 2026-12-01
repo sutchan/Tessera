@@ -2,8 +2,8 @@
 /target/
 **/*.rs.bk
 
-# Local reports produced by `spacehound scan --json/--csv` defaults
-/spacehound-report-*
+# Local reports produced by `tessera scan --json/--csv` defaults
+/tessera-report-*
 
 # Vercel CLI project link (machine-local)
 .vercel/

@@ -1,7 +1,7 @@
 use eframe::egui::{self, Align2, Color32, FontId, Rect, Stroke, StrokeKind};
 
-use spacehound::model::NodeId;
-use spacehound::tags::TagSet;
+use tessera::model::NodeId;
+use tessera::tags::TagSet;
 
 use super::{dir_content, DrawnTile, Input};
 use crate::ui::text::fit;
@@ -45,7 +45,7 @@ fn paint_dir(painter: &egui::Painter, palette: &Palette, input: &Input<'_>, tile
         painter.rect_filled(header, 1.0, palette.dir_header);
         let padding = 3.0;
         let size_text = if rect.width() >= 96.0 {
-            Some(spacehound::format::compact_size(node.size))
+            Some(tessera::format::compact_size(node.size))
         } else {
             None
         };
@@ -101,7 +101,7 @@ fn paint_file(painter: &egui::Painter, palette: &Palette, input: &Input<'_>, til
             text_color,
         );
         if rect.height() >= 30.0 && rect.width() >= 54.0 {
-            let size = spacehound::format::compact_size(node.size);
+            let size = tessera::format::compact_size(node.size);
             painter.text(
                 rect.left_bottom() + egui::vec2(3.0, -3.0),
                 Align2::LEFT_BOTTOM,

@@ -1,6 +1,6 @@
 use eframe::egui::{self, Align2, FontId, Rect};
 
-use spacehound::model::Tree;
+use tessera::model::Tree;
 
 use crate::app::View;
 use crate::ui::text::fit;
@@ -17,7 +17,7 @@ pub(super) fn draw_header(
     index: usize,
     tree: &Tree,
     view: &View,
-    lang: spacehound::i18n::Lang,
+    lang: tessera::i18n::Lang,
 ) {
     // Header: view number, path, depth and filter state.
     painter.rect_filled(

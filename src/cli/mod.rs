@@ -1,11 +1,11 @@
 //! Command-line parsing and the headless `scan` command.
 //!
 //! The GUI is the default when no arguments are given; `scan` runs without
-//! opening a window, which makes SpaceHound usable on servers over SSH.
+//! opening a window, which makes Tessera usable on servers over SSH.
 
 use std::path::PathBuf;
 
-use spacehound::scanner::ScanOptions;
+use tessera::scanner::ScanOptions;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ScanRequest {
@@ -132,9 +132,8 @@ fn parse_scan(args: &[String]) -> Result<Command, String> {
                 request.top = number::<usize>(value(args, &mut index, arg)?, arg)?;
             }
             "--min-size" => {
-                request.min_size =
-                    spacehound::format::parse_size(&value(args, &mut index, arg)?)
-                        .ok_or_else(|| "invalid size for --min-size (try 10mb)".to_string())?;
+                request.min_size = tessera::format::parse_size(&value(args, &mut index, arg)?)
+                    .ok_or_else(|| "invalid size for --min-size (try 10mb)".to_string())?;
             }
             "--depth" => {
                 request.export_depth = Some(number::<u16>(value(args, &mut index, arg)?, arg)?);

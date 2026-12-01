@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 
 use crate::model::{Node, NodeKind, Tree};
 
-const MAGIC: &[u8; 4] = b"SHC1";
+const MAGIC: &[u8; 4] = b"TSC1";
 const VERSION: u32 = 1;
 /// Refuse absurd node counts so a corrupted header cannot allocate gigabytes.
 const MAX_NODES: u32 = 20_000_000;
@@ -91,7 +91,7 @@ pub fn load(path: &Path) -> io::Result<Tree> {
     if &magic != MAGIC {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            "not a SpaceHound snapshot",
+            "not a Tessera snapshot",
         ));
     }
     if read_u32(&mut input)? != VERSION {

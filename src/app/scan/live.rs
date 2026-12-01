@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use eframe::egui;
 
-use spacehound::model::Tree;
+use tessera::model::Tree;
 
 use crate::app::View;
 

@@ -1,7 +1,7 @@
 use eframe::egui::{self, RichText};
 
-use spacehound::format::{human_size, percent};
-use spacehound::model::NodeId;
+use tessera::format::{human_size, percent};
+use tessera::model::NodeId;
 
 use super::rows::row;
 use super::DetailsData;
@@ -30,10 +30,10 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<(NodeId, boo
     ui.add_space(2.0);
     if data.child_total > 200 {
         let message = match data.lang {
-            spacehound::i18n::Lang::En => {
+            tessera::i18n::Lang::En => {
                 format!("Showing the largest 200 of {} entries.", data.child_total)
             }
-            spacehound::i18n::Lang::ZhCn => {
+            tessera::i18n::Lang::ZhCn => {
                 format!("共 {} 项，显示其中最大的 200 项。", data.child_total)
             }
         };

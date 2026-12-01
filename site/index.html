@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SpaceHound — 嗅出被遗忘的磁盘空间</title>
-  <meta name="description" content="SpaceHound 是一款用 Rust 与 egui 编写的跨平台磁盘空间树图分析器。一次扫描，最多四个独立视图，单文件 HTML 报告，NTFS 备用数据流统计，全程本地运行。">
+  <title>Tessera — 看清磁盘空间去了哪里</title>
+  <meta name="description" content="Tessera 是一款用 Rust 与 egui 编写的跨平台磁盘空间树图分析器。一次扫描，最多四个独立视图，单文件 HTML 报告，NTFS 备用数据流统计，全程本地运行。">
   <meta name="theme-color" content="#080b0a">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="SpaceHound — 嗅出被遗忘的磁盘空间">
+  <meta property="og:title" content="Tessera — 看清磁盘空间去了哪里">
   <meta property="og:description" content="把文件和目录铺成按真实字节计算的矩形。Rust + egui，跨平台，本地运行，零上传。">
   <meta property="og:image" content="assets/preview.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -17,7 +17,7 @@
       document.documentElement.classList.add('js');
       var theme = null;
       try {
-        var saved = localStorage.getItem('spacehound-theme');
+        var saved = localStorage.getItem('tessera-theme');
         if (saved === 'light' || saved === 'dark') theme = saved;
       } catch (err) { /* 存储不可用时继续跟随系统 */ }
       if (!theme) {
@@ -813,7 +813,7 @@
 
 <header class="site-header" id="siteHeader">
   <div class="wrap nav">
-    <a class="brand" href="#top" aria-label="SpaceHound 首页">
+    <a class="brand" href="#top" aria-label="Tessera 首页">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
         <circle cx="16" cy="16" r="11.5" fill="none" stroke="#c5ff6a" stroke-opacity=".28" stroke-width="1.4"/>
         <circle cx="16" cy="16" r="7" fill="none" stroke="#c5ff6a" stroke-opacity=".55" stroke-width="1.4"/>
@@ -846,11 +846,11 @@
         <span class="eyebrow"><i class="pulse"></i> RUST · EGUI · CROSS-PLATFORM</span>
         <h1 id="hero-title">每一字节<br><em>都无处可藏。</em></h1>
         <p class="hero-lead">
-          SpaceHound 是一款用 <strong>Rust</strong> 编写的磁盘空间树图分析器。一次扫描，把文件和目录铺成面积等于真实字节的矩形——<strong>谁在占地方，一眼看到。</strong>
+          Tessera 是一款用 <strong>Rust</strong> 编写的磁盘空间树图分析器。一次扫描，把文件和目录铺成面积等于真实字节的矩形——<strong>谁在占地方，一眼看到。</strong>
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#views">看看界面 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn btn-ghost" href="https://github.com/sutchan/spacehound" target="_blank" rel="noopener">GitHub 仓库 <svg aria-hidden="true"><use href="#i-up-right"/></svg></a>
+          <a class="btn btn-ghost" href="https://github.com/sutchan/tessera" target="_blank" rel="noopener">GitHub 仓库 <svg aria-hidden="true"><use href="#i-up-right"/></svg></a>
         </div>
         <div class="hero-chips">
           <span class="chip"><i></i> 本地运行</span>
@@ -864,10 +864,10 @@
         <div class="window">
           <div class="window-bar">
             <span class="dots"><i></i><i></i><i></i></span>
-            <span class="window-title">SpaceHound — C:\Windows\System32</span>
+            <span class="window-title">Tessera — C:\Windows\System32</span>
             <span class="live">LIVE</span>
           </div>
-          <img src="assets/preview.png" alt="SpaceHound 正在扫描 C:\Windows\System32，界面以树图展示文件和目录占用" width="1280" height="820" fetchpriority="high">
+          <img src="assets/preview.png" alt="Tessera 正在扫描 C:\Windows\System32，界面以树图展示文件和目录占用" width="1280" height="820" fetchpriority="high">
           <div class="window-caption"><span>SCAN COMPLETE · 1 VIEW</span><span><b>8.8 GB</b> · 19,492 FILES</span></div>
         </div>
         <div class="float-card">
@@ -930,7 +930,7 @@
       <article class="feature reveal" data-num="07">
         <div class="f-icon"><svg><use href="#i-terminal"/></svg></div>
         <h3>SSH 里也能扫</h3>
-        <p><code>spacehound-cli scan</code> 无窗口运行，输出终端报告与 HTML / JSON / CSV / 二进制快照。核心库不依赖 GUI。</p>
+        <p><code>tessera-cli scan</code> 无窗口运行，输出终端报告与 HTML / JSON / CSV / 二进制快照。核心库不依赖 GUI。</p>
       </article>
       <article class="feature reveal" data-num="08">
         <div class="f-icon"><svg><use href="#i-shield"/></svg></div>
@@ -961,7 +961,7 @@
         </ul>
       </div>
       <div class="shot">
-        <img class="zoomable" src="assets/preview-views.png" alt="SpaceHound 四视图界面，DLL 文件以蓝色标签着色" width="1280" height="820" loading="lazy" data-caption="四视图与颜色标签：同一份扫描，DLL 标成蓝色">
+        <img class="zoomable" src="assets/preview-views.png" alt="Tessera 四视图界面，DLL 文件以蓝色标签着色" width="1280" height="820" loading="lazy" data-caption="四视图与颜色标签：同一份扫描，DLL 标成蓝色">
         <div class="view-badge" aria-hidden="true"><i>1</i><i>2</i><i class="on">4</i></div>
         <span class="shot-label">4 VIEWS · SHARED SNAPSHOT</span>
       </div>
@@ -981,9 +981,9 @@
       <div class="browser">
         <div class="browser-bar">
           <span class="dots"><i></i><i></i><i></i></span>
-          <span class="url">file:///…/spacehound-report.html</span>
+          <span class="url">file:///…/tessera-report.html</span>
         </div>
-        <img class="zoomable" src="assets/report.png" alt="SpaceHound 导出的单文件 HTML 报告，含 SVG 树图、图例与最大文件表" width="1280" height="1200" loading="lazy" data-caption="单文件 HTML 报告：内嵌 SVG 树图、图例与最大文件表">
+        <img class="zoomable" src="assets/report.png" alt="Tessera 导出的单文件 HTML 报告，含 SVG 树图、图例与最大文件表" width="1280" height="1200" loading="lazy" data-caption="单文件 HTML 报告：内嵌 SVG 树图、图例与最大文件表">
       </div>
       <div class="split-copy">
         <h3>把磁盘现场打包带走</h3>
@@ -1052,7 +1052,7 @@
     <div class="flow reveal" aria-label="数据流：扫描器 → 内存树 → 树图布局 → 导出与界面">
       <div class="flow-node"><span class="tag">01 / READ</span><h4>并行扫描</h4><p>rayon 递归二分，实时进度、取消、权限错误计数。</p></div>
       <div class="flow-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
-      <div class="flow-node"><span class="tag">02 / HOLD</span><h4>扁平 arena 树</h4><p><span class="mono">Vec&lt;Node&gt;</span> + <span class="mono">u32</span> id，自底向上聚合，百万节点不膨胀。</p></div>
+      <div class="flow-node"><span class="tag">02 / HOLD</span><h4>扁平 arena 树</h4><p><span class="mono">Vec&lt;Node&gt;</span> + <span class="mono">u32</span> id，自底向上聚合；40 万节点实测峰值 162 MB，百万节点按线性估算、尚待压测。</p></div>
       <div class="flow-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
       <div class="flow-node"><span class="tag">03 / PLACE</span><h4>squarified 布局</h4><p>纯几何输出，面积与字节成正比，悬停不重排。</p></div>
       <div class="flow-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
@@ -1106,10 +1106,10 @@
       <div class="download-inner">
         <div>
           <span class="ver-badge">LATEST · v0.4.1</span>
-          <h2 id="download-title">把 SpaceHound<br>带回你的磁盘。</h2>
-          <p>Windows x64 免安装包解压即用；Linux / macOS 目前从源码构建。所有扫描都在本机完成。</p>
+          <h2 id="download-title">把 Tessera<br>带回你的磁盘。</h2>
+          <p>Windows x64 免安装包解压即用；v0.4.1 包早于实时预览与设置，建议从源码构建最新版。Linux / macOS 目前从源码构建。所有扫描都在本机完成。</p>
           <div class="download-actions">
-            <a class="btn btn-primary" href="https://github.com/sutchan/spacehound/releases/tag/v0.4.1" target="_blank" rel="noopener">
+            <a class="btn btn-primary" href="https://github.com/sutchan/tessera/releases/tag/v0.4.1" target="_blank" rel="noopener">
               <svg aria-hidden="true"><use href="#i-download"/></svg> 前往 GitHub Release
             </a>
             <a class="btn btn-ghost" href="#build">从源码构建 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -1131,8 +1131,9 @@
         <div class="build-col" id="build">
           <div class="lbl"><span>BUILD FROM SOURCE</span><span>RUST ≥ 1.95</span></div>
 <pre><span class="c"># clone &amp; build</span>
-git clone https://github.com/sutchan/spacehound.git
+git clone https://github.com/sutchan/tessera.git
 <span class="c"># 进入目录后</span>
+cd tessera
 cargo build <span class="v">--release</span>
 
 <span class="c"># 只要核心 + CLI，不要 GUI 依赖</span>
@@ -1168,13 +1169,13 @@ cargo build <span class="v">--release --no-default-features</span></pre>
         <path d="M16 16 24.5 7.5" stroke="#63dfc2" stroke-width="1.6"/>
         <circle cx="16" cy="16" r="2.6" fill="#c5ff6a"/>
       </svg>
-      <div><b>SpaceHound</b><span>SNIFF OUT LOST DISK SPACE</span></div>
+      <div><b>Tessera</b><span>SEE WHERE YOUR DISK SPACE WENT</span></div>
     </div>
     <div class="footer-links">
-      <a href="https://github.com/sutchan/spacehound" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/sutchan/spacehound/blob/main/README.md" target="_blank" rel="noopener">README</a>
-      <a href="https://github.com/sutchan/spacehound/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>
-      <a href="https://github.com/sutchan/spacehound/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      <a href="https://github.com/sutchan/tessera" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/sutchan/tessera/blob/main/README.md" target="_blank" rel="noopener">README</a>
+      <a href="https://github.com/sutchan/tessera/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>
+      <a href="https://github.com/sutchan/tessera/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
     </div>
     <div class="footer-copy">© 2026 · RUST + EGUI · MADE FOR LOCAL DISKS</div>
   </div>
@@ -1200,7 +1201,7 @@ cargo build <span class="v">--release --no-default-features</span></pre>
     var themeToggle = document.getElementById('themeToggle');
     var themeMeta = document.querySelector('meta[name="theme-color"]');
     var themeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
-    var THEME_KEY = 'spacehound-theme';
+    var THEME_KEY = 'tessera-theme';
     var sessionChoice = storedTheme();
 
     function storedTheme() {

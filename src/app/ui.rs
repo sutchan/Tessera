@@ -2,8 +2,8 @@ use super::*;
 
 use eframe::egui::{self, RichText, Stroke};
 
-use spacehound::format::{human_count, human_duration, human_size};
-use spacehound::i18n::Lang;
+use tessera::format::{human_count, human_duration, human_size};
+use tessera::i18n::Lang;
 
 use crate::ui::panels;
 use crate::ui::panes;

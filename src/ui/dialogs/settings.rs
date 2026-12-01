@@ -1,6 +1,6 @@
 use eframe::egui::{self, RichText};
 
-use spacehound::i18n::Lang;
+use tessera::i18n::Lang;
 
 use crate::app::{App, Settings};
 use crate::ui::theme::ThemeMode;

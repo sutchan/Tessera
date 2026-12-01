@@ -18,13 +18,9 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.label(
-                RichText::new(format!(
-                    "{}/{}",
-                    data.tags.len(),
-                    spacehound::tags::MAX_TAGS
-                ))
-                .size(10.0)
-                .color(palette.dim),
+                RichText::new(format!("{}/{}", data.tags.len(), tessera::tags::MAX_TAGS))
+                    .size(10.0)
+                    .color(palette.dim),
             );
         });
     });

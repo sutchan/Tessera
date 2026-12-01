@@ -32,7 +32,7 @@ fn temp_file(name: &str) -> PathBuf {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    path.push(format!("spacehound-export-{nanos}-{name}"));
+    path.push(format!("tessera-export-{nanos}-{name}"));
     path
 }
 
@@ -44,7 +44,7 @@ fn json_contains_summary_and_tree() {
     assert!(bytes > 100);
     let text = std::fs::read_to_string(&path).unwrap();
     assert!(text.contains("\"total_bytes\": 1000"));
-    assert!(text.contains("\"tool\": \"spacehound\""));
+    assert!(text.contains("\"tool\": \"tessera\""));
     assert!(text.contains("clip.mp4"));
     assert!(text.contains("C:\\\\demo") || text.contains("C:\\demo"));
     std::fs::remove_file(&path).ok();
@@ -145,7 +145,7 @@ fn html_report_is_self_contained() {
     assert!(text.starts_with("<!DOCTYPE html>"));
     assert!(text.contains("<svg"));
     assert!(text.contains("clip.mp4"));
-    assert!(text.contains("SpaceHound"));
+    assert!(text.contains("Tessera"));
     assert!(!text.contains("<script"));
     assert!(!text.contains("http://"));
     assert!(!text.contains("https://"));

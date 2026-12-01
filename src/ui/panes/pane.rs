@@ -1,7 +1,7 @@
 use eframe::egui::{self, Align2, FontId, Rect, Sense, Stroke};
 
-use spacehound::format::human_size;
-use spacehound::model::NodeId;
+use tessera::format::human_size;
+use tessera::model::NodeId;
 
 use crate::app::{App, LayoutKey};
 use crate::ui::treemap_view::{self, Input};

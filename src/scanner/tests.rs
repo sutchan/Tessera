@@ -9,7 +9,7 @@ fn unique_temp_dir(tag: &str) -> PathBuf {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    path.push(format!("spacehound-{tag}-{nanos}"));
+    path.push(format!("tessera-{tag}-{nanos}"));
     fs::create_dir_all(&path).unwrap();
     path
 }

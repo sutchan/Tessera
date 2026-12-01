@@ -12,7 +12,7 @@ pub(super) fn row(
     swatch: Color32,
     selected: bool,
     palette: Palette,
-    lang: spacehound::i18n::Lang,
+    lang: tessera::i18n::Lang,
 ) -> egui::Response {
     let width = ui.available_width();
     let (rect, response) = ui.allocate_exact_size(egui::vec2(width, 21.0), Sense::click());

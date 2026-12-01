@@ -40,10 +40,13 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Lints
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --all-targets --all-features -- -D warnings
 
       - name: Core tests without GUI
         run: cargo test --lib --no-default-features
+
+      - name: Headless build without GUI
+        run: cargo check --no-default-features --all-targets
 
       - name: All tests
         run: cargo test --all-targets

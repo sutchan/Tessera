@@ -6,7 +6,7 @@
 
 use eframe::egui;
 
-use spacehound::tags::Tag;
+use tessera::tags::Tag;
 
 use crate::app::{App, DiskInfo};
 use crate::ui::theme::Palette;
@@ -17,7 +17,7 @@ mod tags;
 mod volumes;
 
 pub(super) struct SidebarData {
-    pub lang: spacehound::i18n::Lang,
+    pub lang: tessera::i18n::Lang,
     pub palette: Palette,
     pub disks: Vec<DiskInfo>,
     pub tags: Vec<Tag>,

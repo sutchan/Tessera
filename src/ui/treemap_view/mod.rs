@@ -1,14 +1,14 @@
 //! Treemap painting. Responsibilities stop at pixels: layout comes from
-//! `spacehound::treemap`, interaction is handled by the app.
+//! `tessera::treemap`, interaction is handled by the app.
 //!
 //! Layout and painting are separate so the window can keep the previous frame's
 //! rectangles while only hover/selection changes: repositioning thousands of
 //! tiles is what used to happen on every pointer move.
 
 use eframe::egui::{self, Rect};
-use spacehound::model::{NodeId, Tree};
-use spacehound::tags::TagSet;
-use spacehound::treemap::squarify;
+use tessera::model::{NodeId, Tree};
+use tessera::tags::TagSet;
+use tessera::treemap::squarify;
 
 /// Maximum rectangles painted per frame. Keeps giant folders fluid; anything
 /// beyond this still exists in the tree and the details panel.

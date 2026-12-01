@@ -39,8 +39,8 @@ impl ExportDialog {
     pub fn new(kind: ExportKind) -> Self {
         let folder = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
         let file = format!(
-            "spacehound-report-{}.{}",
-            spacehound::format::unix_now(),
+            "tessera-report-{}.{}",
+            tessera::format::unix_now(),
             kind.extension()
         );
         Self {

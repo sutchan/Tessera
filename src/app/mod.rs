@@ -33,17 +33,13 @@ pub fn run(
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1280.0, 820.0])
             .with_min_inner_size([880.0, 560.0])
-            .with_title(format!(
-                "{} — {}",
-                spacehound::APP_NAME,
-                spacehound::APP_TAGLINE
-            )),
+            .with_title(format!("{} — {}", tessera::APP_NAME, tessera::APP_TAGLINE)),
         ..Default::default()
     };
 
     let start = start_path.clone();
     eframe::run_native(
-        spacehound::APP_NAME,
+        tessera::APP_NAME,
         options,
         Box::new(
             move |cc| -> Result<Box<dyn eframe::App>, Box<dyn std::error::Error + Send + Sync>> {

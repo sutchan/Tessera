@@ -1,12 +1,12 @@
-# SpaceHound
+# Tessera
 
-**Sniff out lost disk space.**
+**See where your disk space went.**
 
 [简体中文](../README.md) | English
 
 A cross-platform disk space analyzer in Rust, inspired by [SpaceSniffer](https://www.uderzo.it/main_products/space_sniffer/index.html). Every file and folder becomes a rectangle whose area is proportional to the bytes it holds, so a glance tells you where the space went. Colour-tag what matters, open up to four views on one scan, filter the tree, export HTML/JSON/CSV, count NTFS alternate streams — all locally, with no indexing service and no telemetry.
 
-![SpaceHound scanning C:\Windows\System32](preview.png)
+![Tessera scanning C:\Windows\System32](preview.png)
 
 Four views over the same scan, with colour tags painting the DLLs blue:
 
@@ -24,16 +24,16 @@ The exported HTML report: one file with an inline SVG treemap and the largest fi
 - **NTFS alternate data streams.** Optionally count streams such as `file.txt:Zone.Identifier`; summaries, details and JSON/CSV list the extra bytes (kept separate from the file size).
 - **Scan cache.** Scans from this session reopen instantly from memory, and the last scan is saved as a snapshot so the next launch can `Restore last scan` (labelled as possibly stale, with Rescan one click away).
 - **Filters keep the picture honest.** Folder areas are recomputed from the files that survive the filter, so a filtered treemap still adds up.
-- **Fast on real disks.** Directory listings are split recursively across a rayon pool; a million-entry tree is built without a global lock per file. Layout and painting are separate, so hovering no longer re-squares thousands of tiles.
-- **Live preview while scanning.** Pick a volume and shallow folder tiles appear immediately; the preview folds and refreshes every 260 ms so directory areas grow with the bytes found, without waiting for the whole disk.
+- **Directory-level parallelism.** Directory listings are split recursively across a rayon pool and appended to the arena in per-directory batches, so there is no global lock per file. A 408k-file `C:\Windows` scan measured 146 s and 162 MB peak; million-node behaviour is not yet benchmarked.
+- **Live preview while scanning.** Pick a volume and shallow folder tiles appear immediately; directories go 3 levels deep, files 4 levels, capped at 12k nodes, and the preview refreshes every 260 ms so directory areas grow with the bytes found, without waiting for the whole disk.
 - **Settings and a bilingual UI.** The settings dialog switches 简体中文 / English and dark / light themes, and tunes ADS, dot-prefixed entries, scanner threads and restore-on-launch. Choices persist to `settings.txt` in the platform config folder.
-- **Separate GUI and CLI binaries.** Release `spacehound.exe` uses the Windows GUI subsystem, so launching it never opens a console; `spacehound-cli` keeps full console output for scripts and SSH.
-- **Works over SSH.** `spacehound-cli scan` prints a report and writes HTML/JSON/CSV/snapshots without opening a window.
+- **Separate GUI and CLI binaries.** Release `tessera.exe` uses the Windows GUI subsystem, so launching it never opens a console; `tessera-cli` keeps full console output for scripts and SSH.
+- **Works over SSH.** `tessera-cli scan` prints a report and writes HTML/JSON/CSV/snapshots without opening a window.
 - **Safe around links.** Symlinks are never followed (they are counted), unreadable folders are recorded instead of aborting the scan.
 
 ## Get it
 
-- **Windows x64 portable build**: [SpaceHound 0.4.1](https://github.com/sutchan/spacehound/releases/tag/v0.4.1), unzip and run (README, LICENSE and CHANGELOG included). That archive predates live preview, settings and the GUI/CLI split; build from source for the latest features.
+- **Windows x64 portable build**: [Tessera 0.4.1](https://github.com/sutchan/tessera/releases/tag/v0.4.1), unzip and run (README, LICENSE and CHANGELOG included). That archive predates live preview, settings and the GUI/CLI split; build from source for the latest features.
 - **Build from source**: see below; Linux and macOS are currently source-first.
 - **Project showcase**: the static page lives in `site/` and Vercel serves that
   directory directly; see [`site/README.md`](../site/README.md) for the build
@@ -44,15 +44,17 @@ The exported HTML report: one file with an inline SVG treemap and the largest fi
 Rust 1.95 or newer is required.
 
 ```bash
-git clone https://github.com/sutchan/spacehound.git
-cd spacehound
+git clone https://github.com/sutchan/tessera.git
+cd tessera
 cargo build --release
 ```
 
+Repository, directory and build outputs all use `tessera`.
+
 Build outputs in `target/release/`:
 
-- `spacehound` / `spacehound.exe`: the GUI; Windows release builds use the GUI subsystem and open no console window.
-- `spacehound-cli` / `spacehound-cli.exe`: the console binary, keeping stdout/stderr for scripts and SSH.
+- `tessera` / `tessera.exe`: the GUI; Windows release builds use the GUI subsystem and open no console window.
+- `tessera-cli` / `tessera-cli.exe`: the console binary, keeping stdout/stderr for scripts and SSH.
 
 Platform prerequisites:
 
@@ -71,10 +73,10 @@ cargo build --release --no-default-features
 ## Usage
 
 ```bash
-spacehound                     # open the GUI at your home folder
-spacehound ~/Downloads         # open the GUI at a path
-spacehound D:\                 # Windows volume
-spacehound --views 4 ~/Pictures   # four treemap panes on one scan
+tessera                     # open the GUI at your home folder
+tessera ~/Downloads         # open the GUI at a path
+tessera D:\                 # Windows volume
+tessera --views 4 ~/Pictures   # four treemap panes on one scan
 ```
 
 GUI options:
@@ -87,11 +89,11 @@ GUI options:
 Headless scan (console binary):
 
 ```bash
-spacehound-cli scan /var/log --json report.json --csv files.csv --top 30
-spacehound-cli scan C:\ --min-size 10mb --depth 4 --threads 8
+tessera-cli scan /var/log --json report.json --csv files.csv --top 30
+tessera-cli scan C:\ --min-size 10mb --depth 4 --threads 8
 ```
 
-`spacehound` still accepts the `scan` subcommand, but as a GUI-subsystem program it writes nothing useful to a terminal; use `spacehound-cli` for automation.
+`tessera` still accepts the `scan` subcommand, but as a GUI-subsystem program it writes nothing useful to a terminal; use `tessera-cli` for automation.
 
 | Option | Meaning |
 |--------|---------|
@@ -140,58 +142,57 @@ Tokens are ANDed. Folders match through the files they contain; the treemap area
 
 ## Architecture
 
-```
-src/
-├── lib.rs            crate root, re-exports, APP_NAME / APP_TAGLINE
-├── main.rs           entry point: parse args, run GUI or CLI
-├── cli.rs            argument parsing + headless `scan`
-├── model.rs          arena tree, categories, aggregation, largest files
-├── scanner.rs        parallel scanner, progress, cancellation
-├── treemap.rs        squarified layout (Bruls/Huizing/van Wijk)
-├── filter.rs         query parser + filtered sizes
-├── tags.rs           colour-tag rules, subtree bitmasks, text persistence
-├── ads.rs            NTFS stream enumeration (Windows; no-op elsewhere)
-├── cache.rs          binary snapshots of finished scans
-├── shell.rs          platform file-manager integration
-├── export.rs         streamed JSON / CSV / HTML / text report
-├── format.rs         human sizes, counts, durations
-├── fonts.rs          cross-platform CJK font lookup
-├── app.rs            application state and egui frame
-└── ui/
-    ├── theme.rs      dark/light palettes
-    ├── panels.rs     toolbar, breadcrumbs, filter bar, sidebars
-    ├── panes.rs      view layouts, per-pane header, interaction, tooltip
-    ├── treemap_view.rs  cached tile layout, painting, labels
-    ├── dialogs.rs    folder picker, export window, tag editor
-    └── text.rs       width-aware truncation
-```
+- `src/lib.rs` — core library root: model, scanner, treemap, filter, tags, ads, cache, shell, export, i18n, format.
+- `src/model/` — flat arena tree (`Vec<Node>` + `u32` ids), categories, bottom-up aggregation, largest-files Top-N, path lookup.
+- `src/scanner/` — parallel scanning, progress, cancellation, permission errors; `preview.rs` builds the live shallow tree.
+- `src/treemap/` — squarified layout (Bruls/Huizing/van Wijk), pure geometry.
+- `src/filter/` — query parser and filtered byte weights.
+- `src/tags/` — colour-tag rules, subtree bitmasks, text persistence and platform config directory.
+- `src/ads.rs` — NTFS stream enumeration on Windows; no-op elsewhere.
+- `src/cache/` — `TSC1` little-endian snapshots.
+- `src/export/` — streamed JSON / CSV / HTML / terminal report with hand-written escaping.
+- `src/i18n.rs`, `src/format.rs` — bilingual label selection and human sizes/counts/durations.
+- `src/shell.rs` — Explorer / Finder / xdg-open integration.
+- `src/app/` + `src/ui/` — egui state, scan lifecycle, settings, multi-view, cached layout/painting, dialogs, CJK font fallback.
+- `src/cli/` — argument parsing and headless `scan`; `src/bin/tessera-cli.rs` reuses it under the console subsystem.
 
-Design notes:
+The core library does not depend on egui; `gui` is a default cargo feature. Sizes are aggregated once after the scan; the live preview is a depth-limited view over the same shared arena (3 directory / 4 file levels, 12k nodes) and folds deeper bytes into visible ancestors. Treemap layout is cached per pane and invalidated only by focus/filter/depth/area/generation.
 
-- The library is GUI-free; `gui` is a default cargo feature. `cargo test --lib --no-default-features` exercises the core in seconds.
-- The tree is a flat `Vec<Node>` with `u32` ids; sizes are aggregated once, bottom-up, after the scan finishes. While scanning, `scanner/preview.rs` builds a depth-limited view (3 directory / 4 file levels, 12k nodes) from the same shared arena and folds deeper bytes into visible ancestors, so it never rescans the disk.
-- Treemap tiles are plain rectangles produced by the core, independent of egui, and unit-tested for overlap and proportionality.
-- JSON and CSV are written directly to the file (no `serde`, no full-tree copy) so million-entry trees export with flat memory.
-- Treemap layout is cached per pane and invalidated only by focus/filter/depth/area/generation; hover and selection repaint without re-squaring (a synthetic 50k-node tree lays out in ~13 ms even in a debug build).
-- Snapshots store a compact little-endian stream instead of JSON; the GUI labels a restored tree as a snapshot because directory timestamps cannot prove file contents are unchanged.
+See [architecture.md](architecture.md) (Chinese) for module boundaries, data flow, formats and invariants.
+
+## Documentation
+
+- [Documentation index](README.md) (Chinese)
+- [Feasibility analysis](feasibility.md) (Chinese)
+- [Functional specification](functional-spec.md) (Chinese)
+- [Project standard](project-standard.md) (Chinese)
+- [Tasks](tasks.md) / [Completed tasks](tasks-done.md)
+- [CHANGELOG](../CHANGELOG.md)
 
 ## Roadmap
 
 - Installers: MSI / DMG / DEB (needs signing certificates and per-platform packaging).
 - Per-directory incremental rescan is deliberately not implemented: a directory mtime does not change when an existing file is rewritten, so reusing subtrees would show stale sizes. Snapshots plus an explicit Rescan are the honest alternative.
+- Unify export filtering: GUI JSON/CSV/HTML currently inherit different parts of the active filter.
+- Million-node performance gate: benchmark 1M nodes, slow disks and four filtered views before claiming that scale.
 
 ## Known limitations
 
 - A snapshot reflects the moment it was taken; rescan when you need fresh numbers.
 - The live preview is shallow (3 directory / 4 file levels); its file-type totals only cover visible nodes and become exact when the full scan finishes.
 - ADS bytes are reported separately and do not affect treemap areas.
-- ADS enumeration is best-effort: files whose named streams cannot be read are
-  treated as having zero streams, without aborting the scan; non-NTFS
-  filesystems usually have no named streams.
-- GitHub Actions on the private repository is limited by the account's billing state, so CI is currently manual.
+- ADS enumeration is best-effort: files whose named streams cannot be read are treated as having zero streams, without aborting the scan; non-NTFS filesystems usually have no named streams.
+- **Sizes are logical file lengths**: compressed, sparse and deduplicated files may be overstated, and hard links are counted more than once; this is not the same as "space freed".
+- Non-UTF-8 file names are skipped and counted as errors; root and export paths use `to_string_lossy()`, so unusual paths may show replacement characters.
+- GUI HTML export applies the full active filter, JSON only inherits its size floor, and CSV exports the full tree; the three reports are not strictly the same scope.
+- CLI help/report is English-only and the HTML report is Chinese-only; neither follows the GUI language.
+- CLI has no graceful Ctrl-C handler; interrupting a long scan does not print partial results, and a consumer that closes the pipe early (such as `head`) can trigger a BrokenPipe panic. The GUI Stop button is unaffected.
+- CJK fonts are loaded from the OS, not bundled; missing fonts can render Chinese as boxes (`TESSERA_FONT` can override).
+- GitHub Actions on the private repository is limited by the account's billing state, so CI is currently manual; run it before tagging.
+- Screen-reader/keyboard acceptance and automated UI interaction tests are not done; no native GUI smoke test on macOS/Linux yet.
 
 ## Licence
 
 MIT — see [LICENSE](../LICENSE).
 
-SpaceHound is an independent project. SpaceSniffer is a separate product by Uderzo Software; only its general idea inspired this implementation.
+Tessera is an independent project. SpaceSniffer is a separate product by Uderzo Software; only its general idea inspired this implementation.

@@ -5,7 +5,7 @@ use eframe::egui::{self, Color32};
 use crate::app::App;
 use crate::ui::theme::Palette;
 use crate::ui::treemap_view::packed;
-use spacehound::model::NodeId;
+use tessera::model::NodeId;
 
 mod children;
 mod files;
@@ -13,7 +13,7 @@ mod header;
 mod rows;
 
 pub(super) struct DetailsData {
-    pub lang: spacehound::i18n::Lang,
+    pub lang: tessera::i18n::Lang,
     pub palette: Palette,
     pub selected: Option<NodeId>,
     pub focus_name: String,

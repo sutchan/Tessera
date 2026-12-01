@@ -5,7 +5,7 @@ use std::path::Path;
 use eframe::egui;
 
 use crate::ui::dialogs::{ExportKind, Picker};
-use spacehound::format::human_size;
+use tessera::format::human_size;
 
 impl App {
     // ----- egui ---------------------------------------------------------
@@ -82,66 +82,66 @@ impl App {
         };
         let lang = self.lang;
         let min_size = self.view().filter.min_size.unwrap_or(0);
-        let options = spacehound::export::ExportOptions {
+        let options = tessera::export::ExportOptions {
             max_depth: None,
             min_size,
         };
         let outcome = match kind {
-            ExportKind::Json => spacehound::export::write_json(tree, path, options)
+            ExportKind::Json => tessera::export::write_json(tree, path, options)
                 .map(|bytes| match lang {
-                    spacehound::i18n::Lang::En => format!(
+                    tessera::i18n::Lang::En => format!(
                         "JSON report written to {} ({})",
                         path.display(),
                         human_size(bytes)
                     ),
-                    spacehound::i18n::Lang::ZhCn => format!(
+                    tessera::i18n::Lang::ZhCn => format!(
                         "JSON 报告已写入 {}（{}）",
                         path.display(),
                         human_size(bytes)
                     ),
                 })
                 .map_err(|err| match lang {
-                    spacehound::i18n::Lang::En => {
+                    tessera::i18n::Lang::En => {
                         format!("Could not write {}: {err}", path.display())
                     }
-                    spacehound::i18n::Lang::ZhCn => format!("无法写入 {}：{err}", path.display()),
+                    tessera::i18n::Lang::ZhCn => format!("无法写入 {}：{err}", path.display()),
                 }),
-            ExportKind::Csv => spacehound::export::write_csv(tree, path, None, 0)
+            ExportKind::Csv => tessera::export::write_csv(tree, path, None, 0)
                 .map(|rows| match lang {
-                    spacehound::i18n::Lang::En => {
+                    tessera::i18n::Lang::En => {
                         format!("CSV report written to {} ({} rows)", path.display(), rows)
                     }
-                    spacehound::i18n::Lang::ZhCn => {
+                    tessera::i18n::Lang::ZhCn => {
                         format!("CSV 报告已写入 {}（{} 行）", path.display(), rows)
                     }
                 })
                 .map_err(|err| match lang {
-                    spacehound::i18n::Lang::En => {
+                    tessera::i18n::Lang::En => {
                         format!("Could not write {}: {err}", path.display())
                     }
-                    spacehound::i18n::Lang::ZhCn => format!("无法写入 {}：{err}", path.display()),
+                    tessera::i18n::Lang::ZhCn => format!("无法写入 {}：{err}", path.display()),
                 }),
             ExportKind::Html => {
                 let view = self.view();
                 let filtered = view.filter_active().then(|| view.filtered.clone());
-                spacehound::export::write_html(tree, path, options, filtered.as_deref())
+                tessera::export::write_html(tree, path, options, filtered.as_deref())
                     .map(|bytes| match lang {
-                        spacehound::i18n::Lang::En => format!(
+                        tessera::i18n::Lang::En => format!(
                             "HTML report written to {} ({})",
                             path.display(),
                             human_size(bytes)
                         ),
-                        spacehound::i18n::Lang::ZhCn => format!(
+                        tessera::i18n::Lang::ZhCn => format!(
                             "HTML 报告已写入 {}（{}）",
                             path.display(),
                             human_size(bytes)
                         ),
                     })
                     .map_err(|err| match lang {
-                        spacehound::i18n::Lang::En => {
+                        tessera::i18n::Lang::En => {
                             format!("Could not write {}: {err}", path.display())
                         }
-                        spacehound::i18n::Lang::ZhCn => {
+                        tessera::i18n::Lang::ZhCn => {
                             format!("无法写入 {}：{err}", path.display())
                         }
                     })

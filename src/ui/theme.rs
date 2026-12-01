@@ -1,8 +1,8 @@
 //! Colors and egui style. Two hand-tuned palettes, no theme file.
 
 use eframe::egui::{self, Color32, Stroke};
-use spacehound::i18n::Lang;
-use spacehound::model::{category_index, Category};
+use tessera::i18n::Lang;
+use tessera::model::{category_index, Category};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ThemeMode {

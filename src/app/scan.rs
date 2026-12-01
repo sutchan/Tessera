@@ -5,10 +5,10 @@ use std::time::Instant;
 
 use eframe::egui;
 
-use spacehound::format::{human_count, human_duration, human_size};
-use spacehound::i18n::Lang;
-use spacehound::model::Tree;
-use spacehound::scanner::{Progress, ScanOptions, ScanResult, Scanner};
+use tessera::format::{human_count, human_duration, human_size};
+use tessera::i18n::Lang;
+use tessera::model::Tree;
+use tessera::scanner::{Progress, ScanOptions, ScanResult, Scanner};
 
 use crate::ui::text::shorten;
 

@@ -1,25 +1,25 @@
 [package]
-name = "spacehound"
+name = "tessera"
 version = "0.4.1"
 edition = "2021"
 rust-version = "1.95"
-description = "Cross-platform disk space treemap analyzer: sniff out what is eating your disk."
+description = "Cross-platform disk space treemap analyzer: see where your disk space went."
 license = "MIT"
 readme = "README.md"
 keywords = ["disk", "space", "treemap", "analyzer", "gui"]
 categories = ["command-line-utilities", "gui"]
 
 [lib]
-name = "spacehound"
+name = "tessera"
 path = "src/lib.rs"
 
 [[bin]]
-name = "spacehound"
+name = "tessera"
 path = "src/main.rs"
 
 [[bin]]
-name = "spacehound-cli"
-path = "src/bin/spacehound-cli.rs"
+name = "tessera-cli"
+path = "src/bin/tessera-cli.rs"
 
 [features]
 default = ["gui"]

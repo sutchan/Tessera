@@ -27,7 +27,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         cli::Command::Version => {
-            println!("{} {}", spacehound::APP_NAME, env!("CARGO_PKG_VERSION"));
+            println!("{} {}", tessera::APP_NAME, env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS
         }
         cli::Command::Scan(request) => {
@@ -64,7 +64,7 @@ fn run_gui(
     _views: usize,
 ) -> ExitCode {
     eprintln!(
-        "This build has no GUI. Use `spacehound-cli scan <PATH>` or rebuild with `--features gui`."
+        "This build has no GUI. Use `tessera-cli scan <PATH>` or rebuild with `--features gui`."
     );
     ExitCode::FAILURE
 }

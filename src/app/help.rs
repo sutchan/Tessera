@@ -16,7 +16,7 @@ impl App {
         egui::Window::new(format!(
             "{} {}",
             lang.t("About", "关于"),
-            spacehound::APP_NAME
+            tessera::APP_NAME
         ))
             .open(&mut open)
             .resizable(false)
@@ -25,7 +25,7 @@ impl App {
             .show(ctx, |ui| {
                 ui.label(
                     RichText::new(lang.t(
-                        spacehound::APP_TAGLINE,
+                        tessera::APP_TAGLINE,
                         "嗅出被遗忘的磁盘空间。",
                     ))
                     .size(15.0)

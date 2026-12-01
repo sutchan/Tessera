@@ -4,7 +4,7 @@ use super::rows::row;
 use super::DetailsData;
 
 /// Returns the clicked file, if the "Largest files" list was used.
-pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<spacehound::model::NodeId> {
+pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<tessera::model::NodeId> {
     if data.top_files.is_empty() {
         return None;
     }
@@ -22,7 +22,7 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<spacehound::
         if row(
             ui,
             name,
-            spacehound::format::human_size(*size),
+            tessera::format::human_size(*size),
             None,
             *color,
             data.selected == Some(*id),

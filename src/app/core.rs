@@ -1,10 +1,10 @@
 use std::path::PathBuf;
 use std::time::Instant;
 
-use spacehound::i18n::Lang;
-use spacehound::model::{NodeId, Tree};
-use spacehound::scanner::{Progress, Scanner};
-use spacehound::tags::{self, TagSet};
+use tessera::i18n::Lang;
+use tessera::model::{NodeId, Tree};
+use tessera::scanner::{Progress, Scanner};
+use tessera::tags::{self, TagSet};
 
 use crate::fonts;
 use crate::ui::dialogs::{ExportDialog, Picker, TagDialog};
@@ -106,7 +106,7 @@ impl App {
             tag_dialog: None,
             top_files: Vec::new(),
             cache: Vec::new(),
-            snapshot_available: spacehound::cache::default_path().exists(),
+            snapshot_available: tessera::cache::default_path().exists(),
             disks: DiskInfo::list(),
             picker_open: false,
             picker: Picker::new(&start_dir, lang),

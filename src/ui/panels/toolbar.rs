@@ -22,7 +22,7 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
         .show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(
-                    RichText::new(spacehound::APP_NAME)
+                    RichText::new(tessera::APP_NAME)
                         .size(19.0)
                         .strong()
                         .color(palette.accent),

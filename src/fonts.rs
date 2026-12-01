@@ -31,13 +31,13 @@ pub fn install(ctx: &eframe::egui::Context) {
 }
 
 fn load() -> Option<(String, Vec<u8>, u32)> {
-    if let Ok(custom) = std::env::var("SPACEHOUND_FONT") {
-        let index = std::env::var("SPACEHOUND_FONT_INDEX")
+    if let Ok(custom) = std::env::var("TESSERA_FONT") {
+        let index = std::env::var("TESSERA_FONT_INDEX")
             .ok()
             .and_then(|value| value.parse::<u32>().ok())
             .unwrap_or(0);
         if let Ok(bytes) = std::fs::read(&custom) {
-            return Some(("spacehound-custom".to_string(), bytes, index));
+            return Some(("tessera-custom".to_string(), bytes, index));
         }
     }
 

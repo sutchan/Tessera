@@ -1,6 +1,6 @@
 use eframe::egui::{self, RichText};
 
-use spacehound::format::{human_count, human_size};
+use tessera::format::{human_count, human_size};
 
 use crate::ui::text::{fit, shorten};
 use crate::ui::treemap_view::packed;
@@ -23,13 +23,13 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<bool> {
     );
     ui.add_space(4.0);
     let counts = match data.lang {
-        spacehound::i18n::Lang::En => format!(
+        tessera::i18n::Lang::En => format!(
             "{}  ·  {} files  ·  {} folders",
             human_size(data.focus_size),
             human_count(data.focus_files),
             human_count(data.focus_dirs)
         ),
-        spacehound::i18n::Lang::ZhCn => format!(
+        tessera::i18n::Lang::ZhCn => format!(
             "{}  ·  {} 个文件  ·  {} 个文件夹",
             human_size(data.focus_size),
             human_count(data.focus_files),
@@ -38,7 +38,7 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<bool> {
     };
     ui.label(RichText::new(counts).size(11.0).color(palette.dim));
     if data.focus_streams > 0 {
-        let ads = if data.lang == spacehound::i18n::Lang::En {
+        let ads = if data.lang == tessera::i18n::Lang::En {
             format!(
                 "{} ADS streams · {}",
                 data.focus_streams,

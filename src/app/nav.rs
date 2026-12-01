@@ -2,8 +2,8 @@ use super::*;
 
 use std::time::Instant;
 
-use spacehound::filter::{filtered_sizes, Filter};
-use spacehound::model::NodeId;
+use tessera::filter::{filtered_sizes, Filter};
+use tessera::model::NodeId;
 
 impl App {
     // ----- navigation ---------------------------------------------------
@@ -63,9 +63,9 @@ impl App {
         let is_dir = tree.node(id).is_dir();
         let lang = self.lang;
         let outcome = if reveal {
-            spacehound::shell::reveal(&path)
+            tessera::shell::reveal(&path)
         } else {
-            spacehound::shell::open_container(&path, is_dir)
+            tessera::shell::open_container(&path, is_dir)
         };
         match outcome {
             Ok(()) => self.set_status(if reveal {
@@ -75,10 +75,10 @@ impl App {
             }),
             Err(err) => {
                 let message = match lang {
-                    spacehound::i18n::Lang::En => {
+                    tessera::i18n::Lang::En => {
                         format!("Could not open the file manager: {err}")
                     }
-                    spacehound::i18n::Lang::ZhCn => format!("无法打开文件管理器：{err}"),
+                    tessera::i18n::Lang::ZhCn => format!("无法打开文件管理器：{err}"),
                 };
                 self.set_status(message)
             }

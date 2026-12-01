@@ -137,7 +137,7 @@ impl TagSet {
 
     pub fn to_text(&self) -> String {
         let mut out = String::from(
-            "# SpaceHound color tags: label | RRGGBB | filter rule\n\
+            "# Tessera color tags: label | RRGGBB | filter rule\n\
              # Rules use the filter syntax: >10mb, *.mp4, type:video, name:cache, dir\n",
         );
         for tag in &self.tags {

@@ -31,7 +31,7 @@ fn sample() -> Tree {
 fn snapshot_roundtrip_preserves_the_tree() {
     let dir = std::env::temp_dir();
     let path = dir.join(format!(
-        "spacehound-cache-{}.shc",
+        "tessera-cache-{}.shc",
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
@@ -55,7 +55,7 @@ fn snapshot_roundtrip_preserves_the_tree() {
 #[test]
 fn oversized_headers_are_rejected_without_allocating() {
     let path = std::env::temp_dir().join(format!(
-        "spacehound-cache-count-{}.shc",
+        "tessera-cache-count-{}.shc",
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
@@ -81,7 +81,7 @@ fn oversized_headers_are_rejected_without_allocating() {
 fn foreign_files_are_rejected() {
     let dir = std::env::temp_dir();
     let path = dir.join(format!(
-        "spacehound-cache-bad-{}.shc",
+        "tessera-cache-bad-{}.shc",
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()

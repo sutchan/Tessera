@@ -1,6 +1,6 @@
 use eframe::egui::{self, RichText};
 
-use spacehound::format::human_size;
+use tessera::format::human_size;
 
 use super::{SidebarActions, SidebarData};
 

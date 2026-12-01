@@ -48,16 +48,16 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Build
-        run: cargo build --release --target ${{ matrix.target }} --bin spacehound --bin spacehound-cli
+        run: cargo build --release --target ${{ matrix.target }} --bin tessera --bin tessera-cli
 
       - name: Package (Unix)
         if: runner.os != 'Windows'
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          NAME="spacehound-${VERSION}-${{ matrix.name }}"
+          NAME="tessera-${VERSION}-${{ matrix.name }}"
           mkdir -p "dist/${NAME}"
-          cp "target/${{ matrix.target }}/release/spacehound" "dist/${NAME}/"
-          cp "target/${{ matrix.target }}/release/spacehound-cli" "dist/${NAME}/"
+          cp "target/${{ matrix.target }}/release/tessera" "dist/${NAME}/"
+          cp "target/${{ matrix.target }}/release/tessera-cli" "dist/${NAME}/"
           cp README.md LICENSE CHANGELOG.md "dist/${NAME}/"
           tar -C dist -czf "dist/${NAME}.tar.gz" "${NAME}"
           (cd dist && shasum -a 256 "${NAME}.tar.gz" > "${NAME}.tar.gz.sha256")
@@ -67,10 +67,10 @@ jobs:
         shell: pwsh
         run: |
           $version = $env:GITHUB_REF_NAME -replace '^v',''
-          $name = "spacehound-$version-${{ matrix.name }}"
+          $name = "tessera-$version-${{ matrix.name }}"
           New-Item -ItemType Directory -Force -Path "dist/$name" | Out-Null
-          Copy-Item "target/${{ matrix.target }}/release/spacehound.exe" "dist/$name/"
-          Copy-Item "target/${{ matrix.target }}/release/spacehound-cli.exe" "dist/$name/"
+          Copy-Item "target/${{ matrix.target }}/release/tessera.exe" "dist/$name/"
+          Copy-Item "target/${{ matrix.target }}/release/tessera-cli.exe" "dist/$name/"
           Copy-Item README.md, LICENSE, CHANGELOG.md "dist/$name/"
           Compress-Archive -Path "dist/$name" -DestinationPath "dist/$name.zip"
           $hash = (Get-FileHash "dist/$name.zip" -Algorithm SHA256).Hash.ToLower()
@@ -78,7 +78,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: spacehound-${{ matrix.name }}
+          name: tessera-${{ matrix.name }}
           path: dist/*
           if-no-files-found: error
 

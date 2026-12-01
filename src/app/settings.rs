@@ -7,7 +7,7 @@
 use std::io;
 use std::path::PathBuf;
 
-use spacehound::i18n::Lang;
+use tessera::i18n::Lang;
 
 use crate::ui::theme::ThemeMode;
 
@@ -37,7 +37,7 @@ impl Default for Settings {
 
 impl Settings {
     pub fn path() -> PathBuf {
-        spacehound::tags::config_dir().join("settings.txt")
+        tessera::tags::config_dir().join("settings.txt")
     }
 
     pub fn load() -> Self {
