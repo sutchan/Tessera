@@ -12,6 +12,7 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
         return;
     }
     let palette = app.palette;
+    let lang = app.lang;
     let disks = app.disks.clone();
     let mut open = true;
     let mut close_requested = false;
@@ -19,20 +20,25 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
     let mut navigate: Option<PathBuf> = None;
     let mut scan_current = false;
 
-    egui::Window::new("Choose a folder")
+    egui::Window::new(lang.t("Choose a folder", "选择文件夹"))
         .open(&mut open)
         .resizable(true)
         .collapsible(false)
         .default_size([640.0, 540.0])
         .show(ctx, |ui| {
             ui.horizontal_wrapped(|ui| {
-                ui.label(RichText::new("Volumes").size(11.0).color(palette.dim));
+                ui.label(
+                    RichText::new(lang.t("Volumes", "磁盘卷"))
+                        .size(11.0)
+                        .color(palette.dim),
+                );
                 for disk in &disks {
                     if ui
                         .small_button(&disk.label)
                         .on_hover_text(format!(
-                            "{} free of {}",
+                            "{} {} {}",
                             spacehound::format::human_size(disk.free),
+                            lang.t("free of", "可用，共"),
                             spacehound::format::human_size(disk.total)
                         ))
                         .clicked()
@@ -44,7 +50,7 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
             ui.separator();
 
             ui.horizontal(|ui| {
-                if ui.small_button("Up").clicked() {
+                if ui.small_button(lang.t("Up", "上级")).clicked() {
                     app.picker.up();
                 }
                 let response = ui.add_sized(
@@ -56,7 +62,7 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
                 if response.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter)) {
                     navigate = Some(PathBuf::from(app.picker.input.trim()));
                 }
-                if ui.button("Go").clicked() {
+                if ui.button(lang.t("Go", "前往")).clicked() {
                     navigate = Some(PathBuf::from(app.picker.input.trim()));
                 }
             });
@@ -77,9 +83,11 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
                         .show(ui, |ui| {
                             if app.picker.entries.is_empty() {
                                 ui.label(
-                                    RichText::new("No sub-folders here.")
-                                        .size(11.0)
-                                        .color(palette.dim),
+                                    RichText::new(
+                                        lang.t("No sub-folders here.", "这里没有子文件夹。"),
+                                    )
+                                    .size(11.0)
+                                    .color(palette.dim),
                                 );
                             }
                             let mut clicked_entry: Option<PathBuf> = None;
@@ -95,7 +103,9 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
                             if app.picker.truncated {
                                 ui.label(
                                     RichText::new(format!(
-                                        "Showing the first {MAX_PICKER_DIRS} sub-folders."
+                                        "{} {MAX_PICKER_DIRS} {}",
+                                        lang.t("Showing the first", "仅显示前"),
+                                        lang.t("sub-folders.", "个子文件夹。")
                                     ))
                                     .size(10.0)
                                     .color(palette.dim),
@@ -116,12 +126,12 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui
-                        .button(RichText::new("Scan this folder").strong())
+                        .button(RichText::new(lang.t("Scan this folder", "扫描此文件夹")).strong())
                         .clicked()
                     {
                         scan_current = true;
                     }
-                    if ui.button("Cancel").clicked() {
+                    if ui.button(lang.t("Cancel", "取消")).clicked() {
                         close_requested = true;
                     }
                 });

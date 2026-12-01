@@ -1,5 +1,7 @@
 use std::path::{Path, PathBuf};
 
+use spacehound::i18n::Lang;
+
 pub struct PickerEntry {
     pub name: String,
     pub path: PathBuf,
@@ -13,12 +15,13 @@ pub struct Picker {
     pub input: String,
     pub entries: Vec<PickerEntry>,
     pub error: Option<String>,
+    pub lang: Lang,
     /// The folder has more sub-folders than the picker lists.
     pub truncated: bool,
 }
 
 impl Picker {
-    pub fn new(start: &Path) -> Self {
+    pub fn new(start: &Path, lang: Lang) -> Self {
         let start = if start.is_dir() {
             start.to_path_buf()
         } else if start.is_file() {
@@ -34,10 +37,15 @@ impl Picker {
             input: String::new(),
             entries: Vec::new(),
             error: None,
+            lang,
             truncated: false,
         };
         picker.refresh();
         picker
+    }
+
+    pub fn set_lang(&mut self, lang: Lang) {
+        self.lang = lang;
     }
 
     pub fn refresh(&mut self) {
@@ -48,7 +56,10 @@ impl Picker {
         let read = match std::fs::read_dir(&self.cwd) {
             Ok(read) => read,
             Err(err) => {
-                self.error = Some(format!("Cannot read {}: {err}", self.cwd.display()));
+                self.error = Some(match self.lang {
+                    Lang::En => format!("Cannot read {}: {err}", self.cwd.display()),
+                    Lang::ZhCn => format!("无法读取 {}：{err}", self.cwd.display()),
+                });
                 return;
             }
         };
@@ -77,7 +88,10 @@ impl Picker {
             self.cwd = path;
             self.refresh();
         } else {
-            self.error = Some(format!("Not a folder: {}", path.display()));
+            self.error = Some(match self.lang {
+                Lang::En => format!("Not a folder: {}", path.display()),
+                Lang::ZhCn => format!("不是文件夹：{}", path.display()),
+            });
         }
     }
 

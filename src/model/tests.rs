@@ -47,6 +47,13 @@ fn children_are_sorted_by_size() {
 fn path_is_reconstructed() {
     let tree = sample();
     assert_eq!(tree.path_of(3), PathBuf::from("/tmp/root/docs/b.png"));
+    assert_eq!(
+        tree.find_path(&PathBuf::from("/tmp/root/docs/b.png")),
+        Some(3)
+    );
+    assert_eq!(tree.find_path(&PathBuf::from("/tmp/root")), Some(0));
+    assert_eq!(tree.find_path(&PathBuf::from("/tmp/root/missing")), None);
+    assert_eq!(tree.find_path(&PathBuf::from("/other/root")), None);
 }
 
 #[test]

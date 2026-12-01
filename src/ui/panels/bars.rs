@@ -25,22 +25,22 @@ pub fn breadcrumbs(app: &mut App, ui: &mut egui::Ui) {
     let mut clicked: Option<NodeId> = None;
     ui.horizontal(|ui| {
         if ui
-            .small_button("Back")
-            .on_hover_text("Previous folder")
+            .small_button(app.lang.t("Back", "后退"))
+            .on_hover_text(app.lang.t("Previous folder", "上一个文件夹"))
             .clicked()
         {
             app.go_back();
         }
         if ui
-            .small_button("Up")
-            .on_hover_text("Parent folder")
+            .small_button(app.lang.t("Up", "上级"))
+            .on_hover_text(app.lang.t("Parent folder", "父文件夹"))
             .clicked()
         {
             app.go_up();
         }
         if ui
-            .small_button("Rescan")
-            .on_hover_text("Scan again (F5)")
+            .small_button(app.lang.t("Rescan", "重新扫描"))
+            .on_hover_text(app.lang.t("Scan again (F5)", "再次扫描（F5）"))
             .clicked()
         {
             app.rescan();
@@ -61,9 +61,14 @@ pub fn breadcrumbs(app: &mut App, ui: &mut egui::Ui) {
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.label(
-                RichText::new(format!("view {} of {}", app.active + 1, app.layout.count()))
-                    .size(10.5)
-                    .color(palette.dim),
+                RichText::new(format!(
+                    "{} {}/{}",
+                    app.lang.t("View", "视图"),
+                    app.active + 1,
+                    app.layout.count()
+                ))
+                .size(10.5)
+                .color(palette.dim),
             );
         });
     });
@@ -74,6 +79,7 @@ pub fn breadcrumbs(app: &mut App, ui: &mut egui::Ui) {
 
 pub fn filter_bar(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
+    let lang = app.lang;
     let active = app.active;
     let mut changed = false;
     let mut clear = false;
@@ -82,7 +88,11 @@ pub fn filter_bar(app: &mut App, ui: &mut egui::Ui) {
     {
         let view = &mut app.views[active];
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Filter").size(11.0).color(palette.dim));
+            ui.label(
+                RichText::new(app.lang.t("Filter", "过滤"))
+                    .size(11.0)
+                    .color(palette.dim),
+            );
             let width = (ui.available_width() - 250.0).clamp(180.0, 520.0);
             let response = ui.add_sized(
                 [width, 22.0],
@@ -94,12 +104,20 @@ pub fn filter_bar(app: &mut App, ui: &mut egui::Ui) {
             if response.changed() {
                 changed = true;
             }
-            if ui.small_button("Clear").clicked() {
+            if ui.small_button(app.lang.t("Clear", "清空")).clicked() {
                 clear = true;
             }
             ui.separator();
-            ui.label(RichText::new("Depth").size(11.0).color(palette.dim));
-            if ui.small_button("-").on_hover_text("Shallower").clicked() {
+            ui.label(
+                RichText::new(app.lang.t("Depth", "深度"))
+                    .size(11.0)
+                    .color(palette.dim),
+            );
+            if ui
+                .small_button("-")
+                .on_hover_text(app.lang.t("Shallower", "减少层级"))
+                .clicked()
+            {
                 depth_delta -= 1;
             }
             ui.label(
@@ -107,15 +125,23 @@ pub fn filter_bar(app: &mut App, ui: &mut egui::Ui) {
                     .size(11.5)
                     .strong(),
             );
-            if ui.small_button("+").on_hover_text("Deeper").clicked() {
+            if ui
+                .small_button("+")
+                .on_hover_text(app.lang.t("Deeper", "增加层级"))
+                .clicked()
+            {
                 depth_delta += 1;
             }
             if !view.filter.is_empty() {
                 ui.separator();
                 ui.label(
-                    RichText::new(format!("showing {}", view.filter.describe()))
-                        .size(11.0)
-                        .color(palette.accent),
+                    RichText::new(format!(
+                        "{} {}",
+                        app.lang.t("showing", "显示"),
+                        view.filter.describe_for(lang)
+                    ))
+                    .size(11.0)
+                    .color(palette.accent),
                 );
             }
         });

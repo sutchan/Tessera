@@ -3,6 +3,7 @@ use super::*;
 use eframe::egui::{self, RichText, Stroke};
 
 use spacehound::format::{human_count, human_duration, human_size};
+use spacehound::i18n::Lang;
 
 use crate::ui::panels;
 use crate::ui::panes;
@@ -40,33 +41,46 @@ impl App {
             |ui| {
                 ui.add_space((height * 0.16).max(12.0));
                 ui.label(
-                    RichText::new("Sniff out what is using your disk")
-                        .size(25.0)
-                        .strong()
-                        .color(palette.accent),
+                    RichText::new(
+                        self.lang
+                            .t("See what is using your disk", "看清磁盘空间被什么占用"),
+                    )
+                    .size(25.0)
+                    .strong()
+                    .color(palette.accent),
                 );
                 ui.add_space(6.0);
                 ui.label(
-                    RichText::new("Drop a folder anywhere in this window, or start from a volume.")
-                        .size(13.0)
-                        .color(palette.dim),
+                    RichText::new(self.lang.t(
+                        "Drop a folder anywhere in this window, or start from a volume.",
+                        "把文件夹拖进窗口，或直接从磁盘卷开始。",
+                    ))
+                    .size(13.0)
+                    .color(palette.dim),
                 );
                 ui.add_space(18.0);
                 ui.horizontal(|ui| {
                     ui.add_space(ui.available_width() / 2.0 - 150.0);
-                    if ui.button("Scan home folder").clicked() {
+                    if ui
+                        .button(self.lang.t("Scan home folder", "扫描主目录"))
+                        .clicked()
+                    {
                         self.path_input = home_dir().display().to_string();
                         self.request_scan(home_dir());
                     }
-                    if ui.button("Choose folder…").clicked() {
+                    if ui
+                        .button(self.lang.t("Choose folder…", "选择文件夹…"))
+                        .clicked()
+                    {
                         self.open_picker();
                     }
                 });
                 ui.add_space(26.0);
                 ui.label(
-                    RichText::new(
+                    RichText::new(self.lang.t(
                         "Everything stays local: one scan, one window, no indexing service.",
-                    )
+                        "全部在本地完成：一次扫描、一个窗口，没有后台索引服务。",
+                    ))
                     .size(11.5)
                     .color(palette.dim),
                 );
@@ -93,11 +107,11 @@ impl App {
                         ui.set_width(330.0);
                         ui.horizontal(|ui| {
                             ui.spinner();
-                            ui.label(RichText::new("Scanning").strong());
+                            ui.label(RichText::new(self.lang.t("Scanning", "正在扫描")).strong());
                             ui.with_layout(
                                 egui::Layout::right_to_left(egui::Align::Center),
                                 |ui| {
-                                    if ui.button("Stop").clicked() {
+                                    if ui.button(self.lang.t("Stop", "停止")).clicked() {
                                         self.stop_scan();
                                     }
                                 },
@@ -111,17 +125,23 @@ impl App {
                                 .animate(true),
                         );
                         ui.add_space(4.0);
-                        ui.label(
-                            RichText::new(format!(
+                        let stats = match self.lang {
+                            Lang::En => format!(
                                 "{}  ·  {} files  ·  {} folders  ·  {}",
                                 human_size(progress.bytes),
                                 human_count(progress.files),
                                 human_count(progress.dirs),
                                 human_duration(progress.elapsed.as_millis() as u64)
-                            ))
-                            .small()
-                            .color(palette.dim),
-                        );
+                            ),
+                            Lang::ZhCn => format!(
+                                "{}  ·  {} 个文件  ·  {} 个文件夹  ·  {}",
+                                human_size(progress.bytes),
+                                human_count(progress.files),
+                                human_count(progress.dirs),
+                                human_duration(progress.elapsed.as_millis() as u64)
+                            ),
+                        };
+                        ui.label(RichText::new(stats).small().color(palette.dim));
                         if !progress.current_dir.is_empty() {
                             ui.label(
                                 RichText::new(fit(&progress.current_dir, 310.0, 10.5))

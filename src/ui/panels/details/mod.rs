@@ -2,11 +2,10 @@
 
 use eframe::egui::{self, Color32};
 
-use spacehound::model::NodeId;
-
 use crate::app::App;
 use crate::ui::theme::Palette;
 use crate::ui::treemap_view::packed;
+use spacehound::model::NodeId;
 
 mod children;
 mod files;
@@ -14,6 +13,7 @@ mod header;
 mod rows;
 
 pub(super) struct DetailsData {
+    pub lang: spacehound::i18n::Lang,
     pub palette: Palette,
     pub selected: Option<NodeId>,
     pub focus_name: String,
@@ -132,6 +132,7 @@ pub fn details(app: &mut App, ui: &mut egui::Ui) {
         .collect();
 
     let data = DetailsData {
+        lang: app.lang,
         palette,
         selected,
         focus_name,

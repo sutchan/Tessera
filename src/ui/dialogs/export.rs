@@ -56,11 +56,16 @@ pub fn export(app: &mut App, ctx: &egui::Context) {
         return;
     };
     let palette = app.palette;
+    let lang = app.lang;
     let mut open = true;
     let mut confirmed: Option<PathBuf> = None;
     let mut cancelled = false;
 
-    egui::Window::new(format!("Export {} report", dialog.kind.label()))
+    egui::Window::new(format!(
+        "{} {}",
+        lang.t("Export report", "导出报告"),
+        dialog.kind.label()
+    ))
         .open(&mut open)
         .resizable(false)
         .collapsible(false)
@@ -68,21 +73,24 @@ pub fn export(app: &mut App, ctx: &egui::Context) {
         .show(ctx, |ui| {
             ui.label(
                 RichText::new(match dialog.kind {
-                    ExportKind::Json => {
-                        "Full tree with names, byte sizes and folder structure (JSON)."
-                    }
-                    ExportKind::Csv => {
-                        "One row per file, largest first: path, bytes, size, extension, category."
-                    }
-                    ExportKind::Html => {
-                        "Self-contained page with an SVG treemap, legend and the largest files. Uses the active view's filter."
-                    }
+                    ExportKind::Json => lang.t(
+                        "Full tree with names, byte sizes and folder structure (JSON).",
+                        "完整目录树，包含名称、字节大小和文件夹结构（JSON）。",
+                    ),
+                    ExportKind::Csv => lang.t(
+                        "One row per file, largest first: path, bytes, size, extension, category.",
+                        "每个文件一行，按大小从大到小：路径、字节、大小、扩展名、类别。",
+                    ),
+                    ExportKind::Html => lang.t(
+                        "Self-contained page with an SVG treemap, legend and the largest files. Uses the active view's filter.",
+                        "单文件页面，内嵌 SVG 树图、图例和最大文件列表；使用当前视图的过滤条件。",
+                    ),
                 })
                 .size(11.5)
                 .color(palette.dim),
             );
             ui.add_space(6.0);
-            ui.label(RichText::new("Output file").size(11.5));
+            ui.label(RichText::new(lang.t("Output file", "输出文件")).size(11.5));
             let width = (ui.available_width() - 8.0).max(220.0);
             let response = ui.add_sized(
                 [width, 24.0],
@@ -98,10 +106,13 @@ pub fn export(app: &mut App, ctx: &egui::Context) {
             }
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                if ui.button(RichText::new("Export").strong()).clicked() {
+                if ui
+                    .button(RichText::new(lang.t("Export", "导出")).strong())
+                    .clicked()
+                {
                     confirmed = Some(PathBuf::from(dialog.path.trim()));
                 }
-                if ui.button("Cancel").clicked() {
+                if ui.button(lang.t("Cancel", "取消")).clicked() {
                     cancelled = true;
                 }
             });

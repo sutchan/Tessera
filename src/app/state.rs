@@ -85,11 +85,11 @@ impl ViewLayout {
         }
     }
 
-    pub fn description(self) -> &'static str {
+    pub fn description(self, lang: spacehound::i18n::Lang) -> &'static str {
         match self {
-            ViewLayout::One => "Single view",
-            ViewLayout::Two => "Two views side by side",
-            ViewLayout::Quad => "Four views in a grid",
+            ViewLayout::One => lang.t("Single view", "单视图"),
+            ViewLayout::Two => lang.t("Two views side by side", "双视图并排"),
+            ViewLayout::Quad => lang.t("Four views in a grid", "四视图网格"),
         }
     }
 

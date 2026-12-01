@@ -19,6 +19,13 @@ impl NodeKind {
             NodeKind::File => "file",
         }
     }
+
+    pub fn label_for(self, lang: crate::i18n::Lang) -> &'static str {
+        match self {
+            NodeKind::Dir => lang.t("folder", "文件夹"),
+            NodeKind::File => lang.t("file", "文件"),
+        }
+    }
 }
 
 /// Coarse file families, used for coloring and for `type:` filters.
@@ -60,6 +67,20 @@ impl Category {
             Category::Data => "Data",
             Category::Executable => "Programs",
             Category::Other => "Other",
+        }
+    }
+
+    pub fn label_for(self, lang: crate::i18n::Lang) -> &'static str {
+        match self {
+            Category::Image => lang.t("Images", "图片"),
+            Category::Video => lang.t("Video", "视频"),
+            Category::Audio => lang.t("Audio", "音频"),
+            Category::Archive => lang.t("Archives", "压缩包"),
+            Category::Code => lang.t("Code", "代码"),
+            Category::Document => lang.t("Documents", "文档"),
+            Category::Data => lang.t("Data", "数据"),
+            Category::Executable => lang.t("Programs", "程序"),
+            Category::Other => lang.t("Other", "其他"),
         }
     }
 

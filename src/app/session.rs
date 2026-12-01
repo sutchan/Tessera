@@ -8,6 +8,9 @@ use crate::ui::text::shorten;
 
 impl App {
     pub(crate) fn save_snapshot(&mut self) {
+        if self.tree_is_preview {
+            return;
+        }
         let path = spacehound::cache::default_path();
         let Some(tree) = &self.tree else { return };
         if tree.cancelled {
@@ -18,11 +21,19 @@ impl App {
         }
     }
 
+    fn stop_current_scan(&mut self) {
+        if let Some(scanner) = self.scanner.take() {
+            scanner.cancel();
+        }
+        self.tree_is_preview = false;
+    }
+
     /// Opens a tree kept in memory from an earlier scan in this session.
     pub fn open_cached(&mut self, index: usize) {
         if index >= self.cache.len() {
             return;
         }
+        self.stop_current_scan();
         let (path, tree) = self.cache.remove(index);
         let same_path = self
             .tree
@@ -36,19 +47,25 @@ impl App {
         let size = tree.total_size();
         self.install_tree(tree);
         self.path_input = path.display().to_string();
-        self.status = Some((
-            format!(
+        let message = match self.lang {
+            spacehound::i18n::Lang::En => format!(
                 "Opened cached scan of {} ({})",
                 shorten(&path.display().to_string(), 58),
                 human_size(size)
             ),
-            Instant::now(),
-        ));
+            spacehound::i18n::Lang::ZhCn => format!(
+                "已打开缓存的扫描：{}（{}）",
+                shorten(&path.display().to_string(), 58),
+                human_size(size)
+            ),
+        };
+        self.status = Some((message, Instant::now()));
     }
 
     /// Loads the snapshot written by the last successful scan. It can be stale,
     /// so the status line says so and Rescan is always available.
     pub fn restore_snapshot(&mut self) {
+        self.stop_current_scan();
         let path = spacehound::cache::default_path();
         match spacehound::cache::load(&path) {
             Ok(tree) => {
@@ -56,20 +73,29 @@ impl App {
                 self.remember_current();
                 self.install_tree(tree);
                 self.path_input = root.display().to_string();
-                self.status = Some((
-                    format!(
+                let message = match self.lang {
+                    spacehound::i18n::Lang::En => format!(
                         "Restored snapshot of {} — rescan for fresh figures",
                         shorten(&root.display().to_string(), 52)
                     ),
-                    Instant::now(),
-                ));
+                    spacehound::i18n::Lang::ZhCn => format!(
+                        "已恢复 {} 的快照 — 重新扫描可获取最新数据",
+                        shorten(&root.display().to_string(), 52)
+                    ),
+                };
+                self.status = Some((message, Instant::now()));
             }
             Err(err) => {
                 self.snapshot_available = false;
-                self.status = Some((
-                    format!("Could not read the saved scan: {err}"),
-                    Instant::now(),
-                ));
+                let message = match self.lang {
+                    spacehound::i18n::Lang::En => {
+                        format!("Could not read the saved scan: {err}")
+                    }
+                    spacehound::i18n::Lang::ZhCn => {
+                        format!("无法读取已保存的扫描：{err}")
+                    }
+                };
+                self.status = Some((message, Instant::now()));
             }
         }
     }

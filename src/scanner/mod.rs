@@ -30,6 +30,7 @@ const JOIN_SPLIT_MIN: usize = 4;
 const JOIN_MAX_DEPTH: u16 = 8;
 mod options;
 mod platform;
+mod preview;
 mod run;
 mod state;
 mod walk;
@@ -127,6 +128,13 @@ impl Scanner {
             elapsed: self.shared.started.elapsed(),
             finished: self.shared.finished.load(Ordering::Relaxed),
         }
+    }
+
+    /// A shallow tree that can be drawn while the worker is still scanning.
+    /// Only the first few levels are individual nodes; deeper bytes are folded
+    /// into their visible ancestors so the totals still grow live.
+    pub fn preview(&self) -> Option<crate::model::Tree> {
+        preview::build(&self.shared, &self.root)
     }
 
     pub fn cancel(&self) {

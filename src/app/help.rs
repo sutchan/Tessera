@@ -11,37 +11,51 @@ impl App {
             return;
         }
         let palette = self.palette;
+        let lang = self.lang;
         let mut open = true;
-        egui::Window::new(format!("About {}", spacehound::APP_NAME))
+        egui::Window::new(format!(
+            "{} {}",
+            lang.t("About", "关于"),
+            spacehound::APP_NAME
+        ))
             .open(&mut open)
             .resizable(false)
             .collapsible(false)
             .default_width(520.0)
             .show(ctx, |ui| {
                 ui.label(
-                    RichText::new(spacehound::APP_TAGLINE)
-                        .size(15.0)
-                        .strong()
-                        .color(palette.accent),
+                    RichText::new(lang.t(
+                        spacehound::APP_TAGLINE,
+                        "嗅出被遗忘的磁盘空间。",
+                    ))
+                    .size(15.0)
+                    .strong()
+                    .color(palette.accent),
                 );
                 ui.label(
-                    RichText::new(
+                    RichText::new(lang.t(
                         "A cross-platform disk space treemap: every rectangle is a file or folder, \
                          its area proportional to the bytes it holds.",
-                    )
+                        "跨平台磁盘空间树图：每个矩形代表一个文件或文件夹，面积与占用字节成正比。",
+                    ))
                     .size(12.0)
                     .color(palette.dim),
                 );
                 ui.add_space(10.0);
-                ui.label(RichText::new("Mouse").strong());
-                ui.label("Single click selects · double-click a folder to zoom in · hover for details");
-                ui.label(RichText::new("Keyboard").strong());
-                ui.label(
+                ui.label(RichText::new(lang.t("Mouse", "鼠标")).strong());
+                ui.label(lang.t(
+                    "Single click selects · double-click a folder to zoom in · hover for details",
+                    "单击选中 · 双击文件夹放大 · 悬停查看详情",
+                ));
+                ui.label(RichText::new(lang.t("Keyboard", "键盘")).strong());
+                ui.label(lang.t(
                     "Backspace / Esc: up one level · F5: rescan · Ctrl+O: choose a folder · \
                      Ctrl+1 / Ctrl+2 / Ctrl+4: one, two or four views",
-                );
+                    "Backspace / Esc：返回上一级 · F5：重新扫描 · Ctrl+O：选择文件夹 · \
+                     Ctrl+1 / Ctrl+2 / Ctrl+4：一、二、四视图",
+                ));
                 ui.add_space(10.0);
-                ui.label(RichText::new("Filters").strong());
+                ui.label(RichText::new(lang.t("Filters", "过滤")).strong());
                 ui.label(
                     RichText::new(
                         ">10mb   ≥ 10 MB\n<1kb    ≤ 1 KB\n*.mp4   only MP4 files\ntype:video,audio\nname:cache",
@@ -50,18 +64,22 @@ impl App {
                     .size(11.5),
                 );
                 ui.add_space(10.0);
-                ui.label(RichText::new("Color tags").strong());
-                ui.label(
+                ui.label(RichText::new(lang.t("Color tags", "颜色标签")).strong());
+                ui.label(lang.t(
                     "Add a tag with a filter rule: matching files take its color, folders get a \
                      colored strip when tagged content lives inside. Saved to the platform \
                      config folder.",
-                );
+                    "为过滤规则添加标签：命中的文件会带上颜色；文件夹内有命中内容时底部显示色条。\
+                     标签保存在平台的配置目录。",
+                ));
                 ui.add_space(10.0);
                 ui.label(
-                    RichText::new(
+                    RichText::new(lang.t(
                         "Symlinks are never followed; unreadable entries are counted, not fatal. \
                          Reports are written locally, nothing leaves this machine.",
-                    )
+                        "不会跟随符号链接；无法读取的条目只计数，不中断扫描。报告全部写在本地，\
+                         数据不会离开这台机器。",
+                    ))
                     .size(11.0)
                     .color(palette.dim),
                 );

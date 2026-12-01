@@ -14,12 +14,14 @@ mod help;
 mod nav;
 mod scan;
 mod session;
+mod settings;
 mod state;
 mod status;
 mod tag_actions;
 mod ui;
 
 pub use core::App;
+pub use settings::Settings;
 pub use state::{DiskInfo, LayoutKey, View, ViewLayout};
 
 pub fn run(
@@ -79,9 +81,11 @@ impl eframe::App for App {
         self.draw_status(ui);
         self.draw_center(ui);
 
+        self.picker.set_lang(self.lang);
         crate::ui::dialogs::picker(self, &ctx);
         crate::ui::dialogs::export(self, &ctx);
         crate::ui::dialogs::tag_editor(self, &ctx);
+        crate::ui::dialogs::settings(self, &ctx);
         self.draw_help(&ctx);
         self.draw_overlays(&ctx);
         self.handle_shot(&ctx);

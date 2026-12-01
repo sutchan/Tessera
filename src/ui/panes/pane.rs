@@ -19,6 +19,7 @@ fn pane_inner(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
         return;
     }
     let palette = app.palette;
+    let lang = app.lang;
     let response = ui.allocate_rect(rect, Sense::click());
     if response.clicked() {
         app.set_view(index);
@@ -40,7 +41,7 @@ fn pane_inner(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
     let generation = app.generation;
     let view = &mut app.views[index];
 
-    draw_header(&painter, &palette, header, active, index, tree, view);
+    draw_header(&painter, &palette, header, active, index, tree, view, lang);
     painter.line_segment(
         [
             egui::pos2(header.left(), header.bottom()),
@@ -53,7 +54,7 @@ fn pane_inner(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
         painter.text(
             content.center(),
             Align2::CENTER_CENTER,
-            "Nothing here",
+            lang.t("Nothing here", "这里没有内容"),
             FontId::proportional(11.0),
             palette.dim,
         );
@@ -89,8 +90,9 @@ fn pane_inner(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
                 content.right_bottom() + egui::vec2(-6.0, -4.0),
                 Align2::RIGHT_BOTTOM,
                 format!(
-                    "{} items not drawn ({})",
+                    "{} {} ({})",
                     view.layout_stats.omitted_nodes,
+                    lang.t("items not drawn", "项未绘制"),
                     human_size(view.layout_stats.omitted_bytes)
                 ),
                 FontId::proportional(9.5),
@@ -143,7 +145,7 @@ fn pane_inner(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
         (view.hovered, pointer, Some(tree.node(view.focus).size))
     {
         tooltip(
-            &painter, content, &palette, tree, tags, tag_hits, view, id, pos, focus_size,
+            &painter, content, &palette, tree, tags, tag_hits, view, id, pos, focus_size, lang,
         );
     }
 

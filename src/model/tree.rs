@@ -5,6 +5,8 @@ use super::helpers::category_index;
 use super::kinds::NodeId;
 use super::node::Node;
 
+mod lookup;
+
 #[derive(Clone, Debug)]
 pub struct Tree {
     pub nodes: Vec<Node>,

@@ -2,6 +2,13 @@
 
 ## 2026-12-01
 
+- [x] **Windows GUI 子系统与 CLI 拆分**：`src/main.rs` 在 Windows release 使用 `windows_subsystem = "windows"`，`Cargo.toml` 新增 `spacehound-cli` 控制台 bin（复用 `src/cli`）。PE 头实测 `spacehound.exe` Subsystem=2（Windows GUI）、`spacehound-cli.exe` Subsystem=3（Console）；release GUI 启动 4 秒窗口标题正常、进程 Responding=true，无控制台黑框；`spacehound-cli --version` / `scan` 输出正常。
+- [x] **设置窗口与持久化**：新增 `Settings`（`lang/theme/streams/skip_hidden/threads/restore_last`）与行式 `settings.txt`（`spacehound::tags::config_dir().join("settings.txt")`），无新增 serde 依赖；设置对话框支持语言、主题、ADS、跳过以点开头项、线程 0–64、启动恢复上次扫描、恢复默认与关闭；工具栏 ADS 变更即时保存，启动按 `restore_last` 恢复快照。新增 `parses_settings_lines` 测试。
+- [x] **中英文界面**：新增 `src/i18n.rs` 的 `Lang::{ZhCn,En}`（默认中文），覆盖工具栏、状态栏、面包屑/过滤、侧栏卷与缓存/标签、详情与最大文件、树图 tooltip、空状态/扫描浮层、选择器、导出、标签、帮助/关于与全部状态提示；`Category`/`NodeKind` 增加 `label_for`，`Filter` 增加 `describe_for`；状态栏语言按钮可一键切换并落盘。
+- [x] **扫描中实时目录预览**：新增 `src/scanner/preview.rs`，从扫描器共享 arena 构建浅层树（目录 3 层、文件 4 层、上限 12k 节点），深层字节/文件数/错误/ADS 流折叠到最近可见祖先，反向 bottom-up 聚合；`App` 在首屏每帧、随后每 260ms 刷新，扫描完成时按路径重映射焦点并切换到完整树，保留过滤与层级；预览树不写快照/缓存。`folds_deep_files_into_visible_ancestors`、`root_only_preview_is_available` 与 `path_is_reconstructed`/`find_path` 断言通过。
+- [x] **回归验证**：`cargo fmt --all`、`cargo test --all-targets`（49 lib + 15 main + 8 CLI）、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo build --release --bin spacehound --bin spacehound-cli` 全部通过；release 耗时 1m32s。
+- [x] **文档与 CI 同步**：README 中英文补充实时预览、设置/语言、GUI/CLI 分工、双产物与已知限制；CHANGELOG 记录本轮 Added；release workflow 同时构建并打包两个 bin（Windows zip 与 Unix tar.gz）；`docs/tasks.md` 与本归档同步至 2026-12-01 21:32。版本保持 0.4.1，未打 tag、未发 Release。
+
 - [x] **完整项目审查**：核对 `dacff8c` 工作树干净、仅 `main`/`origin/main`；`cargo fmt --all -- --check` 干净，`cargo test --all-targets` 47 项核心 + 14 项 CLI/UI 全通过，`cargo clippy --all-targets --all-features -- -D warnings` 零告警。`unsafe` 仅出现在 `src/ads.rs` 的 Windows ADS FFI，句柄释放与错误早退正确；生产代码无 `todo!/unimplemented!/panic!`，`expect` 均有前置守卫或仅测试使用；扫描线程 `catch_unwind` 防护完整。所有 Rust 源文件 ≤200 行（最大 `src/ui/panels/details/mod.rs` 199 行）。`.gitignore`、锁文件入库、`spacehound.code-workspace` 保留均符合规范；`Cargo.toml`、`Cargo.lock`、中英文 README、CHANGELOG 版本一致为 0.4.1，MSRV 1.95。
 - [x] **过滤器关键字大小写统一**：`name:` 改为与 `type:`/`ext:`/`dir`/`file` 一致的大小写不敏感匹配，同时保留 `name:` 后用户输入值的原始大小写用于展示与匹配；新增 `filter_keywords_are_case_insensitive` 回归测试覆盖 `TYPE:`/`EXT:`/`NAME:`/`DIR`。
 - [x] **ADS 枚举语义文档化**：确认 `src/scanner/walk.rs` 中 `crate::ads::streams(...).unwrap_or((0, 0))` 为有意的最佳努力策略，不纳入 `permission_errors`；在 README 中英文“已知限制”与 CHANGELOG `[Unreleased]` 中明确“无法读取命名流按 0 条处理、不中断扫描”。

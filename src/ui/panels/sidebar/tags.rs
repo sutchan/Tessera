@@ -11,7 +11,11 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
     ui.separator();
     ui.add_space(4.0);
     ui.horizontal(|ui| {
-        ui.label(RichText::new("Color tags").strong().size(13.0));
+        ui.label(
+            RichText::new(data.lang.t("Color tags", "颜色标签"))
+                .strong()
+                .size(13.0),
+        );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.label(
                 RichText::new(format!(
@@ -26,9 +30,12 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
     });
     if data.tags.is_empty() {
         ui.label(
-            RichText::new("No tags yet — add one to paint matches.")
-                .size(10.5)
-                .color(palette.dim),
+            RichText::new(data.lang.t(
+                "No tags yet — add one to paint matches.",
+                "还没有标签 — 添加一个，让命中的文件带上颜色。",
+            ))
+            .size(10.5)
+            .color(palette.dim),
         );
     }
     for (index, tag) in data.tags.iter().enumerate() {
@@ -36,9 +43,13 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
             let (swatch, _) = ui.allocate_exact_size(egui::vec2(9.0, 9.0), Sense::hover());
             ui.painter().rect_filled(swatch, 2.0, packed(tag.color));
             ui.label(RichText::new(&tag.label).size(11.0))
-                .on_hover_text(format!("Rule: {}", tag.rule()));
+                .on_hover_text(format!("{} {}", data.lang.t("Rule:", "规则："), tag.rule()));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.small_button("×").on_hover_text("Remove tag").clicked() {
+                if ui
+                    .small_button("×")
+                    .on_hover_text(data.lang.t("Remove tag", "删除标签"))
+                    .clicked()
+                {
                     actions.remove_tag = Some(index);
                 }
             });
@@ -49,7 +60,11 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
                 .color(palette.dim),
         );
     }
-    if !data.tags_full && ui.small_button("+ Add tag").clicked() {
+    if !data.tags_full
+        && ui
+            .small_button(data.lang.t("+ Add tag", "+ 添加标签"))
+            .clicked()
+    {
         actions.add_tag = true;
     }
 }

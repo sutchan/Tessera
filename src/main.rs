@@ -1,3 +1,5 @@
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod cli;
 
 #[cfg(feature = "gui")]
@@ -62,7 +64,7 @@ fn run_gui(
     _views: usize,
 ) -> ExitCode {
     eprintln!(
-        "This build has no GUI. Use `spacehound scan <PATH>` or rebuild with `--features gui`."
+        "This build has no GUI. Use `spacehound-cli scan <PATH>` or rebuild with `--features gui`."
     );
     ExitCode::FAILURE
 }

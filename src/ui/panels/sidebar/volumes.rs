@@ -7,9 +7,13 @@ use super::{SidebarActions, SidebarData};
 pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarActions) {
     let palette = data.palette;
     ui.horizontal(|ui| {
-        ui.label(RichText::new("Volumes").strong().size(13.0));
+        ui.label(
+            RichText::new(data.lang.t("Volumes", "磁盘卷"))
+                .strong()
+                .size(13.0),
+        );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ui.small_button("Refresh").clicked() {
+            if ui.small_button(data.lang.t("Refresh", "刷新")).clicked() {
                 actions.refresh = true;
             }
         });
@@ -21,20 +25,33 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
             let name = format!(
                 "{}{}",
                 disk.label,
-                if disk.removable { "  (removable)" } else { "" }
+                if disk.removable {
+                    data.lang.t("  (removable)", "（可移动）")
+                } else {
+                    ""
+                }
             );
             if ui
                 .add(egui::Button::new(RichText::new(name).strong().size(12.0)).frame(false))
-                .on_hover_text(format!("Scan {} · {}", disk.mount.display(), disk.kind))
+                .on_hover_text(format!(
+                    "{} {} · {}",
+                    data.lang.t("Scan", "扫描"),
+                    disk.mount.display(),
+                    disk.kind
+                ))
                 .clicked()
             {
                 actions.scan_request = Some(disk.mount.clone());
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.label(
-                    RichText::new(format!("{} free", human_size(disk.free)))
-                        .size(10.0)
-                        .color(palette.dim),
+                    RichText::new(format!(
+                        "{} {}",
+                        human_size(disk.free),
+                        data.lang.t("free", "可用")
+                    ))
+                    .size(10.0)
+                    .color(palette.dim),
                 );
             });
         });
@@ -56,7 +73,7 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
 
     ui.add_space(4.0);
     ui.horizontal(|ui| {
-        if ui.button("Home folder").clicked() {
+        if ui.button(data.lang.t("Home folder", "主目录")).clicked() {
             actions.scan_request = Some(crate::app::home_dir());
         }
     });

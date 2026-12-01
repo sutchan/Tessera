@@ -1,6 +1,7 @@
 //! Colors and egui style. Two hand-tuned palettes, no theme file.
 
 use eframe::egui::{self, Color32, Stroke};
+use spacehound::i18n::Lang;
 use spacehound::model::{category_index, Category};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -10,6 +11,8 @@ pub enum ThemeMode {
 }
 
 impl ThemeMode {
+    pub const ALL: [ThemeMode; 2] = [ThemeMode::Dark, ThemeMode::Light];
+
     pub fn toggle(self) -> Self {
         match self {
             ThemeMode::Dark => ThemeMode::Light,
@@ -17,10 +20,32 @@ impl ThemeMode {
         }
     }
 
-    pub fn button_label(self) -> &'static str {
+    pub fn code(self) -> &'static str {
         match self {
-            ThemeMode::Dark => "Light theme",
-            ThemeMode::Light => "Dark theme",
+            ThemeMode::Dark => "dark",
+            ThemeMode::Light => "light",
+        }
+    }
+
+    pub fn from_code(code: &str) -> Option<Self> {
+        match code.trim().to_ascii_lowercase().as_str() {
+            "dark" => Some(ThemeMode::Dark),
+            "light" => Some(ThemeMode::Light),
+            _ => None,
+        }
+    }
+
+    pub fn label(self, lang: Lang) -> &'static str {
+        match self {
+            ThemeMode::Dark => lang.t("Dark", "深色"),
+            ThemeMode::Light => lang.t("Light", "浅色"),
+        }
+    }
+
+    pub fn toggle_label(self, lang: Lang) -> &'static str {
+        match self {
+            ThemeMode::Dark => lang.t("Light theme", "浅色主题"),
+            ThemeMode::Light => lang.t("Dark theme", "深色主题"),
         }
     }
 }

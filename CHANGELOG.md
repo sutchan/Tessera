@@ -16,6 +16,17 @@ All notable changes to SpaceHound are recorded here. The format follows
   `prefers-color-scheme`; ARIA state and `theme-color` stay in sync. App
   screenshots, code blocks, the download panel, footer, lightbox and toast
   remain dark islands in light mode.
+- Live scan preview: selecting a volume or path immediately builds a
+  depth-limited treemap (3 directory / 4 file levels, 12k nodes) from the
+  shared scanner arena and refreshes it every 260 ms, folding deeper bytes into
+  visible ancestors. The complete tree replaces the preview when the scan ends.
+- Settings dialog and `settings.txt` persistence: language, theme, ADS,
+  skip-hidden, scanner threads and restore-on-launch. The status bar adds a
+  one-click 中文 / English toggle, and the whole GUI (toolbar, sidebars, dialogs,
+  help, exports and status messages) is localised.
+- `spacehound-cli` console binary. Release `spacehound.exe` now uses the
+  Windows GUI subsystem (`Subsystem 2`), so launching the GUI no longer opens a
+  console window; the CLI keeps the console subsystem for scripts and SSH.
 
 ### Fixed
 

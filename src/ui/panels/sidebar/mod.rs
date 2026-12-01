@@ -17,6 +17,7 @@ mod tags;
 mod volumes;
 
 pub(super) struct SidebarData {
+    pub lang: spacehound::i18n::Lang,
     pub palette: Palette,
     pub disks: Vec<DiskInfo>,
     pub tags: Vec<Tag>,
@@ -35,6 +36,7 @@ pub(super) struct ScanSummary {
     pub errors: u64,
     pub links: u64,
     pub cancelled: bool,
+    pub preview: bool,
     pub totals: [u64; 9],
     pub ads: u32,
     pub ads_bytes: u64,
@@ -52,6 +54,7 @@ pub(super) struct SidebarActions {
 
 pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
     let data = SidebarData {
+        lang: app.lang,
         palette: app.palette,
         disks: app.disks.clone(),
         tags: app.tags.tags.clone(),
@@ -72,6 +75,7 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
             errors: tree.permission_errors,
             links: tree.skipped_links,
             cancelled: tree.cancelled,
+            preview: app.tree_is_preview,
             totals: tree.category_totals(),
             ads: tree.total_streams(),
             ads_bytes: tree.total_stream_bytes(),

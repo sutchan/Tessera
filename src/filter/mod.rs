@@ -86,9 +86,14 @@ impl Filter {
 
     /// One line describing the active filter for the status bar.
     pub fn describe(&self) -> String {
+        self.describe_for(crate::i18n::Lang::En)
+    }
+
+    /// Localized one-line description used by the GUI.
+    pub fn describe_for(&self, lang: crate::i18n::Lang) -> String {
         let mut parts: Vec<String> = Vec::new();
         if let Some(kind) = self.kind {
-            parts.push(kind.label().to_string());
+            parts.push(kind.label_for(lang).to_string());
         }
         if let Some(min) = self.min_size {
             let op = if self.min_inclusive { "≥" } else { ">" };
@@ -102,17 +107,25 @@ impl Filter {
             parts.push(format!("*.{}", self.exts.join("/*.")));
         }
         if !self.categories.is_empty() {
-            let labels: Vec<&str> = self.categories.iter().map(|c| c.label()).collect();
+            let labels: Vec<&str> = self
+                .categories
+                .iter()
+                .map(|category| category.label_for(lang))
+                .collect();
             parts.push(labels.join(" + "));
         }
         if let Some(name) = &self.name {
             parts.push(format!("\"{name}\""));
         }
         if !self.unknown.is_empty() {
-            parts.push(format!("unrecognized: {}", self.unknown.join(" ")));
+            parts.push(format!(
+                "{}: {}",
+                lang.t("unrecognized", "未识别"),
+                self.unknown.join(" ")
+            ));
         }
         if parts.is_empty() {
-            "all entries".to_string()
+            lang.t("all entries", "全部条目").to_string()
         } else {
             parts.join(" · ")
         }

@@ -34,11 +34,12 @@ pub fn tag_editor(app: &mut App, ctx: &egui::Context) {
         return;
     };
     let palette = app.palette;
+    let lang = app.lang;
     let mut open = true;
     let mut confirmed = false;
     let mut cancelled = false;
 
-    egui::Window::new("Add color tag")
+    egui::Window::new(lang.t("Add color tag", "添加颜色标签"))
         .open(&mut open)
         .resizable(false)
         .collapsible(false)
@@ -46,20 +47,23 @@ pub fn tag_editor(app: &mut App, ctx: &egui::Context) {
         .show(ctx, |ui| {
             ui.label(
                 RichText::new(
+                    lang.t(
                     "Files matching the rule take this color; folders get a strip when tagged content lives inside.",
+                    "符合规则的文件会使用此颜色；如果文件夹内有命中内容，底部会显示色条。",
+                ),
                 )
                 .size(11.0)
                 .color(palette.dim),
             );
             ui.add_space(6.0);
-            ui.label(RichText::new("Name").size(11.5));
+            ui.label(RichText::new(lang.t("Name", "名称")).size(11.5));
             ui.add_sized(
                 [ui.available_width(), 24.0],
                 egui::TextEdit::singleline(&mut dialog.label).id_salt("tag-label-input")
                     .hint_text("Caches")
                     .margin(egui::Margin::symmetric(6, 4)),
             );
-            ui.label(RichText::new("Rule").size(11.5));
+            ui.label(RichText::new(lang.t("Rule", "规则")).size(11.5));
             let response = ui.add_sized(
                 [ui.available_width(), 24.0],
                 egui::TextEdit::singleline(&mut dialog.rule).id_salt("tag-rule-input")
@@ -70,12 +74,15 @@ pub fn tag_editor(app: &mut App, ctx: &egui::Context) {
                 confirmed = true;
             }
             ui.label(
-                RichText::new("Same syntax as the filter box; rules are ANDed.")
+                RichText::new(lang.t(
+                    "Same syntax as the filter box; rules are ANDed.",
+                    "语法与过滤框相同；多个条件按“与”组合。",
+                ))
                     .size(10.0)
                     .color(palette.dim),
             );
             ui.add_space(6.0);
-            ui.label(RichText::new("Color").size(11.5));
+            ui.label(RichText::new(lang.t("Color", "颜色")).size(11.5));
             ui.horizontal(|ui| {
                 for color in COLORS {
                     let (rect, swatch) =
@@ -100,10 +107,10 @@ pub fn tag_editor(app: &mut App, ctx: &egui::Context) {
             }
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                if ui.button(RichText::new("Add tag").strong()).clicked() {
+                if ui.button(RichText::new(lang.t("Add tag", "添加标签")).strong()).clicked() {
                     confirmed = true;
                 }
-                if ui.button("Cancel").clicked() {
+                if ui.button(lang.t("Cancel", "取消")).clicked() {
                     cancelled = true;
                 }
             });
@@ -113,7 +120,10 @@ pub fn tag_editor(app: &mut App, ctx: &egui::Context) {
         match app.add_tag(&dialog) {
             Ok(()) => {
                 app.tag_dialog = None;
-                app.set_status("Tag added — matching files now carry its color.");
+                app.set_status(lang.t(
+                    "Tag added — matching files now carry its color.",
+                    "标签已添加 — 命中的文件现在会带上此颜色。",
+                ));
             }
             Err(error) => {
                 dialog.error = Some(error);

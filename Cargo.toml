@@ -17,6 +17,10 @@ path = "src/lib.rs"
 name = "spacehound"
 path = "src/main.rs"
 
+[[bin]]
+name = "spacehound-cli"
+path = "src/bin/spacehound-cli.rs"
+
 [features]
 default = ["gui"]
 # Desktop GUI (egui/eframe). The headless scanner builds without it.

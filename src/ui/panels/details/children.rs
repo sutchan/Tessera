@@ -10,7 +10,11 @@ use super::DetailsData;
 pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<(NodeId, bool)> {
     let palette = data.palette;
     ui.horizontal(|ui| {
-        ui.label(RichText::new("Contents").strong().size(12.5));
+        ui.label(
+            RichText::new(data.lang.t("Contents", "内容"))
+                .strong()
+                .size(12.5),
+        );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.label(
                 RichText::new(if data.child_total > data.children.len() {
@@ -25,14 +29,15 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<(NodeId, boo
     });
     ui.add_space(2.0);
     if data.child_total > 200 {
-        ui.label(
-            RichText::new(format!(
-                "Showing the largest 200 of {} entries.",
-                data.child_total
-            ))
-            .size(10.0)
-            .color(palette.dim),
-        );
+        let message = match data.lang {
+            spacehound::i18n::Lang::En => {
+                format!("Showing the largest 200 of {} entries.", data.child_total)
+            }
+            spacehound::i18n::Lang::ZhCn => {
+                format!("共 {} 项，显示其中最大的 200 项。", data.child_total)
+            }
+        };
+        ui.label(RichText::new(message).size(10.0).color(palette.dim));
     }
 
     let mut action = None;
@@ -45,6 +50,7 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<(NodeId, boo
             *color,
             data.selected == Some(*id),
             palette,
+            data.lang,
         );
         if response.double_clicked() {
             action = Some((*id, true));
@@ -54,9 +60,12 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<(NodeId, boo
     }
     if data.children.is_empty() {
         ui.label(
-            RichText::new("Empty, or everything is filtered out.")
-                .size(11.0)
-                .color(palette.dim),
+            RichText::new(data.lang.t(
+                "Empty, or everything is filtered out.",
+                "这里为空，或所有内容都被过滤了。",
+            ))
+            .size(11.0)
+            .color(palette.dim),
         );
     }
     action

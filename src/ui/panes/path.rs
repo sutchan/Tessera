@@ -41,37 +41,61 @@ pub(super) fn tooltip(
     id: NodeId,
     pointer: egui::Pos2,
     focus_size: u64,
+    lang: spacehound::i18n::Lang,
 ) {
     let node = tree.node(id);
     let path = tree.path_string(id);
     let mut lines = vec![fit(&path, 440.0, 11.0)];
     if node.is_dir() {
-        lines.push(format!(
-            "{}  ·  {} of view  ·  {} files in {} folders",
-            human_size(node.size),
-            percent(node.size, focus_size),
-            human_count(node.files),
-            human_count(node.dirs)
-        ));
-        lines.push("Double-click to zoom in".to_string());
+        let stats = match lang {
+            spacehound::i18n::Lang::En => format!(
+                "{}  ·  {} of view  ·  {} files in {} folders",
+                human_size(node.size),
+                percent(node.size, focus_size),
+                human_count(node.files),
+                human_count(node.dirs)
+            ),
+            spacehound::i18n::Lang::ZhCn => format!(
+                "{}  ·  占视图 {}  ·  {} 个文件，{} 个文件夹",
+                human_size(node.size),
+                percent(node.size, focus_size),
+                human_count(node.files),
+                human_count(node.dirs)
+            ),
+        };
+        lines.push(stats);
+        lines.push(lang.t("Double-click to zoom in", "双击放大").to_string());
     } else {
-        lines.push(format!(
-            "{}  ·  {} of view  ·  {}",
-            human_size(node.size),
-            percent(node.size, focus_size),
-            node.category.label()
-        ));
+        let stats = match lang {
+            spacehound::i18n::Lang::En => format!(
+                "{}  ·  {} of view  ·  {}",
+                human_size(node.size),
+                percent(node.size, focus_size),
+                node.category.label()
+            ),
+            spacehound::i18n::Lang::ZhCn => format!(
+                "{}  ·  占视图 {}  ·  {}",
+                human_size(node.size),
+                percent(node.size, focus_size),
+                node.category.label_for(lang)
+            ),
+        };
+        lines.push(stats);
     }
     let mask = tag_hits.get(id as usize).copied().unwrap_or(0);
     for (index, tag) in tags.tags.iter().enumerate() {
         if mask & (1 << index) != 0 {
-            lines.push(format!("Tag: {}", tag.label));
+            lines.push(format!("{} {}", lang.t("Tag:", "标签："), tag.label));
         }
     }
     if view.filter_active() {
         let kept = view.filtered.get(id as usize).copied().unwrap_or(0);
         if kept != node.size {
-            lines.push(format!("Filter keeps {}", human_size(kept)));
+            lines.push(format!(
+                "{} {}",
+                lang.t("Filter keeps", "过滤后保留"),
+                human_size(kept)
+            ));
         }
     }
 

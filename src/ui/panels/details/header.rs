@@ -22,26 +22,36 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<bool> {
             .color(palette.dim),
     );
     ui.add_space(4.0);
-    ui.label(
-        RichText::new(format!(
+    let counts = match data.lang {
+        spacehound::i18n::Lang::En => format!(
             "{}  ·  {} files  ·  {} folders",
             human_size(data.focus_size),
             human_count(data.focus_files),
             human_count(data.focus_dirs)
-        ))
-        .size(11.0)
-        .color(palette.dim),
-    );
+        ),
+        spacehound::i18n::Lang::ZhCn => format!(
+            "{}  ·  {} 个文件  ·  {} 个文件夹",
+            human_size(data.focus_size),
+            human_count(data.focus_files),
+            human_count(data.focus_dirs)
+        ),
+    };
+    ui.label(RichText::new(counts).size(11.0).color(palette.dim));
     if data.focus_streams > 0 {
-        ui.label(
-            RichText::new(format!(
+        let ads = if data.lang == spacehound::i18n::Lang::En {
+            format!(
                 "{} ADS streams · {}",
                 data.focus_streams,
                 human_size(data.focus_stream_bytes)
-            ))
-            .size(10.5)
-            .color(palette.dim),
-        );
+            )
+        } else {
+            format!(
+                "{} 个数据流 · {}",
+                data.focus_streams,
+                human_size(data.focus_stream_bytes)
+            )
+        };
+        ui.label(RichText::new(ads).size(10.5).color(palette.dim));
     }
     if data.focus_tags != 0 {
         ui.add_space(6.0);
@@ -63,15 +73,18 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<bool> {
     ui.add_space(5.0);
     ui.horizontal(|ui| {
         if ui
-            .small_button("Reveal")
-            .on_hover_text("Select this item in the system file manager")
+            .small_button(data.lang.t("Reveal", "定位"))
+            .on_hover_text(data.lang.t(
+                "Select this item in the system file manager",
+                "在系统文件管理器中选中此项",
+            ))
             .clicked()
         {
             action = Some(true);
         }
         if ui
-            .small_button("Open folder")
-            .on_hover_text("Open the containing folder")
+            .small_button(data.lang.t("Open folder", "打开文件夹"))
+            .on_hover_text(data.lang.t("Open the containing folder", "打开所在文件夹"))
             .clicked()
         {
             action = Some(false);

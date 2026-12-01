@@ -1,0 +1,111 @@
+//! Persisted application preferences.
+//!
+//! A line-based file is enough here: it is human-editable, survives version
+//! changes, and avoids pulling a serialization stack into a GUI that otherwise
+//! has no serde dependency.
+
+use std::io;
+use std::path::PathBuf;
+
+use spacehound::i18n::Lang;
+
+use crate::ui::theme::ThemeMode;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Settings {
+    pub lang: Lang,
+    pub theme: ThemeMode,
+    pub streams: bool,
+    pub skip_hidden: bool,
+    /// Zero means "use the logical CPU count".
+    pub threads: usize,
+    pub restore_last: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            lang: Lang::default(),
+            theme: ThemeMode::Dark,
+            streams: false,
+            skip_hidden: false,
+            threads: 0,
+            restore_last: false,
+        }
+    }
+}
+
+impl Settings {
+    pub fn path() -> PathBuf {
+        spacehound::tags::config_dir().join("settings.txt")
+    }
+
+    pub fn load() -> Self {
+        let path = Self::path();
+        let Ok(text) = std::fs::read_to_string(path) else {
+            return Self::default();
+        };
+        Self::parse(&text)
+    }
+
+    fn parse(text: &str) -> Self {
+        let mut out = Self::default();
+        for line in text.lines() {
+            let Some((key, value)) = line.split_once('=') else {
+                continue;
+            };
+            match key.trim() {
+                "lang" => out.lang = Lang::from_code(value).unwrap_or(out.lang),
+                "theme" => out.theme = ThemeMode::from_code(value).unwrap_or(out.theme),
+                "streams" => out.streams = parse_bool(value),
+                "skip_hidden" => out.skip_hidden = parse_bool(value),
+                "threads" => out.threads = value.trim().parse().unwrap_or(0).min(64),
+                "restore_last" => out.restore_last = parse_bool(value),
+                _ => {}
+            }
+        }
+        out
+    }
+
+    pub fn save(self) -> io::Result<()> {
+        let path = Self::path();
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        let body = format!(
+            "lang={}\ntheme={}\nstreams={}\nskip_hidden={}\nthreads={}\nrestore_last={}\n",
+            self.lang.code(),
+            self.theme.code(),
+            self.streams,
+            self.skip_hidden,
+            self.threads,
+            self.restore_last
+        );
+        std::fs::write(path, body)
+    }
+}
+
+fn parse_bool(text: &str) -> bool {
+    matches!(
+        text.trim().to_ascii_lowercase().as_str(),
+        "1" | "true" | "yes"
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_settings_lines() {
+        let settings = Settings::parse(
+            "lang=en\ntheme=light\nstreams=true\nskip_hidden=yes\nthreads=99\nrestore_last=1\n",
+        );
+        assert_eq!(settings.lang, Lang::En);
+        assert_eq!(settings.theme, ThemeMode::Light);
+        assert!(settings.streams);
+        assert!(settings.skip_hidden);
+        assert_eq!(settings.threads, 64);
+        assert!(settings.restore_last);
+    }
+}

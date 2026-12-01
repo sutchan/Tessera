@@ -14,12 +14,19 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
     ui.add_space(8.0);
     ui.separator();
     ui.add_space(4.0);
-    ui.label(RichText::new("Cached scans").strong().size(13.0));
+    ui.label(
+        RichText::new(data.lang.t("Cached scans", "已缓存扫描"))
+            .strong()
+            .size(13.0),
+    );
     for (index, path, size) in &data.cached {
         ui.horizontal(|ui| {
             if ui
-                .small_button("Open")
-                .on_hover_text("Show this scan without touching the disk")
+                .small_button(data.lang.t("Open", "打开"))
+                .on_hover_text(data.lang.t(
+                    "Show this scan without touching the disk",
+                    "直接显示这次扫描，不重新读取磁盘",
+                ))
                 .clicked()
             {
                 actions.open_cache = Some(*index);
@@ -41,8 +48,11 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
     }
     if data.snapshot_available
         && ui
-            .small_button("Restore last scan")
-            .on_hover_text("Load the snapshot saved by the last scan; it may be stale")
+            .small_button(data.lang.t("Restore last scan", "恢复上次扫描"))
+            .on_hover_text(data.lang.t(
+                "Load the snapshot saved by the last scan; it may be stale",
+                "载入上次扫描保存的快照；数据可能已过时",
+            ))
             .clicked()
     {
         actions.restore_snapshot = true;

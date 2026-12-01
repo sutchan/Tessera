@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 use std::time::Instant;
 
+use spacehound::i18n::Lang;
 use spacehound::model::{NodeId, Tree};
 use spacehound::scanner::{Progress, Scanner};
 use spacehound::tags::{self, TagSet};
@@ -13,14 +14,21 @@ use super::home_dir;
 #[cfg(feature = "screenshot")]
 use super::state::ShotState;
 use super::state::{DiskInfo, View, ViewLayout};
+use super::Settings;
 
 pub struct App {
+    pub settings: Settings,
+    pub lang: Lang,
+    pub settings_open: bool,
     pub theme: ThemeMode,
     pub palette: Palette,
     pub(crate) applied_theme: Option<ThemeMode>,
 
     pub path_input: String,
     pub tree: Option<Tree>,
+    /// The tree currently shown is a shallow preview from a running scanner.
+    pub tree_is_preview: bool,
+    pub last_preview: Instant,
     pub generation: u64,
 
     pub views: Vec<View>,
@@ -30,8 +38,6 @@ pub struct App {
     pub scanner: Option<Scanner>,
     pub progress: Progress,
     pub pending_scan: Option<PathBuf>,
-    /// Count NTFS alternate data streams on the next scan.
-    pub scan_streams: bool,
 
     pub tags: TagSet,
     pub tag_hits: Vec<u16>,
@@ -67,7 +73,9 @@ impl App {
         #[cfg(not(feature = "screenshot"))]
         let _ = &shot_path;
 
-        let theme = ThemeMode::Dark;
+        let settings = Settings::load();
+        let theme = settings.theme;
+        let lang = settings.lang;
         let palette = Palette::new(theme);
         let layout = ViewLayout::from_count(view_count);
         let start_dir = start_path
@@ -76,11 +84,16 @@ impl App {
             .unwrap_or_else(home_dir);
 
         let mut app = Self {
+            settings,
+            lang,
+            settings_open: false,
             theme,
             palette,
             applied_theme: None,
             path_input: start_dir.display().to_string(),
             tree: None,
+            tree_is_preview: false,
+            last_preview: Instant::now(),
             generation: 0,
             views: (0..layout.count()).map(|_| View::new(0)).collect(),
             active: 0,
@@ -88,7 +101,6 @@ impl App {
             scanner: None,
             progress: Progress::default(),
             pending_scan: start_path.clone().filter(|path| path.exists()),
-            scan_streams: false,
             tags: TagSet::load_or_default(&tags::config_path()),
             tag_hits: Vec::new(),
             tag_dialog: None,
@@ -97,14 +109,18 @@ impl App {
             snapshot_available: spacehound::cache::default_path().exists(),
             disks: DiskInfo::list(),
             picker_open: false,
-            picker: Picker::new(&start_dir),
+            picker: Picker::new(&start_dir, lang),
             export: None,
             help_open: false,
             status: if start_path.is_some()
                 && !start_path.as_ref().map(|p| p.exists()).unwrap_or(false)
             {
                 Some((
-                    "That path does not exist — pick another folder.".to_string(),
+                    lang.t(
+                        "That path does not exist — pick another folder.",
+                        "该路径不存在，请选择其他文件夹。",
+                    )
+                    .to_string(),
                     Instant::now(),
                 ))
             } else {
@@ -125,6 +141,9 @@ impl App {
         if app.tags.is_empty() {
             // Persist the starter tags once so the file can be edited by hand.
             let _ = app.tags.save(&tags::config_path());
+        }
+        if app.settings.restore_last && app.pending_scan.is_none() && app.snapshot_available {
+            app.restore_snapshot();
         }
         app
     }

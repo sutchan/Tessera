@@ -19,6 +19,9 @@ impl App {
             .map(|last| self.views[..=last].iter().map(|v| v.tiles.len()).sum())
             .unwrap_or(0);
         let mut toggle_theme = false;
+        let mut toggle_lang = false;
+        let mut open_settings = false;
+        let lang = self.lang;
         egui::Panel::bottom("status")
             .exact_size(28.0)
             .frame(
@@ -45,46 +48,80 @@ impl App {
                                 .color(color),
                         );
                     } else if let Some(tree) = &self.tree {
-                        ui.label(
-                            RichText::new(format!(
+                        let stats = match lang {
+                            spacehound::i18n::Lang::En => format!(
                                 "{}  ·  {} files  ·  {} folders  ·  scanned in {}",
                                 human_size(tree.total_size()),
                                 human_count(tree.total_files()),
                                 human_count(tree.total_dirs()),
                                 human_duration(tree.elapsed_ms)
-                            ))
-                            .size(11.5)
-                            .color(palette.dim),
-                        );
+                            ),
+                            spacehound::i18n::Lang::ZhCn => format!(
+                                "{}  ·  {} 个文件  ·  {} 个文件夹  ·  用时 {}",
+                                human_size(tree.total_size()),
+                                human_count(tree.total_files()),
+                                human_count(tree.total_dirs()),
+                                human_duration(tree.elapsed_ms)
+                            ),
+                        };
+                        ui.label(RichText::new(stats).size(11.5).color(palette.dim));
                     } else {
-                        ui.label(RichText::new("Ready").size(11.5).color(palette.dim));
+                        ui.label(
+                            RichText::new(lang.t("Ready", "就绪"))
+                                .size(11.5)
+                                .color(palette.dim),
+                        );
                     }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.label(
                             RichText::new(format!(
-                                "{} v{}  ·  {} tiles",
+                                "{} v{}  ·  {} {}",
                                 spacehound::APP_NAME,
                                 env!("CARGO_PKG_VERSION"),
-                                tiles
+                                tiles,
+                                lang.t("tiles", "个方块")
                             ))
                             .size(11.0)
                             .color(palette.dim),
                         );
                         if ui
                             .add(egui::Button::new(
-                                RichText::new(self.theme.button_label()).size(11.0),
+                                RichText::new(self.theme.toggle_label(self.lang)).size(11.0),
                             ))
                             .clicked()
                         {
                             toggle_theme = true;
                         }
+                        if ui
+                            .add(egui::Button::new(
+                                RichText::new(match self.lang {
+                                    spacehound::i18n::Lang::En => "中文",
+                                    spacehound::i18n::Lang::ZhCn => "EN",
+                                })
+                                .size(11.0),
+                            ))
+                            .on_hover_text(self.lang.t("Switch language", "切换语言"))
+                            .clicked()
+                        {
+                            toggle_lang = true;
+                        }
+                        if ui
+                            .button(RichText::new(self.lang.t("Settings", "设置")).size(11.0))
+                            .clicked()
+                        {
+                            open_settings = true;
+                        }
                         if let Some(tree) = &self.tree {
                             if tree.permission_errors > 0 {
-                                ui.label(
-                                    RichText::new(format!("{} unreadable", tree.permission_errors))
-                                        .size(11.0)
-                                        .color(palette.error),
-                                );
+                                let errors = match self.lang {
+                                    spacehound::i18n::Lang::En => {
+                                        format!("{} unreadable", tree.permission_errors)
+                                    }
+                                    spacehound::i18n::Lang::ZhCn => {
+                                        format!("{} 项无法读取", tree.permission_errors)
+                                    }
+                                };
+                                ui.label(RichText::new(errors).size(11.0).color(palette.error));
                             }
                         }
                     });
@@ -92,6 +129,19 @@ impl App {
             });
         if toggle_theme {
             self.theme = self.theme.toggle();
+            self.settings.theme = self.theme;
+            let _ = self.settings.save();
+        }
+        if toggle_lang {
+            self.lang = match self.lang {
+                spacehound::i18n::Lang::En => spacehound::i18n::Lang::ZhCn,
+                spacehound::i18n::Lang::ZhCn => spacehound::i18n::Lang::En,
+            };
+            self.settings.lang = self.lang;
+            let _ = self.settings.save();
+        }
+        if open_settings {
+            self.settings_open = true;
         }
     }
 }

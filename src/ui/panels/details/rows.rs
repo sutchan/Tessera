@@ -12,6 +12,7 @@ pub(super) fn row(
     swatch: Color32,
     selected: bool,
     palette: Palette,
+    lang: spacehound::i18n::Lang,
 ) -> egui::Response {
     let width = ui.available_width();
     let (rect, response) = ui.allocate_exact_size(egui::vec2(width, 21.0), Sense::click());
@@ -56,5 +57,8 @@ pub(super) fn row(
         palette.dim,
     );
 
-    response.on_hover_text(format!("{name}\nDouble-click to open"))
+    response.on_hover_text(format!(
+        "{name}\n{}",
+        lang.t("Double-click to open", "双击打开")
+    ))
 }

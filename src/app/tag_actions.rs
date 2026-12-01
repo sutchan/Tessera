@@ -16,20 +16,36 @@ impl App {
 
     pub fn add_tag(&mut self, dialog: &TagDialog) -> Result<(), String> {
         if self.tags.full() {
-            return Err(format!(
-                "At most {} tags — remove one first.",
-                tags::MAX_TAGS
-            ));
+            return Err(match self.lang {
+                spacehound::i18n::Lang::En => {
+                    format!("At most {} tags — remove one first.", tags::MAX_TAGS)
+                }
+                spacehound::i18n::Lang::ZhCn => {
+                    format!("最多 {} 个标签 — 请先删除一个。", tags::MAX_TAGS)
+                }
+            });
         }
         let tag = Tag::new(dialog.label.trim(), dialog.color, &dialog.rule);
         if dialog.label.trim().is_empty() {
-            return Err("Give the tag a short name.".to_string());
+            return Err(self
+                .lang
+                .t("Give the tag a short name.", "请给标签起一个简短名称。")
+                .to_string());
         }
         if tag.rule().is_empty() {
-            return Err("A tag needs a filter rule, e.g. name:cache or type:video.".to_string());
+            return Err(self
+                .lang
+                .t(
+                    "A tag needs a filter rule, e.g. name:cache or type:video.",
+                    "标签需要过滤规则，例如 name:cache 或 type:video。",
+                )
+                .to_string());
         }
         if !self.tags.add(tag) {
-            return Err("That tag could not be added.".to_string());
+            return Err(self
+                .lang
+                .t("That tag could not be added.", "无法添加该标签。")
+                .to_string());
         }
         self.persist_tags();
         self.recompute_tags();
@@ -44,7 +60,11 @@ impl App {
 
     pub(crate) fn persist_tags(&mut self) {
         if let Err(err) = self.tags.save(&tags::config_path()) {
-            self.set_status(format!("Could not save tags: {err}"));
+            let message = match self.lang {
+                spacehound::i18n::Lang::En => format!("Could not save tags: {err}"),
+                spacehound::i18n::Lang::ZhCn => format!("无法保存标签：{err}"),
+            };
+            self.set_status(message);
         }
     }
 }

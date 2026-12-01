@@ -8,6 +8,7 @@ use crate::ui::theme::Palette;
 
 use super::path::relative_path;
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn draw_header(
     painter: &egui::Painter,
     palette: &Palette,
@@ -16,6 +17,7 @@ pub(super) fn draw_header(
     index: usize,
     tree: &Tree,
     view: &View,
+    lang: spacehound::i18n::Lang,
 ) {
     // Header: view number, path, depth and filter state.
     painter.rect_filled(
@@ -41,9 +43,9 @@ pub(super) fn draw_header(
         "D{}  ·  {}",
         view.depth_limit,
         if view.filter_active() {
-            view.filter.describe()
+            view.filter.describe_for(lang)
         } else {
-            "no filter".to_string()
+            lang.t("no filter", "无过滤").to_string()
         }
     );
     let right_width = 150.0f32.min(header.width() * 0.4);

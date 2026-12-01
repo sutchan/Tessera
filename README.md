@@ -25,13 +25,16 @@
 - **扫描结果缓存**：本次会话里扫过的目录可一键切回，不重复读盘；上次扫描还会存成快照，下次启动可“Restore last scan”秒开（会标注可能过期，随时可重扫）。
 - **过滤后面积仍然诚实**：目录面积按过滤后仍命中的文件字节重新聚合，不会“虚胖”。
 - **真盘上够快**：目录枚举在 rayon 线程池里递归二分，百万级条目也不靠逐文件抢锁；树图布局与绘制分离，鼠标悬停不再重排上千个矩形。
-- **SSH 环境可用**：`spacehound scan` 无窗口运行，直接输出报告与 HTML/JSON/CSV/快照。
+- **扫描中就能看**：选定磁盘后立刻出现浅层目录方块；扫描线程每 260ms 折叠刷新一次，目录面积随字节增长，不必等全盘扫完。
+- **设置与中英文界面**：设置窗口可切换简体中文 / English、深色 / 浅色主题，调整 ADS、跳过以点开头的项目、扫描线程与启动恢复；配置保存到平台配置目录的 `settings.txt`。
+- **GUI 与 CLI 分离**：release 的 `spacehound.exe` 是 Windows GUI 程序，双击不会弹出命令行窗口；`spacehound-cli` 保留完整控制台输出，适合 SSH 与脚本。
+- **SSH 环境可用**：`spacehound-cli scan` 无窗口运行，直接输出报告与 HTML/JSON/CSV/快照。
 - **对符号链接安全**：永不跟随符号链接（只计数），无权限目录记录为错误而不中断扫描。
 - **可调试的稳定 ID**：工具栏、过滤器、导出/标签对话框、分屏与 HTML 报告的关键区域都有语义化 ID，便于 UI 自动化与问题定位。
 
 ## 获取
 
-- **Windows x64 免安装包**：[SpaceHound 0.4.1](https://github.com/sutchan/spacehound/releases/tag/v0.4.1)（解压即用，含 README、LICENSE 与 CHANGELOG）。
+- **Windows x64 免安装包**：[SpaceHound 0.4.1](https://github.com/sutchan/spacehound/releases/tag/v0.4.1)（解压即用，含 README、LICENSE 与 CHANGELOG）。该发布包早于实时预览、设置与 GUI/CLI 拆分，最新功能请从源码构建。
 - **从源码构建**：见下节；Linux / macOS 目前以源码构建为主。
 - **项目展示页**：静态单页位于 `site/`，Vercel 直接以该目录为输出，构建说明见 [`site/README.md`](site/README.md)。
 
@@ -45,7 +48,10 @@ cd spacehound
 cargo build --release
 ```
 
-产物在 `target/release/spacehound`（Windows 为 `spacehound.exe`）。
+产物在 `target/release/`：
+
+- `spacehound` / `spacehound.exe`：GUI 主程序；Windows release 使用 GUI 子系统，不附带控制台窗口。
+- `spacehound-cli` / `spacehound-cli.exe`：控制台版，保留完整标准输入输出，适合脚本与 SSH。
 
 平台依赖：
 
@@ -77,12 +83,14 @@ GUI 选项：
 | `--shot <FILE>` | 渲染一帧存成 PNG 后退出 |
 | `--views <N>` | 以 N 个视图打开（1、2、4，默认 1） |
 
-无界面扫描：
+无界面扫描（使用控制台二进制）：
 
 ```bash
-spacehound scan /var/log --json report.json --csv files.csv --top 30
-spacehound scan C:\ --min-size 10mb --depth 4 --threads 8
+spacehound-cli scan /var/log --json report.json --csv files.csv --top 30
+spacehound-cli scan C:\ --min-size 10mb --depth 4 --threads 8
 ```
+
+`spacehound` 仍接受 `scan` 子命令，但作为 GUI 子系统程序不会向终端输出；自动化请使用 `spacehound-cli`。
 
 | 选项 | 作用 |
 |------|------|
@@ -101,6 +109,8 @@ spacehound scan C:\ --min-size 10mb --depth 4 --threads 8
 
 ### 界面操作
 
+- 实时预览：从左侧磁盘卷或工具栏选定路径后立即开始扫描，树图先显示浅层目录，随后按 260ms 折叠刷新；扫描完成后切换为完整树，过滤与当前缩放位置尽量保留。
+- 设置：状态栏 `设置` 打开设置窗口，可切换语言、主题，调整 ADS、跳过以点开头的项目、扫描线程（0 为自动）与启动恢复上次扫描；也可点状态栏语言按钮快速切换。
 - 树图：单击选中，双击目录下钻，`Backspace`/`Esc` 返回上级，`F5` 重扫，`Ctrl+O` 选择目录。
 - 多视图：工具栏 `1`/`2`/`4`（或 `Ctrl+1`/`Ctrl+2`/`Ctrl+4`）切换分屏；点击某个面板使其成为当前视图，再独立缩放、过滤。
 - 颜色标签：左侧栏 `+ Add tag`，填名称、过滤规则、选颜色。文件按标签着色，目录底部出现色条，详情栏列出标签。保存在平台配置目录的 `tags.txt`，最多 8 个。
@@ -137,11 +147,13 @@ spacehound scan C:\ --min-size 10mb --depth 4 --threads 8
 - `tags.rs`：颜色标签规则、子树位掩码、文本文件持久化。
 - `ads.rs`：Windows `FindFirstStreamW`/`FindNextStreamW` 枚举 NTFS 备用数据流；其他平台空实现。
 - `cache.rs`：二进制快照读写（百万节点也不用文本膨胀），保留子树顺序与 ADS 字段。
+- `scanner/preview.rs`：扫描中的浅层预览树，深层文件字节折叠到最近可见目录，单次最多 12k 节点。
+- `i18n.rs`：中英文文案选择；`app/settings.rs` 读写 `settings.txt`，`ui/dialogs/settings.rs` 是设置窗口。
 - `shell.rs`：按平台调起资源管理器 / Finder / xdg-open。
 - `export.rs`：流式 JSON / CSV / HTML / 终端报告，手写转义。
 - `app.rs` + `ui/`：egui 界面、主题、树图布局缓存与绘制、多视图面板、对话框、CJK 字体回退。
 
-设计要点：核心库不依赖 GUI（`gui` 为默认 feature）；扫描结束后一次性聚合尺寸，避免每文件全局锁；导出不复制整棵树，内存占用平稳；树图只在焦点/过滤/深度/尺寸变化时重排（5 万节点合成树约 13 ms，debug 构建），悬停与选中只做绘制。
+设计要点：核心库不依赖 GUI（`gui` 为默认 feature）；正式树在扫描结束后一次性聚合，扫描中的预览树只在共享 arena 上保留浅层节点并定时折叠统计；导出不复制整棵树，内存占用平稳；树图只在焦点/过滤/深度/尺寸变化时重排（5 万节点合成树约 13 ms，debug 构建），悬停与选中只做绘制。
 
 ## 路线图
 
@@ -151,6 +163,7 @@ spacehound scan C:\ --min-size 10mb --depth 4 --threads 8
 ## 已知限制
 
 - 快照只代表上次扫描时的状态，载入后请按需重扫。
+- 扫描中的预览树最多展开到 3 层目录 / 4 层文件，侧栏文件类型分布只统计可见节点，扫描完成后才精确。
 - ADS 字节单独统计，不计入文件本体尺寸，也不参与树图面积。
 - ADS 枚举遵循尽力而为：无法读取命名流的文件按 0 条流处理，不中断扫描；非 NTFS 文件系统通常没有命名流。
 - 私有仓库的 GitHub Actions 受账户计费限制，当前仅手动触发。

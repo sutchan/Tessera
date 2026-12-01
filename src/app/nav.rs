@@ -61,6 +61,7 @@ impl App {
         let Some(tree) = &self.tree else { return };
         let path = tree.path_of(id);
         let is_dir = tree.node(id).is_dir();
+        let lang = self.lang;
         let outcome = if reveal {
             spacehound::shell::reveal(&path)
         } else {
@@ -68,11 +69,19 @@ impl App {
         };
         match outcome {
             Ok(()) => self.set_status(if reveal {
-                "Revealed in the file manager."
+                lang.t("Revealed in the file manager.", "已在文件管理器中定位。")
             } else {
-                "Opened the containing folder."
+                lang.t("Opened the containing folder.", "已打开所在文件夹。")
             }),
-            Err(err) => self.set_status(format!("Could not open the file manager: {err}")),
+            Err(err) => {
+                let message = match lang {
+                    spacehound::i18n::Lang::En => {
+                        format!("Could not open the file manager: {err}")
+                    }
+                    spacehound::i18n::Lang::ZhCn => format!("无法打开文件管理器：{err}"),
+                };
+                self.set_status(message)
+            }
         }
     }
 

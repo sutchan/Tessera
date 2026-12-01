@@ -25,12 +25,15 @@ The exported HTML report: one file with an inline SVG treemap and the largest fi
 - **Scan cache.** Scans from this session reopen instantly from memory, and the last scan is saved as a snapshot so the next launch can `Restore last scan` (labelled as possibly stale, with Rescan one click away).
 - **Filters keep the picture honest.** Folder areas are recomputed from the files that survive the filter, so a filtered treemap still adds up.
 - **Fast on real disks.** Directory listings are split recursively across a rayon pool; a million-entry tree is built without a global lock per file. Layout and painting are separate, so hovering no longer re-squares thousands of tiles.
-- **Works over SSH.** `spacehound scan` prints a report and writes HTML/JSON/CSV/snapshots without opening a window.
+- **Live preview while scanning.** Pick a volume and shallow folder tiles appear immediately; the preview folds and refreshes every 260 ms so directory areas grow with the bytes found, without waiting for the whole disk.
+- **Settings and a bilingual UI.** The settings dialog switches 简体中文 / English and dark / light themes, and tunes ADS, dot-prefixed entries, scanner threads and restore-on-launch. Choices persist to `settings.txt` in the platform config folder.
+- **Separate GUI and CLI binaries.** Release `spacehound.exe` uses the Windows GUI subsystem, so launching it never opens a console; `spacehound-cli` keeps full console output for scripts and SSH.
+- **Works over SSH.** `spacehound-cli scan` prints a report and writes HTML/JSON/CSV/snapshots without opening a window.
 - **Safe around links.** Symlinks are never followed (they are counted), unreadable folders are recorded instead of aborting the scan.
 
 ## Get it
 
-- **Windows x64 portable build**: [SpaceHound 0.4.1](https://github.com/sutchan/spacehound/releases/tag/v0.4.1), unzip and run (README, LICENSE and CHANGELOG included).
+- **Windows x64 portable build**: [SpaceHound 0.4.1](https://github.com/sutchan/spacehound/releases/tag/v0.4.1), unzip and run (README, LICENSE and CHANGELOG included). That archive predates live preview, settings and the GUI/CLI split; build from source for the latest features.
 - **Build from source**: see below; Linux and macOS are currently source-first.
 - **Project showcase**: the static page lives in `site/` and Vercel serves that
   directory directly; see [`site/README.md`](../site/README.md) for the build
@@ -46,7 +49,10 @@ cd spacehound
 cargo build --release
 ```
 
-The binary lands in `target/release/spacehound` (`spacehound.exe` on Windows).
+Build outputs in `target/release/`:
+
+- `spacehound` / `spacehound.exe`: the GUI; Windows release builds use the GUI subsystem and open no console window.
+- `spacehound-cli` / `spacehound-cli.exe`: the console binary, keeping stdout/stderr for scripts and SSH.
 
 Platform prerequisites:
 
@@ -78,12 +84,14 @@ GUI options:
 | `--shot <FILE>` | Render one frame, write a PNG and exit |
 | `--views <N>` | Open with N views (1, 2 or 4; default 1) |
 
-Headless scan:
+Headless scan (console binary):
 
 ```bash
-spacehound scan /var/log --json report.json --csv files.csv --top 30
-spacehound scan C:\ --min-size 10mb --depth 4 --threads 8
+spacehound-cli scan /var/log --json report.json --csv files.csv --top 30
+spacehound-cli scan C:\ --min-size 10mb --depth 4 --threads 8
 ```
+
+`spacehound` still accepts the `scan` subcommand, but as a GUI-subsystem program it writes nothing useful to a terminal; use `spacehound-cli` for automation.
 
 | Option | Meaning |
 |--------|---------|
@@ -102,6 +110,8 @@ spacehound scan C:\ --min-size 10mb --depth 4 --threads 8
 
 ### Interface
 
+- **Live preview** — picking a volume or path starts the scan at once; the treemap first shows shallow folders and refreshes every 260 ms, then swaps to the complete tree when the scan finishes (zoom and filter are kept where possible).
+- **Settings** — the status-bar `Settings` button opens language, theme, ADS, dot-prefixed entries, scanner threads (0 = auto) and restore-on-launch controls; the language button next to it flips 中文 / English immediately.
 - **Treemap** — click selects, double-click a folder zooms in, `Backspace`/`Esc` goes up, `F5` rescans, `Ctrl+O` opens the folder picker.
 - **Views** — toolbar `1` / `2` / `4` (or `Ctrl+1` / `Ctrl+2` / `Ctrl+4`) splits the treemap; click a pane to make it active, then zoom and filter it independently. `--views N` opens with that layout.
 - **Colour tags** — left sidebar, `+ Add tag`: name it, type a filter rule and pick a colour. Files take the colour, folders show a strip, details list the tags. Saved as `tags.txt` in the platform config folder; up to 8 tags.
@@ -159,7 +169,7 @@ src/
 Design notes:
 
 - The library is GUI-free; `gui` is a default cargo feature. `cargo test --lib --no-default-features` exercises the core in seconds.
-- The tree is a flat `Vec<Node>` with `u32` ids; sizes are aggregated once, bottom-up, after the scan finishes.
+- The tree is a flat `Vec<Node>` with `u32` ids; sizes are aggregated once, bottom-up, after the scan finishes. While scanning, `scanner/preview.rs` builds a depth-limited view (3 directory / 4 file levels, 12k nodes) from the same shared arena and folds deeper bytes into visible ancestors, so it never rescans the disk.
 - Treemap tiles are plain rectangles produced by the core, independent of egui, and unit-tested for overlap and proportionality.
 - JSON and CSV are written directly to the file (no `serde`, no full-tree copy) so million-entry trees export with flat memory.
 - Treemap layout is cached per pane and invalidated only by focus/filter/depth/area/generation; hover and selection repaint without re-squaring (a synthetic 50k-node tree lays out in ~13 ms even in a debug build).
@@ -173,6 +183,7 @@ Design notes:
 ## Known limitations
 
 - A snapshot reflects the moment it was taken; rescan when you need fresh numbers.
+- The live preview is shallow (3 directory / 4 file levels); its file-type totals only cover visible nodes and become exact when the full scan finishes.
 - ADS bytes are reported separately and do not affect treemap areas.
 - ADS enumeration is best-effort: files whose named streams cannot be read are
   treated as having zero streams, without aborting the scan; non-NTFS

@@ -4,14 +4,14 @@ SpaceHound — sniff out lost disk space.
 USAGE:
     spacehound [PATH]                 Open the GUI, optionally at PATH
     spacehound [--shot <FILE>] [--views <N>] [PATH]
-    spacehound scan <PATH> [OPTIONS]  Scan without a window and print a report
-    spacehound --help | --version
+    spacehound-cli scan <PATH> [OPTIONS]  Scan without a window and print a report
+    spacehound-cli --help | --version
 
 GUI OPTIONS:
     --shot <FILE>        Render one frame, save it as PNG and exit
     --views <N>          Open with N treemap views (1, 2 or 4; default 1)
 
-SCAN OPTIONS:
+SCAN OPTIONS (spacehound-cli):
     --json <FILE>        Write a JSON report of the whole tree
     --csv <FILE>         Write a CSV of files, largest first
     --html <FILE>        Write a self-contained HTML treemap report
@@ -27,6 +27,6 @@ SCAN OPTIONS:
 
 EXAMPLES:
     spacehound ~/Downloads
-    spacehound scan /var/log --json report.json --top 30
-    spacehound scan C:\\ --csv files.csv --min-size 10mb
+    spacehound-cli scan /var/log --json report.json --top 30
+    spacehound-cli scan C:\\ --csv files.csv --min-size 10mb
 ";
