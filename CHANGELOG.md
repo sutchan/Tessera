@@ -6,6 +6,17 @@ All notable changes to SpaceHound are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Filter keywords are consistently case-insensitive: `NAME:`, `TYPE:`, `EXT:`
+  and `DIR`/`FILE` all work in any case, and the original value after `name:`
+  is preserved for display.
+
+### Docs
+
+- Clarified that NTFS alternate-data-stream enumeration is best-effort: an
+  unreadable stream is treated as zero streams and never aborts the scan.
+
 ## [0.4.1] - 2026-11-30
 
 ### Fixed

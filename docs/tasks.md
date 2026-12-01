@@ -1,7 +1,7 @@
 # SpaceHound 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)。
-> 最后更新：2026-11-30 10:35（Asia/Shanghai）
+> 最后更新：2026-12-01 17:40（Asia/Shanghai）
 
 ## 进行中
 
@@ -21,6 +21,8 @@
 
 0.4.1 修复与发布（2026-11-30）已完成：`type:` 未知项去重、进度条误导百分比、扫描器目录克隆冗余、overlay 稳定 ID，CI 三平台 + MSRV 全绿后打 tag 并发布 Release；详细记录见归档。
 
+2026-12-01 项目审查已完成：构建门禁全绿（47 + 14 测试、fmt、clippy 严格模式），`unsafe` 仅限 Windows ADS FFI，全部 Rust 文件 ≤200 行，仓库卫生与版本一致性正常；收尾修复过滤器关键字大小写不一致，并将 ADS 枚举的尽力而为语义写入 README 中英文与 CHANGELOG；详细记录见归档。
+
 - Release：[SpaceHound 0.4.1](https://github.com/sutchan/spacehound/releases/tag/v0.4.1)（tag `v0.4.1` → `d5232b2`）
 - 三平台 CI + MSRV：run 46340800163 全绿
 - 历史 Release：[SpaceHound 0.3.0](https://github.com/sutchan/spacehound/releases/tag/v0.3.0)
@@ -31,6 +33,7 @@
 - **不做逐目录增量重扫**：目录 mtime 不随已有文件内容修改而变化，复用子树会导致尺寸失真；使用快照或显式 Rescan 代替。
 - 快照可能过期，恢复时状态栏会标注；快照只保存树数据，不保存标签与界面状态。
 - ADS 字节不计入文件本体大小，也不参与树图面积。
+- ADS 枚举为尽力而为：无法读取命名流的文件按 0 条流处理，不中断扫描；非 NTFS 文件系统通常没有命名流。
 - 符号链接永不跟随，只计数（避免环与重复统计）。
 - `one-file-system` 仅 Unix 生效；Windows 上按盘符自然分段。
 - 权限不足的目录计入 `permission_errors`，不会中断扫描。

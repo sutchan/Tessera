@@ -49,6 +49,20 @@ fn extension_and_kind() {
 }
 
 #[test]
+fn filter_keywords_are_case_insensitive() {
+    let f = Filter::parse("TYPE:Video EXT:MP4 NAME:Cache");
+    assert!(f.categories.contains(&Category::Video));
+    assert_eq!(f.exts, vec!["mp4"]);
+    assert_eq!(f.name.as_deref(), Some("Cache"));
+    assert!(
+        f.unknown.is_empty(),
+        "no keyword should be reported unknown"
+    );
+    assert!(f.matches(&node("Cache.mp4", 10, Category::Video)));
+    assert_eq!(Filter::parse("DIR").kind, Some(crate::model::NodeKind::Dir));
+}
+
+#[test]
 fn empty_filter_matches_everything() {
     let f = Filter::parse("   ");
     assert!(f.is_empty());

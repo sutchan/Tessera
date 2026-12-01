@@ -171,6 +171,9 @@ Design notes:
 
 - A snapshot reflects the moment it was taken; rescan when you need fresh numbers.
 - ADS bytes are reported separately and do not affect treemap areas.
+- ADS enumeration is best-effort: files whose named streams cannot be read are
+  treated as having zero streams, without aborting the scan; non-NTFS
+  filesystems usually have no named streams.
 - GitHub Actions on the private repository is limited by the account's billing state, so CI is currently manual.
 
 ## Licence

@@ -1,5 +1,12 @@
 # 已完成任务归档
 
+## 2026-12-01
+
+- [x] **完整项目审查**：核对 `dacff8c` 工作树干净、仅 `main`/`origin/main`；`cargo fmt --all -- --check` 干净，`cargo test --all-targets` 47 项核心 + 14 项 CLI/UI 全通过，`cargo clippy --all-targets --all-features -- -D warnings` 零告警。`unsafe` 仅出现在 `src/ads.rs` 的 Windows ADS FFI，句柄释放与错误早退正确；生产代码无 `todo!/unimplemented!/panic!`，`expect` 均有前置守卫或仅测试使用；扫描线程 `catch_unwind` 防护完整。所有 Rust 源文件 ≤200 行（最大 `src/ui/panels/details/mod.rs` 199 行）。`.gitignore`、锁文件入库、`spacehound.code-workspace` 保留均符合规范；`Cargo.toml`、`Cargo.lock`、中英文 README、CHANGELOG 版本一致为 0.4.1，MSRV 1.95。
+- [x] **过滤器关键字大小写统一**：`name:` 改为与 `type:`/`ext:`/`dir`/`file` 一致的大小写不敏感匹配，同时保留 `name:` 后用户输入值的原始大小写用于展示与匹配；新增 `filter_keywords_are_case_insensitive` 回归测试覆盖 `TYPE:`/`EXT:`/`NAME:`/`DIR`。
+- [x] **ADS 枚举语义文档化**：确认 `src/scanner/walk.rs` 中 `crate::ads::streams(...).unwrap_or((0, 0))` 为有意的最佳努力策略，不纳入 `permission_errors`；在 README 中英文“已知限制”与 CHANGELOG `[Unreleased]` 中明确“无法读取命名流按 0 条处理、不中断扫描”。
+- [x] **回归验证与任务板同步**：`cargo fmt --all -- --check` 通过，47 + 14 项测试全通过，clippy 严格模式干净；`docs/tasks.md` 与 `docs/tasks-done.md` 同步至 2026-12-01 17:40，唯一待办仍为暂缓的安装包（MSI / DMG / DEB）。本次为审查收尾修复，未切版本、未发 Release。
+
 ## 2026-11-30
 
 - [x] **0.4.1 修复与发布**：`type:` 混合未知类别不再重复计入 `unrecognized`、扫描浮层进度条不再显示误导性恒定 0%、扫描器去掉每目录一次的冗余子列表克隆、浮层控件补语义化稳定 ID；核心 46 项 + CLI/UI 14 项测试、clippy `-D warnings`、fmt 全部干净。

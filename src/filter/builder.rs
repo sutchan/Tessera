@@ -43,7 +43,9 @@ impl Filter {
                 if !matched {
                     filter.unknown.push(token.clone());
                 }
-            } else if let Some(rest) = token.strip_prefix("name:") {
+            } else if lower.starts_with("name:") {
+                // 关键字大小写不敏感，但保留用户输入的值原样用于展示与匹配。
+                let rest = token.get("name:".len()..).unwrap_or_default();
                 if !rest.is_empty() {
                     filter.name = Some(rest.to_string());
                 }
