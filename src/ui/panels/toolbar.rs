@@ -45,9 +45,8 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                 ui.add_space(6.0);
 
                 let scanning = app.scanner.is_some();
-                let compact = ui.available_width() < 720.0;
-                let buttons_width = if scanning { 590.0 } else { 545.0 };
-                let input_width = (ui.available_width() - buttons_width).clamp(112.0, 700.0);
+                let buttons_width = 450.0;
+                let input_width = (ui.available_width() - buttons_width).clamp(112.0, 720.0);
                 let response = ui.add_sized(
                     [input_width, 24.0],
                     egui::TextEdit::singleline(&mut app.path_input)
@@ -57,28 +56,45 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                 );
                 let enter = response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
 
-                if enter
-                    || ui
-                        .push_id("toolbar-scan", |ui| {
-                            ui.button(RichText::new(app.lang.t("Scan", "扫描")).strong())
-                        })
-                        .inner
-                        .clicked()
-                {
-                    submit_path(app);
-                }
-                if scanning
-                    && ui
-                        .push_id("toolbar-stop", |ui| {
-                            ui.button(
+                let primary = if scanning {
+                    ui.push_id("toolbar-stop", |ui| {
+                        ui.add_sized(
+                            [58.0, 24.0],
+                            egui::Button::new(
                                 RichText::new(app.lang.t("Stop", "停止")).color(palette.error),
                             )
-                        })
-                        .inner
-                        .clicked()
-                {
-                    app.stop_scan();
+                            .fill(palette.panel_alt)
+                            .stroke(egui::Stroke::new(1.0, palette.error)),
+                        )
+                    })
+                    .inner
+                    .on_hover_text(app.lang.t("Stop the current scan", "停止当前扫描"))
+                } else {
+                    ui.push_id("toolbar-scan", |ui| {
+                        ui.add_sized(
+                            [58.0, 24.0],
+                            egui::Button::new(
+                                RichText::new(app.lang.t("Scan", "扫描"))
+                                    .strong()
+                                    .color(palette.text),
+                            )
+                            .fill(palette.accent_soft)
+                            .stroke(egui::Stroke::new(1.0, palette.accent)),
+                        )
+                    })
+                    .inner
+                    .on_hover_text(app.lang.t("Scan the path on the left", "扫描左侧路径"))
+                };
+                if enter {
+                    submit_path(app);
+                } else if primary.clicked() {
+                    if scanning {
+                        app.stop_scan();
+                    } else {
+                        submit_path(app);
+                    }
                 }
+
                 if ui
                     .push_id("toolbar-open", |ui| ui.button(app.lang.t("Open…", "打开…")))
                     .inner
@@ -86,48 +102,82 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                 {
                     app.open_picker();
                 }
-                if ui
-                    .push_id("toolbar-export-json", |ui| ui.button("JSON"))
-                    .inner
-                    .clicked()
-                {
-                    app.export = Some(ExportDialog::new(ExportKind::Json));
-                }
-                if ui
-                    .push_id("toolbar-export-csv", |ui| ui.button("CSV"))
-                    .inner
-                    .clicked()
-                {
-                    app.export = Some(ExportDialog::new(ExportKind::Csv));
-                }
-                if ui
-                    .push_id("toolbar-export-html", |ui| ui.button("HTML"))
-                    .inner
-                    .clicked()
-                {
-                    app.export = Some(ExportDialog::new(ExportKind::Html));
-                }
-                ui.separator();
-                if !compact {
-                    ui.label(
-                        RichText::new(app.lang.t("Views", "视图"))
-                            .size(11.0)
-                            .color(palette.dim),
-                    );
-                }
-                for layout in ViewLayout::ALL {
-                    let selected = app.layout == layout;
-                    if ui
-                        .push_id(("toolbar-view-layout", layout.count()), |ui| {
-                            ui.selectable_label(selected, RichText::new(layout.label()).size(11.0))
+
+                let mut export = None;
+                let has_tree = app.tree.is_some();
+                ui.add_enabled_ui(has_tree, |ui| {
+                    let menu = ui
+                        .push_id("toolbar-export-menu", |ui| {
+                            ui.menu_button(
+                                RichText::new(app.lang.t("Export ▼", "导出 ▼")).size(12.5),
+                                |ui| {
+                                    ui.set_min_width(216.0);
+                                    for (kind, description) in [
+                                        (
+                                            ExportKind::Json,
+                                            app.lang.t("full tree data", "完整树数据"),
+                                        ),
+                                        (ExportKind::Csv, app.lang.t("file list", "文件清单")),
+                                        (
+                                            ExportKind::Html,
+                                            app.lang.t("visual report", "可视化报告"),
+                                        ),
+                                    ] {
+                                        let label = format!("{}  ·  {}", kind.label(), description);
+                                        let id = match kind {
+                                            ExportKind::Json => "toolbar-export-json",
+                                            ExportKind::Csv => "toolbar-export-csv",
+                                            ExportKind::Html => "toolbar-export-html",
+                                        };
+                                        if ui
+                                            .push_id(id, |ui| {
+                                                ui.add_sized(
+                                                    [216.0, 24.0],
+                                                    egui::Button::new(
+                                                        RichText::new(label).size(12.0),
+                                                    ),
+                                                )
+                                            })
+                                            .inner
+                                            .clicked()
+                                        {
+                                            export = Some(kind);
+                                            ui.close();
+                                        }
+                                    }
+                                },
+                            )
                         })
-                        .inner
-                        .on_hover_text(layout.description(app.lang))
-                        .clicked()
-                    {
-                        app.set_layout(layout);
-                    }
+                        .inner;
+                    menu.response.on_hover_text(app.lang.t(
+                        "Export the current scan as JSON, CSV or HTML",
+                        "把当前扫描导出为 JSON、CSV 或 HTML",
+                    ));
+                });
+                if let Some(kind) = export {
+                    app.export = Some(ExportDialog::new(kind));
                 }
+
+                ui.separator();
+                ui.scope(|ui| {
+                    ui.spacing_mut().item_spacing.x = 2.0;
+                    for layout in ViewLayout::ALL {
+                        let selected = app.layout == layout;
+                        if ui
+                            .push_id(("toolbar-view-layout", layout.count()), |ui| {
+                                ui.selectable_label(
+                                    selected,
+                                    RichText::new(layout.label()).size(11.0),
+                                )
+                            })
+                            .inner
+                            .on_hover_text(layout.description(app.lang))
+                            .clicked()
+                        {
+                            app.set_layout(layout);
+                        }
+                    }
+                });
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     toolbar_actions::settings_button(app, ui);
                     toolbar_actions::help_icon(app, ui);

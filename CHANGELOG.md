@@ -25,8 +25,15 @@ All notable changes to Tessera are recorded here. The format follows
 
 ### Changed
 
-- Toolbar compacts at narrow widths by hiding the redundant "Views" label, so
-  the enlarged Settings button stays visible at the 880 px minimum width.
+- Toolbar simplified: Scan and Stop share one primary button, JSON / CSV /
+  HTML moved into a single Export ▼ menu, and the redundant "Views" label was
+  removed. The narrower action group gives the path field more room at every
+  window width.
+- Volume sidebar rows are compact: every entry now shows drive plus volume
+  label, marks the active volume, replaces the tall progress bar with a thin
+  capacity line and shows only free space (full usage is in the tooltip).
+- The status bar no longer reports the internal tile count; it keeps the scan
+  summary, version, language/theme toggles and read-error count.
 
 ## [0.4.3] - 2026-12-02
 

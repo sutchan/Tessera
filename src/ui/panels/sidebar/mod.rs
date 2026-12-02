@@ -20,6 +20,7 @@ pub(super) struct SidebarData {
     pub lang: tessera::i18n::Lang,
     pub palette: Palette,
     pub disks: Vec<DiskInfo>,
+    pub current_volume: Option<usize>,
     pub tags: Vec<Tag>,
     pub tags_full: bool,
     pub cached: Vec<(usize, String, u64)>,
@@ -78,6 +79,7 @@ pub fn sidebar(app: &mut App, ui: &mut egui::Ui) {
         lang: app.lang,
         palette: app.palette,
         disks: app.disks.clone(),
+        current_volume: app.current_volume_index(),
         tags: app.tags.tags.clone(),
         tags_full: app.tags.full(),
         cached: app

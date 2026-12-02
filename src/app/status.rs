@@ -11,13 +11,6 @@ use crate::ui::text::fit;
 impl App {
     pub(crate) fn draw_status(&mut self, ui: &mut egui::Ui) {
         let palette = self.palette;
-        let tiles: usize = self
-            .layout
-            .count()
-            .min(self.views.len())
-            .checked_sub(1)
-            .map(|last| self.views[..=last].iter().map(|v| v.tiles.len()).sum())
-            .unwrap_or(0);
         let mut toggle_theme = false;
         let mut toggle_lang = false;
         let lang = self.lang;
@@ -74,11 +67,9 @@ impl App {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.label(
                             RichText::new(format!(
-                                "{} v{}  ·  {} {}",
+                                "{} v{}",
                                 tessera::APP_NAME,
-                                env!("CARGO_PKG_VERSION"),
-                                tiles,
-                                lang.t("tiles", "个方块")
+                                env!("CARGO_PKG_VERSION")
                             ))
                             .size(11.0)
                             .color(palette.dim),
