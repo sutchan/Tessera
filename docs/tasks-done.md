@@ -1,8 +1,19 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-02 21:15（Asia/Shanghai）
+> 最后更新：2026-12-02 22:11（Asia/Shanghai）
 
 ## 2026-12-02
+
+### 展示页中英文切换
+
+- [x] **语言切换**：`site/index.html` 头部新增地球图标 + `EN` / `中文` 按钮；中文文案保留在 HTML 作为无 JS 回退，`html:not(.js)` 隐藏按钮。
+- [x] **属性驱动 i18n**：新增 `data-i18n`、`data-i18n-html`、`data-i18n-aria-label`、`data-i18n-alt`、`data-i18n-caption`、`data-i18n-content`，切换时同步正文、标题、描述、Open Graph、图片 `alt`、灯箱说明与无障碍标签；命令、模块名与技术标识保持原文。
+- [x] **语言优先级**：URL 参数 `?lang=en|zh` 优先，其次 `localStorage` 的 `tessera-lang`，都没有时按浏览器语言；手动切换用 `history.replaceState` 更新 URL，并同步 `<html lang>`。
+- [x] **响应式修正**：390 px 下头部 CTA 收成下载图标（≤420 px），语言与主题按钮不再挤压导航；过滤说明的 `.mono` 保持行内，修复英文句号被拆成独立块的问题；深色与浅色主题均复核。
+- [x] **本地验证**：两段内联脚本 `node --check` 均通过；CDP 实测中文 → 英文 → 中文时标题、按钮、URL 与 `tessera-lang` 同步；英文正文仅保留语言按钮“中文”一个汉字，图片 `alt`、`data-caption`、`aria-label`、`title` 无中文残留；1440 / 1024 / 390 px 复核首屏、features、views、filter、report、engineering、download 与 boundary，无横向溢出。
+- [x] **文档**：`site/README.md` 补充语言切换、`tessera-lang` 与 `?lang=` 说明；根 README、`docs/README.md`、`docs/README.en.md` 与 CHANGELOG 同步。
+- [x] **发布**：提交 `4bf1fcc` 推送 `main`；Vercel 生产页返回 200 且包含 `langToggle`，线上 `?lang=en` 实测标题、H1、按钮与切换后的 `localStorage` / URL 正常；CI run `46897302858` 与 CodeQL run `46897300626` 均 success。
+- [x] **版本**：保持 `0.4.3`，未打新 tag、未发 Release。
 
 ### 品牌资产、应用图标与构建瘦身
 

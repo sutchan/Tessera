@@ -1,13 +1,11 @@
 # Tessera 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)，不在两处重复保留。
-> 最后更新：2026-12-02 21:49（Asia/Shanghai）
+> 最后更新：2026-12-02 22:11（Asia/Shanghai）
 
 ## 进行中
 
-- [ ] **展示页中英文切换**：在 `site/index.html` 增加头部语言按钮与属性驱动 i18n，覆盖页面文案、标题、描述、Open Graph、图片 `alt`、灯箱说明与 `aria-label`；支持 `?lang=en|zh`、`localStorage` 的 `tessera-lang` 和浏览器语言回退；补齐 390–1440 px 响应式布局，并同步站点/根 README 与 CHANGELOG。
-  - 验收（2026-12-02 21:49）：内联脚本 `node --check` 通过；CDP 实测中文 → 英文 → 中文时标题、按钮、URL 与 `tessera-lang` 同步，英文正文仅保留语言按钮“中文”一个汉字；1440 / 1024 / 390 px 目视复核首屏、features、views、filter、report、engineering、download 与 boundary，未出现横向溢出。
-  - 剩余：提交并推送 `main`，确认 CI 与 Vercel 线上部署。
+（暂无）
 
 ## 待办（按优先级）
 
