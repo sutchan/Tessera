@@ -14,7 +14,7 @@
 
 ## 获取
 
-- **Windows x64 免安装包**：[Tessera 0.4.1](https://github.com/sutchan/Tessera/releases/tag/v0.4.1)，解压即用，含 GUI 与命令行两个程序。当前源码已到 `0.4.3`（代码审查与稳健性修复），对应的 Release 待验证后发布。
+- **Windows x64 免安装包**：[Tessera 0.4.3](https://github.com/sutchan/Tessera/releases/tag/v0.4.3)，解压即用，含 GUI 与命令行两个程序。
 - **其他平台或最新代码**：从源码构建。
 - **项目展示页**：[tessera.appti.cn](https://tessera.appti.cn)。
 

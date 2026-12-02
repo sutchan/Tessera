@@ -14,7 +14,7 @@ A cross-platform disk space treemap analyzer in Rust, inspired by [SpaceSniffer]
 
 ## Get it
 
-- **Windows x64 portable build**: [Tessera 0.4.1](https://github.com/sutchan/Tessera/releases/tag/v0.4.1), unzip and run; includes both GUI and CLI. The source tree is now `0.4.3` (code audit and robustness fixes); its Release is pending verification.
+- **Windows x64 portable build**: [Tessera 0.4.3](https://github.com/sutchan/Tessera/releases/tag/v0.4.3), unzip and run; includes both GUI and CLI.
 - **Other platforms or latest code**: build from source.
 - **Project showcase**: [tessera.appti.cn](https://tessera.appti.cn).
 

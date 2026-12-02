@@ -15,7 +15,8 @@
 - [x] **模块拆分**：新增 `src/app/scan/apply.rs`、`src/cache/write.rs`、`src/tags/store.rs`、`src/persist.rs`，删除未使用的 `scanner::count_entries`；104 个 Rust 文件中最大 199 行，全部 ≤200 行。
 - [x] **本地门禁**：`cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo test --lib --no-default-features`（54 项）、`cargo check --no-default-features --all-targets`、`cargo test --all-targets`（54 lib + 19 main + 8 CLI，共 81 项）、release 双 bin 构建全部通过；PE 子系统 `tessera.exe` = 2、`tessera-cli.exe` = 3。
 - [x] **冒烟验证**：GUI 启动标题 `Tessera — See where your disk space went.`、窗口响应并正常关闭；CLI `--version` / `--help` / 临时目录扫描 + JSON/CSV/HTML/快照导出成功；`tessera-cli scan ... | head -n 2` 退出码 0、无 BrokenPipe panic。
-- [x] **文档与版本**：版本 `0.4.3`（`Cargo.toml` / `Cargo.lock`）；项目规范、功能规格、架构、可行性统一到 `0.4.3` 基线并更新 Public + 自动 CI、原子写、缓存校验、矩形预算、BrokenPipe 与剩余 Ctrl-C 限制；README 中英文、CHANGELOG、站点说明同步；未打 tag、未发 Release，下载链接仍指向最近发布的 `0.4.1`。
+- [x] **文档与版本**：版本 `0.4.3`（`Cargo.toml` / `Cargo.lock`）；项目规范、功能规格、架构、可行性统一到 `0.4.3` 基线并更新 Public + 自动 CI、原子写、缓存校验、矩形预算、BrokenPipe 与剩余 Ctrl-C 限制；README 中英文、CHANGELOG、站点说明同步。
+- [x] **Release**：tag `v0.4.3` → `5cd9e6f`；Release workflow run `46838175531` 四个 job（linux-x64 / macos-arm64 / windows-x64 / publish）全绿，Release 已发布并上传三平台 tar.gz/zip 与 SHA256；Windows zip 3,591,948 B，SHA256 `d40c122b10d5131e98ea100888acf47bdd64a16d76989f585a6676f283214501`。
 - [x] **提交**：`b10ff97`（`fix: harden scanner, persistence and exports for 0.4.3`）。
 
 ### 仓库公开与 GitHub 设置优化
