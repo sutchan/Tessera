@@ -143,13 +143,32 @@ fn find_cvtres() -> PathBuf {
     if let Some(path) = find_on_path("cvtres.exe") {
         return path;
     }
-    // Rust's MSVC linker is resolved from PATH too; `cvtres.exe` normally sits
-    // next to `link.exe`, so use it as a fallback when the SDK shell was not
-    // initialized.
-    if let Some(link) = find_on_path("link.exe") {
-        let sibling = link.with_file_name("cvtres.exe");
-        if sibling.is_file() {
-            return sibling;
+    // CI does not initialize the MSVC shell. Ask vswhere for the VS install,
+    // then look for cvtres under its MSVC toolset.
+    let vswhere = env::var_os("ProgramFiles(x86)")
+        .map(PathBuf::from)
+        .map(|root| root.join("Microsoft Visual Studio/Installer/vswhere.exe"));
+    if let Some(vswhere) = vswhere.filter(|path| path.is_file()) {
+        let output = std::process::Command::new(vswhere)
+            .args([
+                "-latest",
+                "-products",
+                "*",
+                "-requires",
+                "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+                "-property",
+                "installationPath",
+            ])
+            .output()
+            .expect("run vswhere");
+        let install = PathBuf::from(String::from_utf8_lossy(&output.stdout).trim());
+        if let Ok(toolsets) = fs::read_dir(install.join("VC/Tools/MSVC")) {
+            for toolset in toolsets.flatten() {
+                let candidate = toolset.path().join("bin/Hostx64/x64/cvtres.exe");
+                if candidate.is_file() {
+                    return candidate;
+                }
+            }
         }
     }
     panic!("cvtres.exe was not found; install the MSVC build tools");
