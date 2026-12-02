@@ -4,6 +4,10 @@
 
 简体中文 | [English](docs/README.en.md)
 
+[![CI](https://github.com/sutchan/Tessera/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sutchan/Tessera/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/sutchan/Tessera?sort=semver)](https://github.com/sutchan/Tessera/releases)
+[![License](https://img.shields.io/github/license/sutchan/Tessera)](https://github.com/sutchan/Tessera/blob/main/LICENSE)
+
 用 Rust 编写的跨平台磁盘空间树图分析器，灵感来自 [SpaceSniffer](https://www.uderzo.it/main_products/space_sniffer/index.html)。每个文件和文件夹对应树状图中的一个矩形，面积与真实字节成正比；支持颜色标签、最多四个联动视图、过滤、HTML/JSON/CSV 导出与 NTFS 备用数据流统计。全程本地运行，无索引服务，不上传数据。
 
 ![Tessera 正在扫描 C:\Windows\System32](docs/preview.png)
@@ -96,6 +100,8 @@ tessera-cli scan C:\ --html report.html --min-size 10mb --threads 8
 - [技术架构](docs/architecture.md)
 - [功能规格](docs/functional-spec.md)
 - [任务清单](docs/tasks.md)
+- [贡献指南](CONTRIBUTING.md)
+- [安全政策](SECURITY.md)
 - [CHANGELOG](CHANGELOG.md)
 
 ## 许可证

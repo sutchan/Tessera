@@ -4,6 +4,10 @@
 
 [简体中文](../README.md) | English
 
+[![CI](https://github.com/sutchan/Tessera/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sutchan/Tessera/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/sutchan/Tessera?sort=semver)](https://github.com/sutchan/Tessera/releases)
+[![License](https://img.shields.io/github/license/sutchan/Tessera)](https://github.com/sutchan/Tessera/blob/main/LICENSE)
+
 A cross-platform disk space treemap analyzer in Rust, inspired by [SpaceSniffer](https://www.uderzo.it/main_products/space_sniffer/index.html). Every file and folder becomes a rectangle whose area is proportional to its bytes. Colour tags, up to four linked views, filters, HTML/JSON/CSV export and NTFS alternate streams — all local, with no indexing service and no telemetry.
 
 ![Tessera scanning C:\Windows\System32](preview.png)
@@ -96,6 +100,8 @@ The interface is straightforward: pick a volume or path from the toolbar to star
 - [Architecture](architecture.md)
 - [Functional specification](functional-spec.md)
 - [Tasks](tasks.md)
+- [Contributing](../CONTRIBUTING.md)
+- [Security policy](../SECURITY.md)
 - [CHANGELOG](../CHANGELOG.md)
 
 ## Licence

@@ -1,7 +1,7 @@
 # Tessera 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)，不在两处重复保留。
-> 最后更新：2026-12-01（Asia/Shanghai）
+> 最后更新：2026-12-02（Asia/Shanghai）
 
 ## 进行中
 
@@ -19,11 +19,13 @@
 
 ## 已完成
 
-全部已完成条目与发布记录已按 SSOT 规则完整迁入 [tasks-done.md](tasks-done.md)（含 2026-12-01 22:48 归档摘要），本清单不再重复保留。
+全部已完成条目与发布记录已按 SSOT 规则完整迁入 [tasks-done.md](tasks-done.md)（含 2026-12-02 仓库公开与 GitHub 设置优化归档摘要），本清单不再重复保留。
 
 ## 已知限制
 
-- 私有仓库 Actions 受账户计费限制，当前 CI 仅手动触发；计费恢复后还原 `push` / `pull_request`。
+- 仓库已转为 Public，CI 使用 GitHub 托管 Runner（ubuntu / macOS / Windows），`push` 到 `main` 与 Pull Request 自动触发；不再依赖自托管 Runner 或账户 Actions 预算。
+- CodeQL 默认设置仅支持 Actions 工作流扫描；Rust 源码不在 CodeQL 支持语言内，依赖漏洞由 Dependabot alerts 与 security updates 覆盖。
+- 发布不可变已启用，`v*` 标签受规则集保护；发布前仍需三平台 CI 全绿。
 - **不做逐目录增量重扫**：目录 mtime 不随已有文件内容修改而变化，复用子树会导致尺寸失真；使用快照或显式 Rescan 代替。
 - 快照可能过期，恢复时状态栏会标注；快照只保存树数据，不保存标签与界面状态。
 - 扫描预览最多显示 3 层目录 / 4 层文件，侧栏文件类型分布只统计可见节点，完整扫描结束后才精确。

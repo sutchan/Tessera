@@ -1,22 +1,23 @@
 name: Release
 
-# Tag-driven release: build the binary on all three platforms, attach archives
-# to a GitHub Release. Private repositories still need working Actions billing;
-# the release can also be created by hand (see docs/tasks-done.md).
+# Tag-driven release: build Linux x64, macOS arm64 and Windows x64, then attach
+# archives to a GitHub Release. Public repositories get free standard runners.
 on:
   push:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   dist:
-    name: dist (${{ matrix.os }})
+    name: dist (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -79,12 +80,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: tessera-${{ matrix.name }}
-          path: dist/*
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/*.sha256
           if-no-files-found: error
 
   publish:
+    name: publish
     needs: dist
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
