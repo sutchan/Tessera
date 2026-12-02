@@ -4,6 +4,16 @@
 
 ## 2026-12-02
 
+### 界面简化与工具栏收敛
+
+- [x] **工具栏收敛**：扫描与停止合并为同一主按钮；JSON / CSV / HTML 三个独立按钮收进 `导出 ▼` 菜单；移除重复的“视图”文字标签，路径输入框上限提升到 720 px，稳定 ID `toolbar-scan` / `toolbar-stop` / `toolbar-export-*` 保留。
+- [x] **左侧卷列表压缩**：每卷改为“盘符 + 卷标”单行，当前卷以 `●` 和强调色标出；整条进度条改为 3 px 容量线，≥90% 时转红；可用空间只显示数值，完整已用 / 总量 / 剩余放入悬停提示；“主目录”改为次级小按钮。
+- [x] **状态栏减负**：移除内部方块计数，仅保留扫描摘要、版本、语言/主题快捷切换与不可读项提示。
+- [x] **截图与文档**：重新生成 1280×820 单视图与四视图截图，更新 `docs/preview*.png` 与 `site/assets/preview*.png`；README 中英文、功能规格与 CHANGELOG 同步新的工具栏、导出菜单和卷列表交互。
+- [x] **本地门禁**：`cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo test`（54 lib + 22 main + 8 CLI，共 84 项）、`cargo check --no-default-features --all-targets` 全部通过；截图核对了 1280×820 主界面和四视图。
+- [x] **CI 验收**：提交 `130062e` 推送后，CI run `46869623275` 的 Ubuntu / macOS / Windows / MSRV 1.95 四个 job 全绿；CodeQL `Analyze (actions)` run `46869620680` 通过。
+- [x] **版本**：保持 `0.4.3`，未打新 tag、未发 Release。
+
 ### GUI 卷切换与设置改进
 
 - [x] **左上角切卷**：新增当前磁盘卷按钮，单击弹出带可用空间的卷列表并扫描选中卷；双击该按钮或 `Tessera` 名称直接扫描下一个卷。磁盘归属按大小写不敏感、最长挂载前缀匹配，覆盖 Windows 盘符与 Unix 根/嵌套挂载。
