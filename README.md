@@ -40,7 +40,7 @@ cargo build --release
 
 平台依赖：
 
-- **Windows**：MSVC 工具链（Visual Studio Build Tools）与 Windows 10/11 SDK 导入库。
+- **Windows**：MSVC 工具链（Visual Studio Build Tools，含 `cvtres`）与 Windows 10/11 SDK 导入库。
 - **macOS**：Xcode Command Line Tools。
 - **Linux**：`libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev`。
 

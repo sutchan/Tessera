@@ -1,8 +1,20 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-02（Asia/Shanghai）
+> 最后更新：2026-12-02 21:15（Asia/Shanghai）
 
 ## 2026-12-02
+
+### 品牌资产、应用图标与构建瘦身
+
+- [x] **品牌套件**：确定三块不等大瓷砖拼成 T 的图形（蓝 `#4F8CFF`、青 `#2FB3A6`、琥珀 `#FFC24B`、Ink `#101318`），产出矢量应用图标、透明彩色/反白/Ink 单色主标、16–1024 px PNG、含 16/24/32/48/64/128/256 的 `tessera.ico`、深/浅背景横向字标、1600×1200 品牌规范页，以及 `docs/brand.md` 使用规则与文件清单。
+- [x] **应用接入**：新增 `src/ui/brand.rs`，按同一 64×64 几何用 egui painter 绘制 20 px 工具栏徽标，宽窗口显示、双击切换卷并带中英文悬停提示；`ViewportBuilder` 通过 `include_bytes!` 的 64×64 RGBA 设置窗口/任务栏图标。
+- [x] **Windows 文件图标**：新增纯 Rust `build.rs`，解析 `tessera.ico` 生成 `RT_GROUP_ICON` + `RT_ICON` 的 `.res`，再调用 MSVC `cvtres` 转成 COFF 交给链接器；不依赖 `rc.exe` 或 `winresource`。`ExtractAssociatedIcon` 已导出 32×32 图标并目视确认。
+- [x] **站点与文档**：README 中英文顶部换成 `<picture>` 横向字标，展示页 header 换成新 mark 并补 `favicon-32.png` / `apple-touch-icon.png`；单/四视图截图、社交预览与 `docs/brand.md` 同步；文档索引、架构、项目规范补齐品牌与图标构建说明。
+- [x] **构建瘦身**：`sysinfo` 从默认 features 裁剪为仅 `disk`，release profile 改为 `lto = "fat"`、`panic = "abort"`、`opt-level = 3`、`codegen-units = 1`、`strip = true`。本机 `tessera.exe` 7,528,448 → 5,898,240 B（−21.7%），`tessera-cli.exe` 515,584 → 423,936 B（−17.8%）。
+- [x] **本地门禁**：`cargo fmt --all -- --check`、`cargo clippy --all-targets --features screenshot -- -D warnings`、`cargo test --all-targets --features screenshot`（54 lib + 22 main + 8 CLI，共 84 项）、`cargo check --no-default-features --all-targets`、默认 release 双 bin 构建全部通过；PE 子系统 GUI = 2、CLI = 3，版本均为 `0.4.3`。
+- [x] **视觉验收**：1280×820 单视图与四视图截图确认工具栏徽标、窗口标题与布局正常；社交预览重生成后 1280×640 可读；展示页 header 目视确认新 mark 与蓝色 `era` 字标。
+- [x] **CI 验收**：首次 Windows job 因 CI 未初始化 MSVC 环境、PATH 无 `cvtres` 失败；`build.rs` 改为经 `vswhere` 定位 VS 安装目录后修正。提交 `959f97f` 推送后，CI run `46887954467` 的 Ubuntu / macOS / Windows / MSRV 1.95 四个 job 全绿；CodeQL `Push on main` run `46887953657` 通过。功能提交为 `470a242`。
+- [x] **版本**：保持 `0.4.3`，未打新 tag、未发 Release。
 
 ### 界面简化与工具栏收敛
 

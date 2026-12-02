@@ -67,7 +67,7 @@ Tessera 的名字来自“镶嵌瓷砖”。主标把三块不等大的圆角瓷
 - 工具栏徽标：`src/ui/brand.rs` 用同一套 64×64 几何绘制 20 px 图标，宽窗口才显示，双击可切换卷。
 - Windows 文件图标：`build.rs` 用纯 Rust 解析 `tessera.ico`，生成 `RT_GROUP_ICON` + `RT_ICON` 的 `.res`，再调用随 MSVC 附带的 `cvtres` 转成 COFF `.obj` 交给链接器；不依赖 `rc.exe` 或 `winresource`。
 - 站点头像：`site/index.html` 引用 `favicon.svg`、`favicon-32.png` 与 `apple-touch-icon.png`。
-- 社交预览：GitHub 仓库设置使用 `docs/social-preview.png`。
+- 社交预览：源文件为 `docs/social-preview.png`（1280×640）；GitHub 仓库设置的 Social preview 需上传此文件。
 
 ## 范围说明
 

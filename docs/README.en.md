@@ -40,7 +40,7 @@ Build outputs in `target/release/`:
 
 Platform prerequisites:
 
-- **Windows**: MSVC toolchain (Visual Studio Build Tools) and the Windows 10/11 SDK import libraries.
+- **Windows**: MSVC toolchain (Visual Studio Build Tools, including `cvtres`) and the Windows 10/11 SDK import libraries.
 - **macOS**: Xcode Command Line Tools.
 - **Linux**: `libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev`.
 
