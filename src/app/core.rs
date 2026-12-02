@@ -21,6 +21,9 @@ pub struct App {
     pub settings: Settings,
     pub lang: Lang,
     pub settings_open: bool,
+    /// 0 general, 1 scanning, 2 interface, 3 about.
+    pub settings_tab: u8,
+    pub volume_menu_open: bool,
     pub theme: ThemeMode,
     pub palette: Palette,
     pub(crate) applied_theme: Option<ThemeMode>,
@@ -79,6 +82,7 @@ impl App {
         let settings = Settings::load();
         let theme = settings.theme;
         let lang = settings.lang;
+        let default_depth = settings.default_depth;
         let palette = Palette::new(theme);
         let layout = ViewLayout::from_count(view_count);
         let start_dir = start_path
@@ -90,6 +94,8 @@ impl App {
             settings,
             lang,
             settings_open: false,
+            settings_tab: 0,
+            volume_menu_open: false,
             theme,
             palette,
             applied_theme: None,
@@ -98,7 +104,9 @@ impl App {
             tree_is_preview: false,
             last_preview: Instant::now(),
             generation: 0,
-            views: (0..layout.count()).map(|_| View::new(0)).collect(),
+            views: (0..layout.count())
+                .map(|_| View::new_with_depth(0, default_depth))
+                .collect(),
             active: 0,
             layout,
             scanner: None,
@@ -170,8 +178,9 @@ impl App {
         }
         self.layout = layout;
         let focus = self.tree.as_ref().map(|tree| tree.root).unwrap_or(0);
+        let depth = self.settings.default_depth;
         while self.views.len() < layout.count() {
-            self.views.push(View::new(focus));
+            self.views.push(View::new_with_depth(focus, depth));
         }
         if self.active >= layout.count() {
             self.active = 0;

@@ -20,7 +20,6 @@ impl App {
             .unwrap_or(0);
         let mut toggle_theme = false;
         let mut toggle_lang = false;
-        let mut open_settings = false;
         let lang = self.lang;
         egui::Panel::bottom("status")
             .exact_size(28.0)
@@ -111,15 +110,6 @@ impl App {
                         {
                             toggle_lang = true;
                         }
-                        if ui
-                            .push_id("status-settings", |ui| {
-                                ui.button(RichText::new(self.lang.t("Settings", "设置")).size(11.0))
-                            })
-                            .inner
-                            .clicked()
-                        {
-                            open_settings = true;
-                        }
                         if let Some(tree) = &self.tree {
                             if tree.permission_errors > 0 {
                                 let errors = match self.lang {
@@ -148,9 +138,6 @@ impl App {
             };
             self.settings.lang = self.lang;
             self.save_settings();
-        }
-        if open_settings {
-            self.settings_open = true;
         }
     }
 }

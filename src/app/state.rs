@@ -45,6 +45,17 @@ impl DiskInfo {
         out
     }
 
+    /// Mount point without a trailing separator, e.g. `C:` or `/home`.
+    pub fn mount_label(&self) -> String {
+        let text = self.mount.display().to_string();
+        let trimmed = text.trim_end_matches(['\\', '/']);
+        if trimmed.is_empty() {
+            "/".to_string()
+        } else {
+            trimmed.to_string()
+        }
+    }
+
     pub fn used(&self) -> u64 {
         self.total.saturating_sub(self.free)
     }
@@ -131,7 +142,14 @@ pub struct LayoutKey {
 }
 
 impl View {
+    #[cfg(test)]
     pub fn new(focus: NodeId) -> Self {
+        Self::new_with_depth(focus, 4)
+    }
+
+    /// Create a view with an explicit starting depth, used for new scans so
+    /// the default zoom depth from settings takes effect immediately.
+    pub fn new_with_depth(focus: NodeId, depth_limit: u8) -> Self {
         Self {
             focus,
             selected: None,
@@ -144,7 +162,7 @@ impl View {
             layout_key: None,
             layout_stats: crate::ui::treemap_view::LayoutStats::default(),
             hovered: None,
-            depth_limit: 4,
+            depth_limit: depth_limit.clamp(1, 9),
         }
     }
 

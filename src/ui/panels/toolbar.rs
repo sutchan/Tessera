@@ -5,6 +5,8 @@ use eframe::egui::{self, RichText};
 use crate::app::{App, ViewLayout};
 use crate::ui::dialogs::{ExportDialog, ExportKind};
 
+use super::toolbar_actions;
+
 pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
     egui::Panel::top("toolbar")
@@ -21,17 +23,31 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
         )
         .show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.label(
-                    RichText::new(tessera::APP_NAME)
-                        .size(19.0)
-                        .strong()
-                        .color(palette.accent),
-                );
+                let brand = ui
+                    .add(
+                        egui::Label::new(
+                            RichText::new(tessera::APP_NAME)
+                                .size(19.0)
+                                .strong()
+                                .color(palette.accent),
+                        )
+                        .sense(egui::Sense::click()),
+                    )
+                    .on_hover_text(app.lang.t(
+                        "Double-click to scan the next disk volume",
+                        "双击扫描下一个磁盘卷",
+                    ));
+                if brand.double_clicked() {
+                    app.cycle_volume();
+                }
+                ui.add_space(4.0);
+                toolbar_actions::volume_switch(app, ui);
                 ui.add_space(6.0);
 
                 let scanning = app.scanner.is_some();
-                let buttons_width = if scanning { 670.0 } else { 610.0 };
-                let input_width = (ui.available_width() - buttons_width).clamp(130.0, 700.0);
+                let compact = ui.available_width() < 720.0;
+                let buttons_width = if scanning { 590.0 } else { 545.0 };
+                let input_width = (ui.available_width() - buttons_width).clamp(112.0, 700.0);
                 let response = ui.add_sized(
                     [input_width, 24.0],
                     egui::TextEdit::singleline(&mut app.path_input)
@@ -70,20 +86,6 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                 {
                     app.open_picker();
                 }
-                #[cfg(windows)]
-                if ui
-                    .push_id("toolbar-ads", |ui| {
-                        ui.checkbox(&mut app.settings.streams, app.lang.t("ADS", "数据流"))
-                    })
-                    .inner
-                    .on_hover_text(app.lang.t(
-                        "Count NTFS alternate data streams on the next scan (slower)",
-                        "下一次扫描时统计 NTFS 备用数据流（较慢）",
-                    ))
-                    .changed()
-                {
-                    app.save_settings();
-                }
                 if ui
                     .push_id("toolbar-export-json", |ui| ui.button("JSON"))
                     .inner
@@ -106,11 +108,13 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                     app.export = Some(ExportDialog::new(ExportKind::Html));
                 }
                 ui.separator();
-                ui.label(
-                    RichText::new(app.lang.t("Views", "视图"))
-                        .size(11.0)
-                        .color(palette.dim),
-                );
+                if !compact {
+                    ui.label(
+                        RichText::new(app.lang.t("Views", "视图"))
+                            .size(11.0)
+                            .color(palette.dim),
+                    );
+                }
                 for layout in ViewLayout::ALL {
                     let selected = app.layout == layout;
                     if ui
@@ -124,14 +128,10 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                         app.set_layout(layout);
                     }
                 }
-                if ui
-                    .push_id("toolbar-help", |ui| ui.button("?"))
-                    .inner
-                    .on_hover_text(app.lang.t("Help and shortcuts", "帮助与快捷键"))
-                    .clicked()
-                {
-                    app.help_open = true;
-                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    toolbar_actions::settings_button(app, ui);
+                    toolbar_actions::help_icon(app, ui);
+                });
             });
         });
 }

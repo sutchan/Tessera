@@ -4,6 +4,30 @@ All notable changes to Tessera are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Top-left volume switch chip: clicking it opens a list of mounted volumes
+  (with free space), and double-clicking it — or the Tessera name — scans the
+  next volume directly. The active volume is matched case-insensitively, with
+  longest-prefix handling for nested Unix mounts.
+- A larger Settings button in the top-right toolbar, replacing the 11 px status
+  bar link. The settings window now has General / Scanning / Interface / About
+  tabs, vertical scrolling and an 82×26 close button.
+- Real settings for showing the disk-volume sidebar, showing the details panel,
+  and the default zoom depth (1–9). Depth changes apply to current views and
+  every new scan; scan options still apply from the next scan.
+- About tab with version, tagline, project description, GitHub and Releases
+  links, MIT license, settings/snapshot paths and a shortcut summary.
+- Settings keys `show_sidebar`, `show_details` and `default_depth`; ADS moved
+  from the toolbar into the Scanning tab.
+
+### Changed
+
+- Toolbar compacts at narrow widths by hiding the redundant "Views" label, so
+  the enlarged Settings button stays visible at the 880 px minimum width.
+
 ## [0.4.3] - 2026-12-02
 
 ### Added

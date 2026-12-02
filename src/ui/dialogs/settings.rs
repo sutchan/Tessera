@@ -3,105 +3,87 @@ use eframe::egui::{self, RichText};
 use tessera::i18n::Lang;
 
 use crate::app::{App, Settings};
-use crate::ui::theme::ThemeMode;
+
+mod sections;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SettingsTab {
+    General,
+    Scan,
+    Interface,
+    About,
+}
+
+impl SettingsTab {
+    const ALL: [Self; 4] = [Self::General, Self::Scan, Self::Interface, Self::About];
+
+    fn from_index(index: u8) -> Self {
+        Self::ALL
+            .get(index as usize)
+            .copied()
+            .unwrap_or(Self::General)
+    }
+
+    fn index(self) -> u8 {
+        match self {
+            Self::General => 0,
+            Self::Scan => 1,
+            Self::Interface => 2,
+            Self::About => 3,
+        }
+    }
+
+    fn label(self, lang: Lang) -> &'static str {
+        match self {
+            Self::General => lang.t("General", "通用"),
+            Self::Scan => lang.t("Scanning", "扫描"),
+            Self::Interface => lang.t("Interface", "界面"),
+            Self::About => lang.t("About", "关于"),
+        }
+    }
+}
 
 pub fn settings(app: &mut App, ctx: &egui::Context) {
     if !app.settings_open {
         return;
     }
     let lang = app.lang;
+    let palette = app.palette;
     let mut open = true;
     let mut close = false;
-    let mut draft = app.settings;
     let mut reset = false;
+    let mut draft = app.settings;
+    let mut tab = SettingsTab::from_index(app.settings_tab);
 
     egui::Window::new(lang.t("Settings", "设置"))
         .id(egui::Id::unique("dialog-settings"))
         .open(&mut open)
-        .resizable(false)
+        .resizable(true)
         .collapsible(false)
         .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
-        .default_width(430.0)
+        .default_width(520.0)
+        .min_width(460.0)
         .show(ctx, |ui| {
-            ui.label(RichText::new(lang.t("Appearance", "外观")).strong());
-            ui.add_space(3.0);
-            ui.horizontal(|ui| {
-                ui.label(lang.t("Language", "语言"));
-                egui::ComboBox::from_id_salt("settings-language")
-                    .selected_text(draft.lang.label())
-                    .show_ui(ui, |ui| {
-                        for choice in Lang::ALL {
-                            ui.selectable_value(&mut draft.lang, choice, choice.label());
-                        }
-                    });
-                ui.add_space(12.0);
-                ui.label(lang.t("Theme", "主题"));
-                egui::ComboBox::from_id_salt("settings-theme")
-                    .selected_text(draft.theme.label(draft.lang))
-                    .show_ui(ui, |ui| {
-                        for choice in ThemeMode::ALL {
-                            ui.selectable_value(
-                                &mut draft.theme,
-                                choice,
-                                choice.label(draft.lang),
-                            );
-                        }
-                    });
-            });
-
-            ui.add_space(10.0);
-            ui.separator();
-            ui.add_space(6.0);
-            ui.label(RichText::new(lang.t("Scanning", "扫描")).strong());
-            ui.add_space(3.0);
-            #[cfg(windows)]
-            ui.checkbox(
-                &mut draft.streams,
-                lang.t("Count NTFS alternate data streams", "统计 NTFS 备用数据流"),
-            )
-            .on_hover_text(lang.t(
-                "Slower: reads every file's named streams as well as its size.",
-                "较慢：除文件大小外还会读取每个文件的命名数据流。",
-            ));
-            ui.checkbox(
-                &mut draft.skip_hidden,
-                lang.t("Skip dot-prefixed entries", "跳过以点开头的项目"),
-            );
-            ui.horizontal(|ui| {
-                ui.label(lang.t("Scanner threads", "扫描线程"));
-                ui.add(
-                    egui::DragValue::new(&mut draft.threads)
-                        .range(0..=64)
-                        .speed(1.0),
-                );
-                if draft.threads == 0 {
-                    ui.label(
-                        RichText::new(lang.t("Auto (logical CPUs)", "自动（逻辑 CPU 数）"))
-                            .size(10.5)
-                            .color(app.palette.dim),
-                    );
+            ui.horizontal_wrapped(|ui| {
+                for choice in SettingsTab::ALL {
+                    ui.selectable_value(&mut tab, choice, choice.label(lang));
                 }
             });
-
-            ui.add_space(10.0);
             ui.separator();
+
+            egui::ScrollArea::vertical()
+                .id_salt("settings-tab-scroll")
+                .max_height(390.0)
+                .auto_shrink([false, true])
+                .show(ui, |ui| match tab {
+                    SettingsTab::General => sections::general(ui, &mut draft, lang, palette),
+                    SettingsTab::Scan => sections::scan(ui, &mut draft, lang, palette),
+                    SettingsTab::Interface => sections::interface(ui, &mut draft, lang, palette),
+                    SettingsTab::About => sections::about(ui, lang, palette),
+                });
+
             ui.add_space(6.0);
-            ui.checkbox(
-                &mut draft.restore_last,
-                lang.t("Restore the last scan on launch", "启动时恢复上次扫描"),
-            );
-
-            ui.add_space(8.0);
-            ui.label(
-                RichText::new(lang.t(
-                    "These preferences are saved for the next launch. Scan options apply to the next scan.",
-                    "这些偏好会保存到下次启动；扫描选项从下一次扫描开始生效。",
-                ))
-                .size(10.5)
-                .color(app.palette.dim),
-            );
-
-            ui.add_space(10.0);
+            ui.separator();
             ui.horizontal(|ui| {
                 if ui
                     .push_id("settings-reset-defaults", |ui| {
@@ -111,10 +93,16 @@ pub fn settings(app: &mut App, ctx: &egui::Context) {
                     .clicked()
                 {
                     reset = true;
+                    tab = SettingsTab::General;
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui
-                        .push_id("settings-close", |ui| ui.button(lang.t("Close", "关闭")))
+                        .push_id("settings-close", |ui| {
+                            ui.add_sized(
+                                [82.0, 26.0],
+                                egui::Button::new(RichText::new(lang.t("Close", "关闭")).strong()),
+                            )
+                        })
                         .inner
                         .clicked()
                     {
@@ -124,17 +112,24 @@ pub fn settings(app: &mut App, ctx: &egui::Context) {
             });
         });
 
-    if close {
-        open = false;
-    }
     if reset {
         draft = Settings::default();
     }
     if draft != app.settings {
+        let old = app.settings;
         app.settings = draft;
         app.lang = draft.lang;
         app.theme = draft.theme;
+        if draft.default_depth != old.default_depth {
+            for view in &mut app.views {
+                view.depth_limit = draft.default_depth;
+            }
+        }
         app.save_settings();
+    }
+    app.settings_tab = tab.index();
+    if close {
+        open = false;
     }
     app.settings_open = open;
 }

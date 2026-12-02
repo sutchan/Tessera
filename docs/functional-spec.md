@@ -49,7 +49,7 @@ Tessera 帮用户在一次本地扫描中回答三个问题：
 4. 用户可在 1/2/4 视图间切换，为每个视图独立输入过滤和深度。
 5. 右侧详情显示当前目录、标签、ADS、内容列表和全盘最大文件；可定位或打开文件夹。
 6. 用户可从工具栏导出 JSON/CSV/HTML，或保存快照；导出错误就地显示。
-7. 用户可在设置中切换语言/主题、ADS、点开头项、线程和启动恢复；语言按钮可即时切换。
+7. 左上角磁盘卷按钮单击可选择卷，双击按钮或 `Tessera` 名称直接扫描下一个卷；设置窗口的“通用 / 扫描 / 界面 / 关于”标签可切换语言/主题、ADS、点开头项、线程、启动恢复、左右面板显示和默认深度，并查看版本与项目链接。
 
 ### 3.2 CLI 流程
 
@@ -194,8 +194,10 @@ Tessera 帮用户在一次本地扫描中回答三个问题：
 
 ### FR-14 设置与国际化
 
-- 设置键：`lang/theme/streams/skip_hidden/threads/restore_last`。
-- 默认：中文、深色、ADS 关、不跳过点开头项、线程 0（自动）、启动不恢复。
+- 设置键：`lang/theme/streams/skip_hidden/threads/restore_last/show_sidebar/show_details/default_depth`。
+- 默认：中文、深色、ADS 关、不跳过点开头项、线程 0（自动）、启动不恢复、左右面板显示、默认深度 4（范围 1–9）。
+- 语言/主题修改即时生效并落盘；扫描选项下一次扫描生效；启动恢复下一次启动生效；默认深度同步应用到当前视图和之后的新扫描；面板开关即时控制侧栏和详情栏绘制。
+- 设置窗口分“通用 / 扫描 / 界面 / 关于”四标签并垂直滚动；关于页显示版本、简介、仓库/发布链接、MIT 许可证、设置/快照路径和快捷键摘要。
 - 路径：Windows `%APPDATA%\Tessera\settings.txt`；macOS `~/Library/Application Support/Tessera/settings.txt`；Linux `$XDG_CONFIG_HOME/tessera/settings.txt` 或 `~/.config/tessera/settings.txt`。
 - 语言/主题修改即时生效并落盘；扫描选项下一次扫描生效；启动恢复下一次启动生效。
 - 设置保存经原子写；失败必须在状态栏或设置对话框显示，不得静默吞掉。

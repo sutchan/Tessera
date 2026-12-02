@@ -4,6 +4,7 @@ mod bars;
 mod details;
 mod sidebar;
 mod toolbar;
+mod toolbar_actions;
 
 pub use bars::{breadcrumbs, filter_bar};
 pub use details::details;

@@ -89,7 +89,7 @@ tessera-cli scan C:\Windows `
 | 会话缓存 | 已实现 | 最多 4 份完整树，纯内存切换 |
 | 跨会话快照 | 已实现 | `TSC1` 二进制，版本/根/父节点/长度校验，临时文件原子替换 |
 | JSON/CSV/HTML/文本导出 | 已实现 | 流式写；CSV 防公式注入（含前置空白变体）；HTML 自包含、无脚本、顶层预算内最多 3,500 矩形 |
-| 设置持久化 | 已实现 | `settings.txt` 原子写，失败可见；语言/主题/ADS/点开头项/线程/启动恢复 |
+| 设置持久化 | 已实现 | `settings.txt` 原子写，失败可见；语言/主题/ADS/点开头项/线程/启动恢复/面板显示/默认深度 |
 | 中英文 GUI | 已实现 | 工具栏、侧栏、详情、对话框、帮助、状态消息；默认中文 |
 | GUI/CLI 双入口 | 已实现 | Windows GUI Subsystem 2；`tessera-cli` Console Subsystem 3 |
 | 安装包与签名 | 未实现 | 目前只有 Windows portable zip；无 MSI/DMG/DEB，无代码签名 |

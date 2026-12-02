@@ -20,6 +20,7 @@ mod state;
 mod status;
 mod tag_actions;
 mod ui;
+mod volumes;
 
 pub use core::App;
 pub use settings::Settings;
@@ -73,8 +74,12 @@ impl eframe::App for App {
         self.handle_keys(&ctx);
 
         self.draw_toolbar(ui);
-        self.draw_sidebar(ui);
-        self.draw_details(ui);
+        if self.settings.show_sidebar {
+            self.draw_sidebar(ui);
+        }
+        if self.settings.show_details {
+            self.draw_details(ui);
+        }
         self.draw_status(ui);
         self.draw_center(ui);
 

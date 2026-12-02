@@ -67,7 +67,10 @@ impl App {
             .map(|current| current.root_path == tree.root_path)
             .unwrap_or(false);
         if !same_root {
-            self.views = (0..self.layout.count()).map(|_| View::new(root)).collect();
+            let depth = self.settings.default_depth;
+            self.views = (0..self.layout.count())
+                .map(|_| View::new_with_depth(root, depth))
+                .collect();
             self.active = 0;
         } else {
             let old = self.tree.as_ref().expect("same_root checked above");

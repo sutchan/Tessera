@@ -84,7 +84,7 @@ Common options:
 
 See `tessera-cli scan --help` for the full set.
 
-The interface is straightforward: pick a volume or path from the toolbar to start scanning; `1` / `2` / `4` splits the view; the filter box accepts size, extension, type and name conditions; Settings switches 简体中文 / English, themes, scanner threads, ADS and restore-on-launch. See the [functional specification](functional-spec.md) for details.
+The interface is straightforward: pick a volume or path to start scanning; click the top-left volume chip to switch volumes, or double-click it (or the Tessera name) to scan the next volume directly. The toolbar `1` / `2` / `4` splits the view; the filter box accepts size, extension, type and name conditions. The larger Settings button at the top-right opens General / Scanning / Interface / About tabs for language, theme, threads, ADS, restore-on-launch, panel visibility, default zoom depth, version, repository, releases and local config paths. See the [functional specification](functional-spec.md) for details.
 
 ## Known limitations
 

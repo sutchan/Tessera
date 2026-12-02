@@ -133,8 +133,9 @@ tessera 核心库 (src/lib.rs)
 
 - 双击目录下钻，`Backspace`/`Esc` 返回上级，`F5` 重扫，`Ctrl+O` 打开目录选择器。
 - 工具栏 `1`/`2`/`4` 或 `Ctrl+1`/`Ctrl+2`/`Ctrl+4` 切换布局；点击面板激活，再独立过滤和缩放。
-- 状态栏语言按钮即时切换 `Lang` 并写入 `settings.txt`；设置对话框修改语言和主题也即时应用。
-- 设置窗口用 `Align2::CENTER_CENTER` 锚定，避免主窗口靠左时被屏幕裁切。
+- 左上角磁盘卷按钮显示当前卷：单击弹出卷列表（含可用空间），双击它或 `Tessera` 名称直接扫描下一个卷；路径归属按大小写不敏感的最长挂载前缀匹配。
+- 状态栏语言按钮即时切换 `Lang` 并写入 `settings.txt`；右上角放大的设置按钮打开四标签设置窗口，修改语言和主题即时应用。
+- 设置窗口用 `Align2::CENTER_CENTER` 锚定，避免主窗口靠左时被屏幕裁切；窗口带四标签和垂直滚动。
 
 ## 8. 功能子系统
 
@@ -163,7 +164,7 @@ tessera 核心库 (src/lib.rs)
 
 ### 8.5 设置与国际化
 
-`settings.txt` 是 `key=value` 行格式，键为 `lang/theme/streams/skip_hidden/threads/restore_last`。默认中文、深色、ADS 关闭、不跳过点开头项、线程 0（自动）、启动不恢复。设置与标签均通过 `persist::write_atomic` 保存；解析失败时使用默认值，保存失败会在状态栏或对话框中显示，不再静默吞掉。
+`settings.txt` 是 `key=value` 行格式，键为 `lang/theme/streams/skip_hidden/threads/restore_last/show_sidebar/show_details/default_depth`。默认中文、深色、ADS 关闭、不跳过点开头项、线程 0（自动）、启动不恢复、左右面板显示、默认深度 4。`default_depth` 限制 1–9，并同步应用到当前视图和之后的新视图；面板开关控制侧栏与详情栏是否绘制。设置与标签均通过 `persist::write_atomic` 保存；解析失败时使用默认值，保存失败会在状态栏或对话框中显示，不再静默吞掉。
 
 国际化是 `Lang::{En, ZhCn}` 加 `lang.t(en, zh)` 静态双语文案，默认中文。本地化范围是 GUI；CLI 帮助/报告和 HTML 报告仍为固定英文/中文，不随 GUI 语言变化。
 

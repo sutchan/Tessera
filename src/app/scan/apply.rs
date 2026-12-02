@@ -116,6 +116,7 @@ impl App {
     pub(crate) fn install_tree(&mut self, tree: Tree) {
         self.generation += 1;
         let root = tree.root;
+        let default_depth = self.settings.default_depth;
         let previous = self.tree.take();
         let same_root = previous
             .as_ref()
@@ -131,7 +132,7 @@ impl App {
                 } else {
                     root
                 };
-                let mut next = View::new(focus);
+                let mut next = View::new_with_depth(focus, view.depth_limit);
                 next.history = view
                     .history
                     .iter()
@@ -154,7 +155,9 @@ impl App {
             self.views = views;
             self.active = active;
         } else {
-            self.views = (0..self.layout.count()).map(|_| View::new(root)).collect();
+            self.views = (0..self.layout.count())
+                .map(|_| View::new_with_depth(root, default_depth))
+                .collect();
             self.active = 0;
         }
         self.top_files = tree.largest_files(18);
