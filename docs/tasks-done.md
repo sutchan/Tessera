@@ -18,6 +18,7 @@
 - [x] **CI 恢复**：`.github/workflows/ci.yml` 恢复 `push`（main）、`pull_request`、`workflow_dispatch`，三平台 matrix + Ubuntu MSRV 1.95、只读权限、concurrency 与超时；`.github/workflows/release.yml` 恢复 Ubuntu / macOS / Windows 三平台托管构建，产出 zip / tar.gz / SHA256，并由 `publish` 附加到 GitHub Release。
 - [x] **CI 验收**：设置完成后 `workflow_dispatch` run `46805012195` 全绿；本轮提交 `8883202` 触发的 push run `46807101065` 同样全绿，四个 job 均在 `GitHub Actions` 托管 Runner：`check (ubuntu-latest)`、`check (macos-latest)`、`check (windows-latest)`、`msrv (Rust 1.95)`。
 - [x] **依赖与社区文件**：新增 `.github/dependabot.yml`（Cargo + GitHub Actions，每周一，分组更新）、`SECURITY.md`（私报漏洞与 7 天响应）、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、PR 模板与 Bug / Feature issue 表单；创建 `dependencies` 标签；README 中英文增加 CI / Release / License 徽章及贡献、安全入口。GitHub community profile 健康度为 100%。
+- [x] **Dependabot 首次运行修正**：首次 PR #1 把 `dtolnay/rust-toolchain@1.95.0` 当作 action 版本升级到 `1.120.0`，导致 MSRV job 失败；已在 `dependabot.yml` 中 ignore `dtolnay/rust-toolchain` 并关闭 #1，避免工具链版本与 action 版本混淆。
 - [x] **文档同步**：`docs/tasks.md` 移除“私有仓库 Actions 计费限制”的过期说明，改为公开仓库 + 托管 Runner 的现状；本归档记录公开与设置优化。版本仍为 `0.4.2`，未打 tag、未发 Release。
 
 ## 2026-12-01
