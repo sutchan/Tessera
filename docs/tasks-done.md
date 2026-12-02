@@ -13,11 +13,11 @@
 - [x] **Actions 设置**：默认 workflow 权限设为只读；Fork PR 对外部贡献者全部要求审批；允许的 Actions 限定为 GitHub 自有 + `dtolnay/rust-toolchain@*`、`Swatinem/rust-cache@*`、`softprops/action-gh-release@*`。白名单必须用 `PUT /actions/permissions/selected-actions` 单独提交，嵌套在 `PUT /actions/permissions` 会被忽略。
 - [x] **自托管 Runner 清理**：公开仓库不再使用自托管 Runner；已通过 API 注销 runner id 21，停止并禁用本机服务 `actions.runner.sutchan-Tessera.Tessera-Windows`，保留 `C:\actions-runner` 文件以便回滚或重装。三平台 CI 全部改回 GitHub 托管 Runner。
 - [x] **安全功能**：Dependabot alerts、Dependabot security updates、Private vulnerability reporting、Secret scanning、Push protection 已开启；CodeQL 默认设置已启用并完成首轮 `actions` 扫描（run `46804784710` success）。CodeQL 默认设置不支持 Rust，Rust 依赖漏洞由 Dependabot 覆盖。
-- [x] **分支与标签保护**：`main` 启用管理员同样生效的保护，禁止强推与删除，要求线性历史；`v*` 标签规则集 `Protect release tags`（id `28536983`）禁止更新与删除。
-- [x] **发布设置**：启用 release immutability（`PUT /repos/sutchan/Tessera/immutable-releases` 返回 204，复核 `enabled=true`）；Social preview 使用新生成的 `docs/social-preview.png`（1280×640，深色底 + 真实界面截图 + 标语）。
+- [x] **分支与标签保护**：`main` 启用管理员同样生效的保护，禁止强推与删除，要求线性历史，并要求 PR 对话解决；不强制 PR 或状态检查，以保留单人直接推送 `main` 的现有流程。`v*` 标签规则集 `Protect release tags`（id `28536983`）禁止更新与删除。
+- [x] **发布设置**：启用 release immutability（`PUT /repos/sutchan/Tessera/immutable-releases` 返回 204，复核 `enabled=true`）；Social preview 使用新生成的 `docs/social-preview.png`（1280×640，深色底 + 真实界面截图 + 标语），GitHub 页面 `og:image` 已返回该 1280×640 图片。
 - [x] **CI 恢复**：`.github/workflows/ci.yml` 恢复 `push`（main）、`pull_request`、`workflow_dispatch`，三平台 matrix + Ubuntu MSRV 1.95、只读权限、concurrency 与超时；`.github/workflows/release.yml` 恢复 Ubuntu / macOS / Windows 三平台托管构建，产出 zip / tar.gz / SHA256，并由 `publish` 附加到 GitHub Release。
-- [x] **CI 验收**：设置完成后 `workflow_dispatch` run `46805012195` 全绿，四个 job 均在 `GitHub Actions` 托管 Runner：`check (ubuntu-latest)`、`check (macos-latest)`、`check (windows-latest)`、`msrv (Rust 1.95)`。
-- [x] **依赖与社区文件**：新增 `.github/dependabot.yml`（Cargo + GitHub Actions，每周一，分组更新）、`SECURITY.md`（私报漏洞与 7 天响应）、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、PR 模板与 Bug / Feature issue 表单；README 中英文增加 CI / Release / License 徽章及贡献、安全入口。
+- [x] **CI 验收**：设置完成后 `workflow_dispatch` run `46805012195` 全绿；本轮提交 `8883202` 触发的 push run `46807101065` 同样全绿，四个 job 均在 `GitHub Actions` 托管 Runner：`check (ubuntu-latest)`、`check (macos-latest)`、`check (windows-latest)`、`msrv (Rust 1.95)`。
+- [x] **依赖与社区文件**：新增 `.github/dependabot.yml`（Cargo + GitHub Actions，每周一，分组更新）、`SECURITY.md`（私报漏洞与 7 天响应）、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、PR 模板与 Bug / Feature issue 表单；创建 `dependencies` 标签；README 中英文增加 CI / Release / License 徽章及贡献、安全入口。GitHub community profile 健康度为 100%。
 - [x] **文档同步**：`docs/tasks.md` 移除“私有仓库 Actions 计费限制”的过期说明，改为公开仓库 + 托管 Runner 的现状；本归档记录公开与设置优化。版本仍为 `0.4.2`，未打 tag、未发 Release。
 
 ## 2026-12-01
