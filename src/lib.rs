@@ -10,6 +10,7 @@ pub mod filter;
 pub mod format;
 pub mod i18n;
 pub mod model;
+pub mod persist;
 pub mod scanner;
 pub mod shell;
 pub mod tags;

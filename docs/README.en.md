@@ -14,7 +14,7 @@ A cross-platform disk space treemap analyzer in Rust, inspired by [SpaceSniffer]
 
 ## Get it
 
-- **Windows x64 portable build**: [Tessera 0.4.1](https://github.com/sutchan/Tessera/releases/tag/v0.4.1), unzip and run; includes both GUI and CLI.
+- **Windows x64 portable build**: [Tessera 0.4.1](https://github.com/sutchan/Tessera/releases/tag/v0.4.1), unzip and run; includes both GUI and CLI. The source tree is now `0.4.3` (code audit and robustness fixes); its Release is pending verification.
 - **Other platforms or latest code**: build from source.
 - **Project showcase**: [tessera.appti.cn](https://tessera.appti.cn).
 
@@ -93,6 +93,7 @@ The interface is straightforward: pick a volume or path from the toolbar to star
 - ADS bytes are reported separately and do not affect treemap areas.
 - GUI HTML export applies the full active filter, JSON only inherits its size floor, and CSV exports the full tree.
 - CLI help and terminal reports are English-only, the HTML report is Chinese-only. CJK fonts come from the OS; use `TESSERA_FONT` to override.
+- `tessera-cli` does not install a graceful Ctrl-C handler, so an interrupted long scan ends by OS default. Broken pipes on stdout/stderr are tolerated and no longer panic.
 
 ## Documentation
 

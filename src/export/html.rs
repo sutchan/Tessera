@@ -71,6 +71,7 @@ pub fn write_html(
     let items: Vec<(NodeId, u64)> = tree
         .children(tree.root)
         .iter()
+        .take(budget)
         .map(|id| (*id, weight_of(tree, *id, filtered)))
         .filter(|(_, weight)| *weight >= opts.min_size && *weight > 0)
         .collect();
@@ -103,7 +104,8 @@ pub fn write_html(
             let weight = filtered
                 .map(|sizes| sizes.get(index).copied().unwrap_or(0))
                 .unwrap_or(node.size);
-            category_bytes[category_index(node.category)] += weight;
+            let category = category_index(node.category);
+            category_bytes[category] = category_bytes[category].saturating_add(weight);
         }
     }
     writeln!(out, "<div class=\"legend-row\">")?;

@@ -42,7 +42,8 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
                 .on_hover_text(format!("{} {}", data.lang.t("Rule:", "规则："), tag.rule()));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui
-                    .small_button("×")
+                    .push_id(("sidebar-tag-remove", index), |ui| ui.small_button("×"))
+                    .inner
                     .on_hover_text(data.lang.t("Remove tag", "删除标签"))
                     .clicked()
                 {
@@ -58,7 +59,10 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
     }
     if !data.tags_full
         && ui
-            .small_button(data.lang.t("+ Add tag", "+ 添加标签"))
+            .push_id("sidebar-tag-add", |ui| {
+                ui.small_button(data.lang.t("+ Add tag", "+ 添加标签"))
+            })
+            .inner
             .clicked()
     {
         actions.add_tag = true;

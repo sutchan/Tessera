@@ -19,17 +19,21 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<tessera::mod
     ui.add_space(2.0);
     let mut clicked = None;
     for (id, name, size, color) in &data.top_files {
-        if row(
-            ui,
-            name,
-            tessera::format::human_size(*size),
-            None,
-            *color,
-            data.selected == Some(*id),
-            palette,
-            data.lang,
-        )
-        .clicked()
+        if ui
+            .push_id(("details-largest-file", *id), |ui| {
+                row(
+                    ui,
+                    name,
+                    tessera::format::human_size(*size),
+                    None,
+                    *color,
+                    data.selected == Some(*id),
+                    palette,
+                    data.lang,
+                )
+            })
+            .inner
+            .clicked()
         {
             clicked = Some(*id);
         }

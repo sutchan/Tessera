@@ -19,8 +19,11 @@ pub(super) fn contains_ignore_ascii_case(haystack: &str, needle: &str) -> bool {
     if needle.is_empty() {
         return true;
     }
-    let hay = haystack.to_ascii_lowercase();
-    hay.contains(&needle.to_ascii_lowercase())
+    let needle = needle.as_bytes();
+    haystack
+        .as_bytes()
+        .windows(needle.len())
+        .any(|window| window.eq_ignore_ascii_case(needle))
 }
 
 pub(super) fn tokenize(raw: &str) -> Vec<String> {

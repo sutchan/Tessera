@@ -1,6 +1,6 @@
 # Tessera 项目规范
 
-> 状态：现行工程规范，基线 `0.4.2` / `ce44187`，更新于 2026-12-01。
+> 状态：现行工程规范，基线 `0.4.3`（审查起点 `c42773b`），更新于 2026-12-02。
 > 本文件规定“项目应该怎样协作、提交、测试和发布”；功能行为以[功能规格](functional-spec.md)为准，结构事实以[技术架构](architecture.md)为准。
 
 ## 1. 效力与适用范围
@@ -69,11 +69,11 @@
 3. 本地门禁通过（见第 8 节），包括 release 双 bin。
 4. Windows PE 子系统符合预期：`tessera.exe` = GUI (2)，`tessera-cli.exe` = Console (3)。
 5. GUI 启动冒烟：窗口出现、标题正常、进程响应、无控制台黑框；CLI `--version`、`--help`、`scan` 正常。
-6. GitHub Actions 三平台 + MSRV 全绿；私有仓库计费期间，打 tag 前必须手动 dispatch 并保存 run 链接。
+6. GitHub Actions 三平台 + MSRV 全绿；公开仓库托管 Runner 在 push/PR 上自动触发，打 tag 前确认 `main` 最新 run 成功并保存链接。
 7. Release 资产包含 `tessera`、`tessera-cli`、README、LICENSE、CHANGELOG、SHA256。
 8. 版本号、tag、Release 标题一致；未验证的功能不得写进发布说明。
 
-**当前状态**：`0.4.2` 为当前开发版本（目录切换性能优化），未打 tag、未发 Release；`0.4.1` 为最近已发布版本。CI 因私有仓库计费限制只保留 `workflow_dispatch`，这是已知运维限制，不是“CI 已自动守护”。
+**当前状态**：`0.4.3` 为当前开发版本（代码审查、稳健性与性能修复），未打 tag、未发 Release；`0.4.2` 为未切版本的开发基线；`0.4.1` 为最近已发布版本。仓库已公开，CI 由 GitHub 托管 Runner 在 push/PR 上自动执行三平台与 MSRV 门禁。
 
 ## 5. 代码与模块规范
 
@@ -157,7 +157,7 @@ cargo build --release --bin tessera --bin tessera-cli
 
 - 矩阵：Ubuntu、macOS、Windows；另设 Rust 1.95 MSRV job。
 - CI 至少执行 fmt、Clippy（`--all-targets --all-features`）、无 GUI 核心测试、headless `cargo check --no-default-features --all-targets`、全量测试、release 构建。
-- CI 当前只手动触发（私有仓库计费限制）；发布前必须手动跑并保存 run 链接。
+- CI 在 push/PR 上自动触发，由 GitHub 托管 Runner 执行；发布前必须确认 `main` 最新 run 三平台 + MSRV 全绿。
 - 修改 Clippy feature 覆盖时必须同时考虑 Linux 的 eframe/image 依赖，避免新失败。
 - 本机只跑轻量门禁也可，但三平台与 MSRV 的最终结论以 CI 为准。
 
@@ -172,7 +172,7 @@ cargo build --release --bin tessera --bin tessera-cli
 
 ## 10. 仓库与提交卫生
 
-- 仓库默认保持 Private；转为 Public 必须由用户明确决定，不能在发布脚本里自动切换。
+- 仓库当前为 Public；任何再次切换可见性的动作必须由用户明确决定，不能在发布脚本里自动切换。
 - `Cargo.lock` 必须入库；`target/`、导出报告、临时文件、IDE 目录不得入库。
 - IDE 配置目录（`.vscode/`、`.idea/`、`.codebuddy/`、`.workbuddy/`、`.claude/`、`.cursor/`）继续忽略。
 - `tessera.code-workspace` 是用户工作区配置，不得删除、移动或“整理”掉；清理前必须确认可回滚。

@@ -10,6 +10,17 @@ use crate::app::View;
 
 use super::App;
 
+fn remap_node(
+    old: &Tree,
+    new: &Tree,
+    id: tessera::model::NodeId,
+) -> Option<tessera::model::NodeId> {
+    if (id as usize) >= old.nodes.len() {
+        return None;
+    }
+    new.find_path(&old.path_of(id))
+}
+
 impl App {
     pub(crate) fn poll_scanner(&mut self, ctx: &egui::Context) {
         let Some(scanner) = &self.scanner else {
@@ -32,6 +43,18 @@ impl App {
         let scanner = self.scanner.take().expect("checked above");
         if let Some(result) = scanner.take_result() {
             self.apply_result(result);
+        } else {
+            // The worker vanished without publishing a result (for example a
+            // panic outside the catch_unwind guard). Never leave a stale
+            // preview pinned on screen with no way to finish.
+            self.tree = None;
+            self.tree_is_preview = false;
+            self.progress = tessera::scanner::Progress::default();
+            let message = self.lang.t(
+                "The scan stopped without producing a result.",
+                "扫描已停止，但没有生成结果。",
+            );
+            self.status = Some((message.to_string(), Instant::now()));
         }
         ctx.request_repaint();
     }
@@ -47,13 +70,17 @@ impl App {
             self.views = (0..self.layout.count()).map(|_| View::new(root)).collect();
             self.active = 0;
         } else {
+            let old = self.tree.as_ref().expect("same_root checked above");
             for view in &mut self.views {
-                if view.focus as usize >= tree.nodes.len() {
-                    view.focus = root;
-                    view.history.clear();
-                    view.selected = None;
-                    view.hovered = None;
-                }
+                let focus = remap_node(old, &tree, view.focus).unwrap_or(root);
+                let history = std::mem::take(&mut view.history)
+                    .into_iter()
+                    .filter_map(|id| remap_node(old, &tree, id))
+                    .collect();
+                view.focus = focus;
+                view.history = history;
+                view.selected = view.selected.and_then(|id| remap_node(old, &tree, id));
+                view.hovered = view.hovered.and_then(|id| remap_node(old, &tree, id));
             }
         }
         self.generation += 1;

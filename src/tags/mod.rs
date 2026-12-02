@@ -5,8 +5,6 @@
 //! content. The set is small on purpose (8 slots, one bit each) and persisted
 //! as a plain text file — no serde, no config database.
 
-use std::io;
-
 use crate::filter::Filter;
 use crate::model::{Node, Tree};
 
@@ -66,7 +64,13 @@ impl TagSet {
     }
 
     pub fn add(&mut self, tag: Tag) -> bool {
-        if self.full() || tag.label.trim().is_empty() || tag.rule().is_empty() {
+        let label = tag.label.trim();
+        if self.full()
+            || label.is_empty()
+            || tag.rule().is_empty()
+            || !valid_field(label)
+            || !valid_field(tag.rule())
+        {
             return false;
         }
         self.tags.push(tag);
@@ -111,81 +115,16 @@ impl TagSet {
         }
         masks
     }
+}
 
-    pub fn parse(text: &str) -> Self {
-        let mut tags = Vec::new();
-        for line in text.lines() {
-            let line = line.trim();
-            if line.is_empty() || line.starts_with('#') {
-                continue;
-            }
-            let mut parts = line.splitn(3, '|');
-            let label = parts.next().unwrap_or("").trim();
-            let color = parts.next().unwrap_or("").trim();
-            let rule = parts.next().unwrap_or("").trim();
-            if label.is_empty() || rule.is_empty() {
-                continue;
-            }
-            let color = parse_color(color).unwrap_or(COLORS[tags.len() % COLORS.len()]);
-            tags.push(Tag::new(label, color, rule));
-            if tags.len() == MAX_TAGS {
-                break;
-            }
-        }
-        Self { tags }
-    }
-
-    pub fn to_text(&self) -> String {
-        let mut out = String::from(
-            "# Tessera color tags: label | RRGGBB | filter rule\n\
-             # Rules use the filter syntax: >10mb, *.mp4, type:video, name:cache, dir\n",
-        );
-        for tag in &self.tags {
-            out.push_str(&format!(
-                "{} | {:06x} | {}\n",
-                tag.label.trim(),
-                tag.color,
-                tag.rule()
-            ));
-        }
-        out
-    }
-
-    pub fn load(path: &std::path::Path) -> Self {
-        match std::fs::read_to_string(path) {
-            Ok(text) => Self::parse(&text),
-            Err(_) => Self::default(),
-        }
-    }
-
-    pub fn load_or_default(path: &std::path::Path) -> Self {
-        if path.exists() {
-            Self::load(path)
-        } else {
-            Self::defaults()
-        }
-    }
-
-    pub fn save(&self, path: &std::path::Path) -> io::Result<()> {
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        std::fs::write(path, self.to_text())
-    }
-
-    pub fn defaults() -> Self {
-        Self {
-            tags: vec![
-                Tag::new("Videos", COLORS[0], "type:video"),
-                Tag::new("Caches", COLORS[1], "name:cache"),
-                Tag::new("Big files", COLORS[2], ">500mb"),
-            ],
-        }
-    }
+fn valid_field(value: &str) -> bool {
+    !value
+        .chars()
+        .any(|ch| ch == '|' || ch == '\n' || ch == '\r')
 }
 
 mod config;
-use config::parse_color;
+mod store;
 pub use config::{config_dir, config_path};
 
 #[cfg(test)]

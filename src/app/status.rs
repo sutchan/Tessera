@@ -85,28 +85,37 @@ impl App {
                             .color(palette.dim),
                         );
                         if ui
-                            .add(egui::Button::new(
-                                RichText::new(self.theme.toggle_label(self.lang)).size(11.0),
-                            ))
+                            .push_id("status-theme-toggle", |ui| {
+                                ui.add(egui::Button::new(
+                                    RichText::new(self.theme.toggle_label(self.lang)).size(11.0),
+                                ))
+                            })
+                            .inner
                             .clicked()
                         {
                             toggle_theme = true;
                         }
                         if ui
-                            .add(egui::Button::new(
-                                RichText::new(match self.lang {
-                                    tessera::i18n::Lang::En => "中文",
-                                    tessera::i18n::Lang::ZhCn => "EN",
-                                })
-                                .size(11.0),
-                            ))
+                            .push_id("status-lang-toggle", |ui| {
+                                ui.add(egui::Button::new(
+                                    RichText::new(match self.lang {
+                                        tessera::i18n::Lang::En => "中文",
+                                        tessera::i18n::Lang::ZhCn => "EN",
+                                    })
+                                    .size(11.0),
+                                ))
+                            })
+                            .inner
                             .on_hover_text(self.lang.t("Switch language", "切换语言"))
                             .clicked()
                         {
                             toggle_lang = true;
                         }
                         if ui
-                            .button(RichText::new(self.lang.t("Settings", "设置")).size(11.0))
+                            .push_id("status-settings", |ui| {
+                                ui.button(RichText::new(self.lang.t("Settings", "设置")).size(11.0))
+                            })
+                            .inner
                             .clicked()
                         {
                             open_settings = true;
@@ -130,7 +139,7 @@ impl App {
         if toggle_theme {
             self.theme = self.theme.toggle();
             self.settings.theme = self.theme;
-            let _ = self.settings.save();
+            self.save_settings();
         }
         if toggle_lang {
             self.lang = match self.lang {
@@ -138,7 +147,7 @@ impl App {
                 tessera::i18n::Lang::ZhCn => tessera::i18n::Lang::En,
             };
             self.settings.lang = self.lang;
-            let _ = self.settings.save();
+            self.save_settings();
         }
         if open_settings {
             self.settings_open = true;

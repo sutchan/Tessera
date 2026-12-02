@@ -10,7 +10,7 @@
 //! tree as a snapshot and keeps "Rescan" one click away.
 
 use std::fs::File;
-use std::io::{self, BufReader, BufWriter, Read, Write};
+use std::io::{self, BufReader, Read};
 use std::path::{Path, PathBuf};
 
 use crate::model::{Node, NodeKind, Tree};
@@ -30,58 +30,8 @@ pub fn default_path() -> PathBuf {
     crate::tags::config_dir().join("last-scan.shc")
 }
 
-/// Writes through a sibling temp file and renames it into place, so a crash
-/// cannot truncate the previous snapshot mid-stream.
-pub fn save(tree: &Tree, path: &Path) -> io::Result<u64> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    let tmp = path.with_extension("shc.tmp");
-    let bytes = save_to(tree, &tmp)?;
-    if let Err(err) = std::fs::rename(&tmp, path) {
-        // Windows can refuse to replace an existing file in rare cases; retry
-        // once after removing the old snapshot rather than losing the new one.
-        if std::fs::remove_file(path).is_ok() {
-            std::fs::rename(&tmp, path)?;
-        } else {
-            let _ = std::fs::remove_file(&tmp);
-            return Err(err);
-        }
-    }
-    Ok(bytes)
-}
-
-fn save_to(tree: &Tree, path: &Path) -> io::Result<u64> {
-    let mut out = BufWriter::new(File::create(path)?);
-    out.write_all(MAGIC)?;
-    write_u32(&mut out, VERSION)?;
-    write_u32(&mut out, tree.root)?;
-    write_string(&mut out, &tree.root_path.to_string_lossy())?;
-    write_u64(&mut out, tree.scanned_at)?;
-    write_u64(&mut out, tree.elapsed_ms)?;
-    out.write_all(&[u8::from(tree.cancelled)])?;
-    write_u64(&mut out, tree.permission_errors)?;
-    write_u64(&mut out, tree.skipped_links)?;
-    write_u32(&mut out, tree.nodes.len() as u32)?;
-
-    for node in &tree.nodes {
-        let parent = node.parent.map(|id| id as i32).unwrap_or(-1);
-        out.write_all(&parent.to_le_bytes())?;
-        out.write_all(&[u8::from(node.kind == NodeKind::Dir)])?;
-        out.write_all(&[category_index(node.category)])?;
-        out.write_all(&node.depth.to_le_bytes())?;
-        write_u64(&mut out, node.size)?;
-        write_u64(&mut out, node.own_size)?;
-        write_u64(&mut out, node.files)?;
-        write_u64(&mut out, node.dirs)?;
-        write_u32(&mut out, node.errors)?;
-        write_u32(&mut out, node.streams)?;
-        write_u64(&mut out, node.stream_bytes)?;
-        write_string(&mut out, &node.name)?;
-    }
-    out.flush()?;
-    Ok(std::fs::metadata(path).map(|m| m.len()).unwrap_or(0))
-}
+mod write;
+pub use write::save;
 
 pub fn load(path: &Path) -> io::Result<Tree> {
     let file_len = std::fs::metadata(path)?.len();
@@ -109,7 +59,16 @@ pub fn load(path: &Path) -> io::Result<Tree> {
     let permission_errors = read_u64(&mut input)?;
     let skipped_links = read_u64(&mut input)?;
     let count = read_u32(&mut input)?;
-    let max_by_len = file_len.saturating_sub(49) / MIN_NODE_BYTES;
+    if count == 0 || root != 0 {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "snapshot must start with a single root node",
+        ));
+    }
+    // Header is 53 bytes before the first node (including an empty root-name
+    // string); node records are at least 60 bytes. Use a conservative bound
+    // so a corrupt count cannot reserve gigabytes before the first read.
+    let max_by_len = file_len.saturating_sub(53) / MIN_NODE_BYTES;
     if count > MAX_NODES || u64::from(count) > max_by_len {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
@@ -130,6 +89,12 @@ pub fn load(path: &Path) -> io::Result<Tree> {
                 "snapshot parent is out of order",
             ));
         };
+        if (index == 0 && parent.is_some()) || (index != 0 && parent.is_none()) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "snapshot must contain exactly one parentless root",
+            ));
+        }
         let mut kind = [0u8; 1];
         input.read_exact(&mut kind)?;
         let mut category = [0u8; 1];
@@ -162,7 +127,14 @@ pub fn load(path: &Path) -> io::Result<Tree> {
     }
     for index in 0..nodes.len() {
         if let Some(parent) = nodes[index].parent {
-            nodes[parent as usize].children.push(index as u32);
+            let parent = parent as usize;
+            if !nodes[parent].is_dir() {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "snapshot parent is not a directory",
+                ));
+            }
+            nodes[parent].children.push(index as u32);
         }
     }
 

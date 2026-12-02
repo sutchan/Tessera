@@ -11,8 +11,25 @@ use super::{lock, ScanOptions, ScanResult, Shared};
 pub(super) fn run_scan(shared: &Shared, opts: ScanOptions, root_dev: u64) -> ScanResult {
     let started = shared.started;
     let root_path = opts.root.clone();
-    let meta = fs::metadata(&root_path).ok();
-    let is_dir = meta.as_ref().map(|m| m.is_dir()).unwrap_or(true);
+    let meta = match fs::symlink_metadata(&root_path) {
+        Ok(meta) => meta,
+        Err(err) => {
+            return super::state::failure_result(
+                shared,
+                format!("cannot read {}: {err}", root_path.display()),
+            );
+        }
+    };
+    if meta.file_type().is_symlink() {
+        return super::state::failure_result(
+            shared,
+            format!(
+                "{} is a symbolic link; links are never followed",
+                root_path.display()
+            ),
+        );
+    }
+    let is_dir = meta.is_dir();
 
     let root_id: NodeId;
     if is_dir {
@@ -24,7 +41,7 @@ pub(super) fn run_scan(shared: &Shared, opts: ScanOptions, root_dev: u64) -> Sca
         };
         scan_dir(shared, &root_path, root_id, 0, &ctx);
     } else {
-        let size = meta.as_ref().map(|m| m.len()).unwrap_or(0);
+        let size = meta.len();
         let name = root_path
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())

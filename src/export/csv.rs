@@ -62,12 +62,13 @@ pub fn write_csv(
     Ok(rows)
 }
 
-/// Writes a self-contained HTML report with an inline SVG treemap. When
-/// `filtered` is given, tile areas and figures follow the filtered sizes so the
-/// report matches what the window currently shows. Returns bytes written.
+/// Escapes one CSV field and neutralizes spreadsheet formula prefixes.
+/// Whitespace is skipped when checking the prefix so `"  =cmd"` cannot slip
+/// past the guard.
 pub(super) fn csv_field(value: &str) -> String {
-    let guarded = match value.chars().next() {
-        Some('=' | '+' | '-' | '@' | '\t' | '\r') => format!("'{value}"),
+    let first = value.chars().find(|ch| !ch.is_whitespace()).unwrap_or('\0');
+    let guarded = match first {
+        '=' | '+' | '-' | '@' => format!("'{value}"),
         _ => value.to_string(),
     };
     if guarded.contains([',', '"', '\n', '\r']) {

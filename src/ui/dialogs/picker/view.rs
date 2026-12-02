@@ -21,6 +21,7 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
     let mut scan_current = false;
 
     egui::Window::new(lang.t("Choose a folder", "选择文件夹"))
+        .id(egui::Id::unique("dialog-folder-picker"))
         .open(&mut open)
         .resizable(true)
         .collapsible(false)
@@ -34,7 +35,10 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
                 );
                 for disk in &disks {
                     if ui
-                        .small_button(&disk.label)
+                        .push_id(("picker-volume", &disk.mount), |ui| {
+                            ui.small_button(&disk.label)
+                        })
+                        .inner
                         .on_hover_text(format!(
                             "{} {} {}",
                             tessera::format::human_size(disk.free),
@@ -50,7 +54,11 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
             ui.separator();
 
             ui.horizontal(|ui| {
-                if ui.small_button(lang.t("Up", "上级")).clicked() {
+                if ui
+                    .push_id("picker-up", |ui| ui.small_button(lang.t("Up", "上级")))
+                    .inner
+                    .clicked()
+                {
                     app.picker.up();
                 }
                 let response = ui.add_sized(
@@ -62,7 +70,11 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
                 if response.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter)) {
                     navigate = Some(PathBuf::from(app.picker.input.trim()));
                 }
-                if ui.button(lang.t("Go", "前往")).clicked() {
+                if ui
+                    .push_id("picker-go", |ui| ui.button(lang.t("Go", "前往")))
+                    .inner
+                    .clicked()
+                {
                     navigate = Some(PathBuf::from(app.picker.input.trim()));
                 }
             });
@@ -96,7 +108,13 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
                                     "  {}",
                                     fit(&entry.name, ui.available_width() - 20.0, 11.5)
                                 );
-                                if ui.selectable_label(false, label).clicked() {
+                                if ui
+                                    .push_id(("picker-entry", &entry.path), |ui| {
+                                        ui.selectable_label(false, label)
+                                    })
+                                    .inner
+                                    .clicked()
+                                {
                                     clicked_entry = Some(entry.path.clone());
                                 }
                             }
@@ -126,12 +144,21 @@ pub fn picker(app: &mut App, ctx: &egui::Context) {
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui
-                        .button(RichText::new(lang.t("Scan this folder", "扫描此文件夹")).strong())
+                        .push_id("picker-scan-current", |ui| {
+                            ui.button(
+                                RichText::new(lang.t("Scan this folder", "扫描此文件夹")).strong(),
+                            )
+                        })
+                        .inner
                         .clicked()
                     {
                         scan_current = true;
                     }
-                    if ui.button(lang.t("Cancel", "取消")).clicked() {
+                    if ui
+                        .push_id("picker-cancel", |ui| ui.button(lang.t("Cancel", "取消")))
+                        .inner
+                        .clicked()
+                    {
                         close_requested = true;
                     }
                 });

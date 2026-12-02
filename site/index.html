@@ -822,20 +822,20 @@
         <circle cx="16" cy="16" r="2.6" fill="#c5ff6a"/>
         <circle cx="24.5" cy="7.5" r="1.6" fill="#63dfc2"/>
       </svg>
-      <span class="brand-name">Space<em>Hound</em><span class="brand-sub">DISK FORENSICS</span></span>
+      <span class="brand-name">Tess<em>era</em><span class="brand-sub">DISK SPACE MAP</span></span>
     </a>
     <nav class="nav-links" aria-label="主导航">
-      <a href="#features">能力</a>
-      <a href="#views">多视图</a>
-      <a href="#report">报告</a>
-      <a href="#engineering">工程</a>
-      <a href="#download">获取</a>
+      <a id="navFeatures" href="#features">能力</a>
+      <a id="navViews" href="#views">多视图</a>
+      <a id="navReport" href="#report">报告</a>
+      <a id="navEngineering" href="#engineering">工程</a>
+      <a id="navDownloadLink" href="#download">获取</a>
     </nav>
     <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="深色模式" title="切换到浅色模式">
       <svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
       <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
     </button>
-    <a class="nav-cta" href="#download" aria-label="获取 v0.4.1"><span>获取 v0.4.1</span> <svg aria-hidden="true"><use href="#i-download"/></svg></a>
+    <a class="nav-cta" id="navDownload" href="#download" aria-label="获取最新版"><span>获取最新版</span> <svg aria-hidden="true"><use href="#i-download"/></svg></a>
   </div>
 </header>
 
@@ -849,8 +849,8 @@
           Tessera 是一款用 <strong>Rust</strong> 编写的磁盘空间树图分析器。一次扫描，把文件和目录铺成面积等于真实字节的矩形——<strong>谁在占地方，一眼看到。</strong>
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#views">看看界面 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn btn-ghost" href="https://github.com/sutchan/tessera" target="_blank" rel="noopener">GitHub 仓库 <svg aria-hidden="true"><use href="#i-up-right"/></svg></a>
+          <a class="btn btn-primary" id="heroPreview" href="#views">看看界面 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost" id="heroGithub" href="https://github.com/sutchan/tessera" target="_blank" rel="noopener">GitHub 仓库 <svg aria-hidden="true"><use href="#i-up-right"/></svg></a>
         </div>
         <div class="hero-chips">
           <span class="chip"><i></i> 本地运行</span>
@@ -1105,26 +1105,26 @@
     <div class="download-panel reveal">
       <div class="download-inner">
         <div>
-          <span class="ver-badge">LATEST · v0.4.1</span>
+          <span class="ver-badge">LATEST RELEASE · v0.4.1</span>
           <h2 id="download-title">把 Tessera<br>带回你的磁盘。</h2>
-          <p>Windows x64 免安装包解压即用；v0.4.1 包早于实时预览与设置，建议从源码构建最新版。Linux / macOS 目前从源码构建。所有扫描都在本机完成。</p>
+          <p>当前源码版本为 <strong>0.4.3</strong>；最近发布的 Windows x64 免安装包为 v0.4.1（早于实时预览与设置），建议从源码构建最新版。Linux / macOS 目前从源码构建。所有扫描都在本机完成。</p>
           <div class="download-actions">
-            <a class="btn btn-primary" href="https://github.com/sutchan/tessera/releases/tag/v0.4.1" target="_blank" rel="noopener">
+            <a class="btn btn-primary" id="downloadRelease" href="https://github.com/sutchan/tessera/releases/tag/v0.4.1" target="_blank" rel="noopener">
               <svg aria-hidden="true"><use href="#i-download"/></svg> 前往 GitHub Release
             </a>
-            <a class="btn btn-ghost" href="#build">从源码构建 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-ghost" id="downloadSource" href="#build">从源码构建 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
           <div class="dl-meta">
             <div><span>Windows x64 · zip</span><b>3.09 MiB</b></div>
             <div><span>SHA256</span><b>已校验</b></div>
           </div>
           <div class="sha">
-            <code id="sha-text">8b10822355f4045f366655e4f350bec9ce08f1f31e0af834ea27d8aa336f06dd</code>
-            <button class="copy" type="button" data-copy="#sha-text" aria-label="复制 SHA256"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+            <code id="releaseSha256">8b10822355f4045f366655e4f350bec9ce08f1f31e0af834ea27d8aa336f06dd</code>
+            <button class="copy" id="copySha" type="button" data-copy="#releaseSha256" aria-label="复制 SHA256"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
           </div>
-          <div class="private-note">
+          <div class="private-note" id="publicRepoNote">
             <svg aria-hidden="true"><use href="#i-lock"/></svg>
-            <span>仓库当前为私有，Release 与源码需要具备权限的 GitHub 账号访问；展示页不托管安装包。</span>
+            <span>仓库已公开，Release 与源码可直接访问；展示页不托管安装包。</span>
           </div>
         </div>
 
@@ -1182,7 +1182,7 @@ cargo build <span class="v">--release --no-default-features</span></pre>
 </footer>
 
 <dialog class="lightbox" id="lightbox" aria-label="截图预览">
-  <div class="lb-head"><span id="lb-caption">预览</span><button class="lb-close" type="button" aria-label="关闭预览"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="lb-head"><span id="lb-caption">预览</span><button class="lb-close" id="lightboxClose" type="button" aria-label="关闭预览"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
   <div class="lb-img-wrap"><img id="lb-image" src="" alt=""></div>
 </dialog>
 

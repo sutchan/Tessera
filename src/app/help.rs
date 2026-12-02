@@ -18,7 +18,8 @@ impl App {
             lang.t("About", "关于"),
             tessera::APP_NAME
         ))
-            .open(&mut open)
+        .id(egui::Id::unique("dialog-about"))
+        .open(&mut open)
             .resizable(false)
             .collapsible(false)
             .default_width(520.0)
@@ -26,7 +27,7 @@ impl App {
                 ui.label(
                     RichText::new(lang.t(
                         tessera::APP_TAGLINE,
-                        "嗅出被遗忘的磁盘空间。",
+                        "看清磁盘空间去了哪里。",
                     ))
                     .size(15.0)
                     .strong()

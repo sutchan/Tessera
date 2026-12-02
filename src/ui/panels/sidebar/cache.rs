@@ -22,7 +22,10 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
     for (index, path, size) in &data.cached {
         ui.horizontal(|ui| {
             if ui
-                .small_button(data.lang.t("Open", "打开"))
+                .push_id(("sidebar-cache-open", path), |ui| {
+                    ui.small_button(data.lang.t("Open", "打开"))
+                })
+                .inner
                 .on_hover_text(data.lang.t(
                     "Show this scan without touching the disk",
                     "直接显示这次扫描，不重新读取磁盘",
@@ -48,7 +51,10 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
     }
     if data.snapshot_available
         && ui
-            .small_button(data.lang.t("Restore last scan", "恢复上次扫描"))
+            .push_id("sidebar-restore-snapshot", |ui| {
+                ui.small_button(data.lang.t("Restore last scan", "恢复上次扫描"))
+            })
+            .inner
             .on_hover_text(data.lang.t(
                 "Load the snapshot saved by the last scan; it may be stale",
                 "载入上次扫描保存的快照；数据可能已过时",

@@ -42,16 +42,20 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<(NodeId, boo
 
     let mut action = None;
     for (id, name, size, color, _is_dir) in &data.children {
-        let response = row(
-            ui,
-            name,
-            human_size(*size),
-            Some(percent(*size, data.focus_size)),
-            *color,
-            data.selected == Some(*id),
-            palette,
-            data.lang,
-        );
+        let response = ui
+            .push_id(("details-child", *id), |ui| {
+                row(
+                    ui,
+                    name,
+                    human_size(*size),
+                    Some(percent(*size, data.focus_size)),
+                    *color,
+                    data.selected == Some(*id),
+                    palette,
+                    data.lang,
+                )
+            })
+            .inner;
         if response.double_clicked() {
             action = Some((*id, true));
         } else if response.clicked() {

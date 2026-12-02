@@ -73,7 +73,10 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<bool> {
     ui.add_space(5.0);
     ui.horizontal(|ui| {
         if ui
-            .small_button(data.lang.t("Reveal", "定位"))
+            .push_id("details-reveal", |ui| {
+                ui.small_button(data.lang.t("Reveal", "定位"))
+            })
+            .inner
             .on_hover_text(data.lang.t(
                 "Select this item in the system file manager",
                 "在系统文件管理器中选中此项",
@@ -83,7 +86,10 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<bool> {
             action = Some(true);
         }
         if ui
-            .small_button(data.lang.t("Open folder", "打开文件夹"))
+            .push_id("details-open-folder", |ui| {
+                ui.small_button(data.lang.t("Open folder", "打开文件夹"))
+            })
+            .inner
             .on_hover_text(data.lang.t("Open the containing folder", "打开所在文件夹"))
             .clicked()
         {

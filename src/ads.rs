@@ -59,8 +59,8 @@ pub fn streams(path: &Path) -> io::Result<(u32, u64)> {
         let name = String::from_utf16_lossy(&data.name[..len]);
         let is_default = name.eq_ignore_ascii_case("::$DATA");
         if !is_default && name.starts_with(':') {
-            count += 1;
-            bytes += data.size.max(0) as u64;
+            count = count.saturating_add(1);
+            bytes = bytes.saturating_add(data.size.max(0) as u64);
         }
         if unsafe { FindNextStreamW(handle, &mut data) } == 0 {
             break;

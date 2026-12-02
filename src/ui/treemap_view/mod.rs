@@ -100,7 +100,7 @@ impl LayoutCtx<'_> {
             self.count_omitted(parent);
             return;
         }
-        let items: Vec<(NodeId, u64)> = self
+        let mut items: Vec<(NodeId, u64)> = self
             .tree
             .children(parent)
             .iter()
@@ -115,6 +115,18 @@ impl LayoutCtx<'_> {
             .collect();
         if items.is_empty() {
             return;
+        }
+        // Only the largest remaining slots can be painted. Partitioning first
+        // avoids building a rectangle for every child of a million-file folder;
+        // the rest are already reported as omitted below.
+        if items.len() > self.budget {
+            let keep = self.budget.max(1);
+            items.select_nth_unstable_by(keep, |a, b| b.1.cmp(&a.1));
+            let rest = items.split_off(keep);
+            self.omitted_nodes = self.omitted_nodes.saturating_add(rest.len() as u64);
+            for (_, weight) in rest {
+                self.omitted_bytes = self.omitted_bytes.saturating_add(weight);
+            }
         }
         // squarify 内部已按权重降序排序，这里不再重复排一次（大目录切换时每层都省下 O(k log k)）。
 

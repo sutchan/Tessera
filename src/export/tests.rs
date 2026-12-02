@@ -88,6 +88,8 @@ fn json_is_strictly_parseable() {
 fn csv_escapes_spreadsheet_formulas() {
     assert_eq!(csv_field("=1+1"), "'=1+1");
     assert_eq!(csv_field("-cmd"), "'-cmd");
+    assert_eq!(csv_field("  =cmd"), "'  =cmd");
+    assert_eq!(csv_field("\t@cmd"), "'\t@cmd");
     assert_eq!(csv_field("plain"), "plain");
     assert_eq!(csv_field("a,b"), "\"a,b\"");
 }

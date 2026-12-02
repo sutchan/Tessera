@@ -66,7 +66,8 @@ pub fn export(app: &mut App, ctx: &egui::Context) {
         lang.t("Export report", "导出报告"),
         dialog.kind.label()
     ))
-        .open(&mut open)
+    .id(egui::Id::unique("dialog-export"))
+    .open(&mut open)
         .resizable(false)
         .collapsible(false)
         .default_width(520.0)
@@ -107,12 +108,21 @@ pub fn export(app: &mut App, ctx: &egui::Context) {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 if ui
-                    .button(RichText::new(lang.t("Export", "导出")).strong())
+                    .push_id("export-dialog-confirm", |ui| {
+                        ui.button(RichText::new(lang.t("Export", "导出")).strong())
+                    })
+                    .inner
                     .clicked()
                 {
                     confirmed = Some(PathBuf::from(dialog.path.trim()));
                 }
-                if ui.button(lang.t("Cancel", "取消")).clicked() {
+                if ui
+                    .push_id("export-dialog-cancel", |ui| {
+                        ui.button(lang.t("Cancel", "取消"))
+                    })
+                    .inner
+                    .clicked()
+                {
                     cancelled = true;
                 }
             });

@@ -7,25 +7,33 @@ use tessera::format::human_size;
 use crate::ui::text::shorten;
 
 impl App {
-    pub(crate) fn save_snapshot(&mut self) {
+    pub(crate) fn save_snapshot(&mut self) -> std::io::Result<()> {
         if self.tree_is_preview {
-            return;
+            return Ok(());
         }
         let path = tessera::cache::default_path();
-        let Some(tree) = &self.tree else { return };
+        let Some(tree) = &self.tree else {
+            return Ok(());
+        };
         if tree.cancelled {
-            return;
+            return Ok(());
         }
-        if tessera::cache::save(tree, &path).is_ok() {
-            self.snapshot_available = true;
-        }
+        tessera::cache::save(tree, &path)?;
+        self.snapshot_available = true;
+        Ok(())
     }
 
     fn stop_current_scan(&mut self) {
         if let Some(scanner) = self.scanner.take() {
             scanner.cancel();
         }
+        if self.tree_is_preview {
+            // A cancelled preview must never be cached or mistaken for a
+            // completed scan.
+            self.tree = None;
+        }
         self.tree_is_preview = false;
+        self.progress = tessera::scanner::Progress::default();
     }
 
     /// Opens a tree kept in memory from an earlier scan in this session.

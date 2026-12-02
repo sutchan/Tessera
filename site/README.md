@@ -25,8 +25,8 @@ python -m http.server 8080
 
 ## 资源
 
-- `assets/preview.png`：Tessera 0.4.1 单视图扫描截图
-- `assets/preview-views.png`：四视图 + DLL 颜色标签截图
-- `assets/report.png`：单文件 HTML 报告截图
+- `assets/preview.png`：Tessera 单视图扫描截图（0.4.1 实拍）
+- `assets/preview-views.png`：四视图 + DLL 颜色标签截图（0.4.1 实拍）
+- `assets/report.png`：单文件 HTML 报告截图（0.4.1 实拍）
 
-截图由 `tessera --shot` 与当前 HTML 报告实拍生成；UI 大版本变化后应重新生成并覆盖。
+截图由 `tessera --shot` 与当前 HTML 报告实拍生成；UI 大版本变化后应重新生成并覆盖。当前源码为 `0.4.3`，展示页下载面板仍指向最近已发布的 `0.4.1`。

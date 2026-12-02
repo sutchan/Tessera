@@ -14,7 +14,7 @@
 
 ## 获取
 
-- **Windows x64 免安装包**：[Tessera 0.4.1](https://github.com/sutchan/Tessera/releases/tag/v0.4.1)，解压即用，含 GUI 与命令行两个程序。
+- **Windows x64 免安装包**：[Tessera 0.4.1](https://github.com/sutchan/Tessera/releases/tag/v0.4.1)，解压即用，含 GUI 与命令行两个程序。当前源码已到 `0.4.3`（代码审查与稳健性修复），对应的 Release 待验证后发布。
 - **其他平台或最新代码**：从源码构建。
 - **项目展示页**：[tessera.appti.cn](https://tessera.appti.cn)。
 
@@ -93,6 +93,7 @@ tessera-cli scan C:\ --html report.html --min-size 10mb --threads 8
 - ADS 字节单独统计，不计入文件本体大小，也不参与树图面积。
 - GUI 的 HTML 导出应用当前完整过滤，JSON 只继承大小下限，CSV 导出完整树。
 - CLI 帮助与终端报告固定英文，HTML 报告固定中文；CJK 字体从系统加载，可用 `TESSERA_FONT` 指定。
+- `tessera-cli` 未注册 Ctrl-C 优雅取消，长扫描中断按操作系统默认终止；stdout/stderr 的 BrokenPipe 已容忍，不会因管道提前关闭而 panic。
 
 ## 文档
 

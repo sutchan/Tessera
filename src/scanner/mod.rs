@@ -36,7 +36,6 @@ mod state;
 mod walk;
 
 pub use options::{Progress, ScanOptions, ScanResult};
-pub use platform::count_entries;
 use platform::device_id;
 use run::run_scan;
 use state::{failure_result, Shared};
@@ -50,7 +49,13 @@ pub struct Scanner {
 
 impl Scanner {
     pub fn start(opts: ScanOptions) -> io::Result<Self> {
-        let meta = fs::metadata(&opts.root)?;
+        let meta = fs::symlink_metadata(&opts.root)?;
+        if meta.file_type().is_symlink() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "scan root is a symbolic link; links are never followed",
+            ));
+        }
         if !meta.is_dir() && !meta.is_file() {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,

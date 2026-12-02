@@ -13,7 +13,13 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
                 .size(13.0),
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ui.small_button(data.lang.t("Refresh", "刷新")).clicked() {
+            if ui
+                .push_id("sidebar-volumes-refresh", |ui| {
+                    ui.small_button(data.lang.t("Refresh", "刷新"))
+                })
+                .inner
+                .clicked()
+            {
                 actions.refresh = true;
             }
         });
@@ -32,7 +38,10 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
                 }
             );
             if ui
-                .add(egui::Button::new(RichText::new(name).strong().size(12.0)).frame(false))
+                .push_id(("sidebar-volume", &disk.mount), |ui| {
+                    ui.add(egui::Button::new(RichText::new(name).strong().size(12.0)).frame(false))
+                })
+                .inner
                 .on_hover_text(format!(
                     "{} {} · {}",
                     data.lang.t("Scan", "扫描"),
@@ -73,7 +82,13 @@ pub(super) fn show(ui: &mut egui::Ui, data: &SidebarData, actions: &mut SidebarA
 
     ui.add_space(4.0);
     ui.horizontal(|ui| {
-        if ui.button(data.lang.t("Home folder", "主目录")).clicked() {
+        if ui
+            .push_id("sidebar-home-folder", |ui| {
+                ui.button(data.lang.t("Home folder", "主目录"))
+            })
+            .inner
+            .clicked()
+        {
             actions.scan_request = Some(crate::app::home_dir());
         }
     });

@@ -41,30 +41,41 @@ impl App {
                 )
                 .to_string());
         }
-        if !self.tags.add(tag) {
+        // Persist first, then publish. A failed write leaves the old set intact
+        // and the dialog reports the real error instead of "tag added".
+        let mut next = self.tags.clone();
+        if !next.add(tag) {
             return Err(self
                 .lang
                 .t("That tag could not be added.", "无法添加该标签。")
                 .to_string());
         }
-        self.persist_tags();
+        next.save(&tags::config_path())
+            .map_err(|err| self.tag_save_error(err))?;
+        self.tags = next;
         self.recompute_tags();
         Ok(())
     }
 
     pub fn remove_tag(&mut self, index: usize) {
-        self.tags.remove(index);
-        self.persist_tags();
-        self.recompute_tags();
+        let mut next = self.tags.clone();
+        next.remove(index);
+        match next.save(&tags::config_path()) {
+            Ok(()) => {
+                self.tags = next;
+                self.recompute_tags();
+            }
+            Err(err) => {
+                let message = self.tag_save_error(err);
+                self.set_status(message);
+            }
+        }
     }
 
-    pub(crate) fn persist_tags(&mut self) {
-        if let Err(err) = self.tags.save(&tags::config_path()) {
-            let message = match self.lang {
-                tessera::i18n::Lang::En => format!("Could not save tags: {err}"),
-                tessera::i18n::Lang::ZhCn => format!("无法保存标签：{err}"),
-            };
-            self.set_status(message);
+    fn tag_save_error(&self, err: std::io::Error) -> String {
+        match self.lang {
+            tessera::i18n::Lang::En => format!("Could not save tags: {err}"),
+            tessera::i18n::Lang::ZhCn => format!("无法保存标签：{err}"),
         }
     }
 }

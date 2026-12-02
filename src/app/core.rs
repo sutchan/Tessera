@@ -144,7 +144,13 @@ impl App {
         }
         if app.tags.is_empty() {
             // Persist the starter tags once so the file can be edited by hand.
-            let _ = app.tags.save(&tags::config_path());
+            if let Err(err) = app.tags.save(&tags::config_path()) {
+                let message = match app.lang {
+                    Lang::En => format!("Could not save starter tags: {err}"),
+                    Lang::ZhCn => format!("无法保存默认标签：{err}"),
+                };
+                app.status = Some((message, Instant::now()));
+            }
         }
         if app.settings.restore_last && app.pending_scan.is_none() && app.snapshot_available {
             app.restore_snapshot();

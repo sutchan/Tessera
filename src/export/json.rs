@@ -100,7 +100,7 @@ fn write_node_json<W: Write>(
     Ok(())
 }
 
-/// Writes one row per file, largest first. Returns the number of rows.
+/// Escapes one UTF-8 string for a JSON document.
 fn json_string(value: &str) -> String {
     let mut out = String::with_capacity(value.len() + 2);
     out.push('"');

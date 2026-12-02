@@ -1,26 +1,49 @@
+use std::io::Write;
+
 use tessera::format::{human_count, human_duration, human_size};
 use tessera::scanner::{Progress, Scanner};
 
 use super::ScanRequest;
 
+/// Writes to stdout without panicking when the consumer closes the pipe early
+/// (`tessera-cli ... | head`). Broken pipes are deliberately ignored.
+fn out(args: std::fmt::Arguments<'_>) {
+    let mut stdout = std::io::stdout().lock();
+    let _ = stdout.write_fmt(args);
+    let _ = stdout.flush();
+}
+
+/// Same contract as [`out`], for diagnostics on stderr.
+fn err(args: std::fmt::Arguments<'_>) {
+    let mut stderr = std::io::stderr().lock();
+    let _ = stderr.write_fmt(args);
+    let _ = stderr.flush();
+}
+
 /// Runs a headless scan with a single-line progress display on stderr.
 pub fn run(request: ScanRequest) -> i32 {
     let root = request.opts.root.clone();
     if !root.exists() {
-        eprintln!("error: path does not exist: {}", root.display());
+        err(format_args!(
+            "error: path does not exist: {}\n",
+            root.display()
+        ));
         return 1;
     }
-    println!(
-        "{} {} — scanning {}",
+    out(format_args!(
+        "{} {} — scanning {}\n",
         tessera::APP_NAME,
         env!("CARGO_PKG_VERSION"),
         root.display()
-    );
+    ));
 
     let scanner = match Scanner::start(request.opts.clone()) {
         Ok(scanner) => scanner,
-        Err(err) => {
-            eprintln!("error: cannot scan {}: {err}", root.display());
+        Err(error) => {
+            err(format_args!(
+                "error: cannot scan {}: {error}\n",
+                root.display()
+            ));
             return 1;
         }
     };
@@ -30,7 +53,7 @@ pub fn run(request: ScanRequest) -> i32 {
         let progress = scanner.snapshot();
         if progress.finished {
             draw_progress(&progress);
-            eprintln!();
+            err(format_args!("\n"));
             break;
         }
         if last_draw.elapsed() >= std::time::Duration::from_millis(150) {
@@ -41,22 +64,23 @@ pub fn run(request: ScanRequest) -> i32 {
     }
 
     let Some(result) = scanner.join() else {
-        eprintln!("error: scanner stopped without a result");
+        err(format_args!("error: scanner stopped without a result\n"));
         return 1;
     };
 
-    println!();
-    print!(
-        "{}",
+    out(format_args!(
+        "\n{}",
         tessera::export::text_report(&result.tree, request.top)
-    );
+    ));
     if result.tree.cancelled {
-        println!("\nScan was cancelled; figures are incomplete.");
+        out(format_args!(
+            "\nScan was cancelled; figures are incomplete.\n"
+        ));
     }
     if !result.errors.is_empty() {
-        println!("\nSkipped due to access errors:");
+        out(format_args!("\nSkipped due to access errors:\n"));
         for error in result.errors.iter().take(5) {
-            println!("  {error}");
+            out(format_args!("  {error}\n"));
         }
     }
 
@@ -67,36 +91,63 @@ pub fn run(request: ScanRequest) -> i32 {
 
     if let Some(path) = &request.json {
         match tessera::export::write_json(&result.tree, path, export_opts) {
-            Ok(bytes) => println!("\nJSON report  {} ({})", path.display(), human_size(bytes)),
-            Err(err) => {
-                eprintln!("error: could not write {}: {err}", path.display());
+            Ok(bytes) => out(format_args!(
+                "\nJSON report  {} ({})\n",
+                path.display(),
+                human_size(bytes)
+            )),
+            Err(error) => {
+                err(format_args!(
+                    "error: could not write {}: {error}\n",
+                    path.display()
+                ));
                 return 1;
             }
         }
     }
     if let Some(path) = &request.csv {
         match tessera::export::write_csv(&result.tree, path, request.csv_limit, request.min_size) {
-            Ok(rows) => println!("CSV report   {} ({rows} rows)", path.display()),
-            Err(err) => {
-                eprintln!("error: could not write {}: {err}", path.display());
+            Ok(rows) => out(format_args!(
+                "CSV report   {} ({rows} rows)\n",
+                path.display()
+            )),
+            Err(error) => {
+                err(format_args!(
+                    "error: could not write {}: {error}\n",
+                    path.display()
+                ));
                 return 1;
             }
         }
     }
     if let Some(path) = &request.html {
         match tessera::export::write_html(&result.tree, path, export_opts, None) {
-            Ok(bytes) => println!("HTML report  {} ({})", path.display(), human_size(bytes)),
-            Err(err) => {
-                eprintln!("error: could not write {}: {err}", path.display());
+            Ok(bytes) => out(format_args!(
+                "HTML report  {} ({})\n",
+                path.display(),
+                human_size(bytes)
+            )),
+            Err(error) => {
+                err(format_args!(
+                    "error: could not write {}: {error}\n",
+                    path.display()
+                ));
                 return 1;
             }
         }
     }
     if let Some(path) = &request.snapshot {
         match tessera::cache::save(&result.tree, path) {
-            Ok(bytes) => println!("Snapshot     {} ({})", path.display(), human_size(bytes)),
-            Err(err) => {
-                eprintln!("error: could not write {}: {err}", path.display());
+            Ok(bytes) => out(format_args!(
+                "Snapshot     {} ({})\n",
+                path.display(),
+                human_size(bytes)
+            )),
+            Err(error) => {
+                err(format_args!(
+                    "error: could not write {}: {error}\n",
+                    path.display()
+                ));
                 return 1;
             }
         }
@@ -120,7 +171,7 @@ fn draw_progress(progress: &Progress) {
     if progress.errors > 0 {
         line.push_str(&format!("  [{} errors]", progress.errors));
     }
-    eprint!("\r{line}\x1b[K");
+    err(format_args!("\r{line}\x1b[K"));
 }
 
 fn truncate(text: &str, max: usize) -> String {

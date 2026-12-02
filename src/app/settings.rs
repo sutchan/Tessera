@@ -47,7 +47,6 @@ impl Settings {
         };
         Self::parse(&text)
     }
-
     fn parse(text: &str) -> Self {
         let mut out = Self::default();
         for line in text.lines() {
@@ -69,9 +68,6 @@ impl Settings {
 
     pub fn save(self) -> io::Result<()> {
         let path = Self::path();
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
         let body = format!(
             "lang={}\ntheme={}\nstreams={}\nskip_hidden={}\nthreads={}\nrestore_last={}\n",
             self.lang.code(),
@@ -81,7 +77,7 @@ impl Settings {
             self.threads,
             self.restore_last
         );
-        std::fs::write(path, body)
+        tessera::persist::write_atomic(&path, body.as_bytes())
     }
 }
 
@@ -90,6 +86,20 @@ fn parse_bool(text: &str) -> bool {
         text.trim().to_ascii_lowercase().as_str(),
         "1" | "true" | "yes"
     )
+}
+
+impl crate::app::App {
+    /// Saves preferences and surfaces a write failure instead of silently
+    /// ignoring it.
+    pub(crate) fn save_settings(&mut self) {
+        if let Err(err) = self.settings.save() {
+            let message = match self.lang {
+                Lang::En => format!("Could not save settings: {err}"),
+                Lang::ZhCn => format!("无法保存设置：{err}"),
+            };
+            self.set_status(message);
+        }
+    }
 }
 
 #[cfg(test)]

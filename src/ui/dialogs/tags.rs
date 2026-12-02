@@ -40,6 +40,7 @@ pub fn tag_editor(app: &mut App, ctx: &egui::Context) {
     let mut cancelled = false;
 
     egui::Window::new(lang.t("Add color tag", "添加颜色标签"))
+        .id(egui::Id::unique("dialog-tag-editor"))
         .open(&mut open)
         .resizable(false)
         .collapsible(false)
@@ -85,8 +86,13 @@ pub fn tag_editor(app: &mut App, ctx: &egui::Context) {
             ui.label(RichText::new(lang.t("Color", "颜色")).size(11.5));
             ui.horizontal(|ui| {
                 for color in COLORS {
-                    let (rect, swatch) =
+                    let (rect, _) =
                         ui.allocate_exact_size(egui::vec2(26.0, 20.0), egui::Sense::click());
+                    let swatch = ui.interact(
+                        rect,
+                        egui::Id::unique(("tag-color", color)),
+                        egui::Sense::click(),
+                    );
                     ui.painter().rect_filled(rect, 3.0, packed(color));
                     if dialog.color == color {
                         ui.painter().rect_stroke(
@@ -107,10 +113,22 @@ pub fn tag_editor(app: &mut App, ctx: &egui::Context) {
             }
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                if ui.button(RichText::new(lang.t("Add tag", "添加标签")).strong()).clicked() {
+                if ui
+                    .push_id("tag-dialog-add", |ui| {
+                        ui.button(RichText::new(lang.t("Add tag", "添加标签")).strong())
+                    })
+                    .inner
+                    .clicked()
+                {
                     confirmed = true;
                 }
-                if ui.button(lang.t("Cancel", "取消")).clicked() {
+                if ui
+                    .push_id("tag-dialog-cancel", |ui| {
+                        ui.button(lang.t("Cancel", "取消"))
+                    })
+                    .inner
+                    .clicked()
+                {
                     cancelled = true;
                 }
             });

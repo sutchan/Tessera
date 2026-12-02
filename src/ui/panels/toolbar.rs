@@ -43,39 +43,66 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
 
                 if enter
                     || ui
-                        .button(RichText::new(app.lang.t("Scan", "扫描")).strong())
+                        .push_id("toolbar-scan", |ui| {
+                            ui.button(RichText::new(app.lang.t("Scan", "扫描")).strong())
+                        })
+                        .inner
                         .clicked()
                 {
                     submit_path(app);
                 }
                 if scanning
                     && ui
-                        .button(RichText::new(app.lang.t("Stop", "停止")).color(palette.error))
+                        .push_id("toolbar-stop", |ui| {
+                            ui.button(
+                                RichText::new(app.lang.t("Stop", "停止")).color(palette.error),
+                            )
+                        })
+                        .inner
                         .clicked()
                 {
                     app.stop_scan();
                 }
-                if ui.button(app.lang.t("Open…", "打开…")).clicked() {
+                if ui
+                    .push_id("toolbar-open", |ui| ui.button(app.lang.t("Open…", "打开…")))
+                    .inner
+                    .clicked()
+                {
                     app.open_picker();
                 }
                 #[cfg(windows)]
                 if ui
-                    .checkbox(&mut app.settings.streams, app.lang.t("ADS", "数据流"))
+                    .push_id("toolbar-ads", |ui| {
+                        ui.checkbox(&mut app.settings.streams, app.lang.t("ADS", "数据流"))
+                    })
+                    .inner
                     .on_hover_text(app.lang.t(
                         "Count NTFS alternate data streams on the next scan (slower)",
                         "下一次扫描时统计 NTFS 备用数据流（较慢）",
                     ))
                     .changed()
                 {
-                    let _ = app.settings.save();
+                    app.save_settings();
                 }
-                if ui.button("JSON").clicked() {
+                if ui
+                    .push_id("toolbar-export-json", |ui| ui.button("JSON"))
+                    .inner
+                    .clicked()
+                {
                     app.export = Some(ExportDialog::new(ExportKind::Json));
                 }
-                if ui.button("CSV").clicked() {
+                if ui
+                    .push_id("toolbar-export-csv", |ui| ui.button("CSV"))
+                    .inner
+                    .clicked()
+                {
                     app.export = Some(ExportDialog::new(ExportKind::Csv));
                 }
-                if ui.button("HTML").clicked() {
+                if ui
+                    .push_id("toolbar-export-html", |ui| ui.button("HTML"))
+                    .inner
+                    .clicked()
+                {
                     app.export = Some(ExportDialog::new(ExportKind::Html));
                 }
                 ui.separator();
@@ -87,7 +114,10 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                 for layout in ViewLayout::ALL {
                     let selected = app.layout == layout;
                     if ui
-                        .selectable_label(selected, RichText::new(layout.label()).size(11.0))
+                        .push_id(("toolbar-view-layout", layout.count()), |ui| {
+                            ui.selectable_label(selected, RichText::new(layout.label()).size(11.0))
+                        })
+                        .inner
                         .on_hover_text(layout.description(app.lang))
                         .clicked()
                     {
@@ -95,7 +125,8 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                     }
                 }
                 if ui
-                    .button("?")
+                    .push_id("toolbar-help", |ui| ui.button("?"))
+                    .inner
                     .on_hover_text(app.lang.t("Help and shortcuts", "帮助与快捷键"))
                     .clicked()
                 {

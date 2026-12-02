@@ -4,7 +4,7 @@ All notable changes to Tessera are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.3] - 2026-12-02
 
 ### Added
 
@@ -65,6 +65,97 @@ All notable changes to Tessera are recorded here. The format follows
   fixed CLI/HTML languages, CLI Ctrl-C/BrokenPipe and CJK font fallback.
 - Clarified that NTFS alternate-data-stream enumeration is best-effort: an
   unreadable stream is treated as zero streams and never aborts the scan.
+
+### Security
+
+- Settings, tags and snapshots now use `persist::write_atomic` (same-directory
+  temp file, flush, rename; Windows retries after removing the old file). A
+  failed save keeps the previous file and surfaces the error instead of leaving
+  a truncated config or silently succeeding.
+- Tag add/delete is transactional: the new `tags.txt` is persisted first, then
+  the in-memory set is replaced. Tag names and rules reject `|` and line
+  breaks so the line format cannot be corrupted. Failed deletes keep the tag.
+- Root paths that are symlinks are rejected at `Scanner::start` and rechecked
+  inside the worker, closing the start-to-worker TOCTOU window.
+- Snapshot loading validates root uniqueness and parent links: root must be
+  node 0 with no parent, every other node must have a parent, and parents must
+  be directories. This rejects structurally impossible caches before layout.
+- CSV formula-injection escaping now skips leading whitespace and tabs, so
+  values such as `"  =cmd"` and `"\t@cmd"` are still prefixed with `'`.
+
+### Fixed
+
+- Scan error accounting is complete: `read_dir`, entry, file-type and metadata
+  failures now increment node error counts as well as the global counter; depth
+  arithmetic saturates instead of overflowing.
+- Starting a scan no longer clears the current tree or drops the session cache
+  before `Scanner::start` succeeds. A failed start keeps the user's view and
+  shows the error.
+- A cancelled scan that only reached the root is treated as a valid partial tree
+  and labelled “stopped early”; unusable results clear the tree and preview
+  state instead of leaving a stale treemap.
+- When the scan thread ends without a result, the live-preview path clears the
+  preview tree, resets progress and reports an error instead of waiting forever
+  in preview mode.
+- Preview refreshes and complete-tree installs remap focus, history, selection
+  and hover by path instead of by stale index; filter text, filter object and
+  depth survive a same-root rescan.
+- Navigation is bounds-checked: `go_back` returns without a tree, invalid focus
+  or history entries fall back to the root, and reveal/up/file-manager actions
+  ignore out-of-range node or view indices.
+- Snapshot saving returns `io::Result`; cancelled and preview trees are never
+  written, and a write failure is appended to the scan-complete message.
+- `parse_size` no longer lets an empty numeric part fall through to a valid
+  zero; `json_string` documentation now matches its always-escaped behaviour.
+- CLI stdout/stderr helpers tolerate `BrokenPipe` and flush explicitly, so
+  piping a report into `head` no longer panics.
+
+### Performance
+
+- The treemap partitions children by weight with `select_nth_unstable_by`
+  before squarifying and keeps only the largest 6,000 rectangles. A single
+  directory with millions of children no longer allocates millions of rects;
+  omitted nodes and bytes are still reported.
+- HTML and SVG export apply the rectangle budget before building or laying out
+  top-level and nested children.
+- Filter keyword matching compares ASCII case-insensitively over byte windows,
+  removing two temporary lowercase strings per visited node.
+- Tree aggregation, category totals, ADS stream/byte counters and export byte
+  totals use saturating arithmetic, so hostile or corrupt sizes cannot overflow.
+
+### Changed
+
+- Split oversized modules without changing behaviour: `src/persist.rs`,
+  `src/cache/write.rs`, `src/tags/store.rs` and `src/app/scan/apply.rs`. Every
+  Rust source file is now at most 200 lines.
+- Removed the unused public `scanner::count_entries` API and its re-export.
+- Added stable semantic IDs across the GUI: main windows, toolbar scan/stop/
+  open/ADS/export/layout actions, breadcrumbs, filter controls, status-bar
+  theme/language/settings, sidebar volumes/cache/tags, details actions and
+  dialog rows. Deprecated `egui::Id::new` uses were replaced with `Id::unique`.
+- The showcase now uses the Tessera brand instead of the old SpaceHound name,
+  labels `0.4.1` as the latest release while stating the source is `0.4.3`,
+  describes the repository as public, and adds IDs to nav, GitHub, release,
+  source-build, SHA and lightbox controls.
+
+### Tests
+
+- Added cache regression tests for non-zero roots, a root with a parent, a file
+  used as a parent, and a valid single-root snapshot.
+- Extended CSV injection tests with leading-space and leading-tab formulas.
+- Added a treemap regression test proving an 8,000-child directory keeps at
+  most the 6,000-rectangle budget and reports the omitted 2,000 children.
+- Re-ran formatting, strict Clippy, all-target tests and the release build
+  before committing.
+
+### Docs
+
+- Updated the project standard, functional spec, architecture and feasibility
+  documents to the `0.4.3` baseline: public repository with automatic hosted
+  CI, atomic writes, root/snapshot validation, rectangle budgets, tolerant
+  BrokenPipe and the remaining Ctrl-C limitation.
+- Registered this audit on the task board and archived it with the commit and
+  verification results.
 
 ## [0.4.2] - 2026-12-01
 

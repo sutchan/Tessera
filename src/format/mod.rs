@@ -83,7 +83,7 @@ pub fn parse_size(text: &str) -> Option<u64> {
             rest.push(ch);
         }
     }
-    if num.is_empty() || rest.is_empty() && num.parse::<f64>().is_err() {
+    if num.is_empty() || (rest.is_empty() && num.parse::<f64>().is_err()) {
         return None;
     }
     let value: f64 = num.parse().ok()?;

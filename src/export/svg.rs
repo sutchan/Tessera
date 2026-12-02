@@ -81,6 +81,7 @@ pub(super) fn svg_tile<W: Write>(
         let items: Vec<(NodeId, u64)> = tree
             .children(id)
             .iter()
+            .take(*budget)
             .map(|child| (*child, weight_of(tree, *child, filtered)))
             .filter(|(_, child_weight)| *child_weight >= opts.min_size && *child_weight > 0)
             .collect();

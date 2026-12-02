@@ -94,19 +94,19 @@ impl Tree {
             if visited {
                 let children = self.node(id).children.clone();
                 let mut size = self.node(id).own_size;
-                let mut files = if self.node(id).is_dir() { 0 } else { 1 };
-                let mut dirs = if self.node(id).is_dir() { 1 } else { 0 };
+                let mut files: u64 = if self.node(id).is_dir() { 0 } else { 1 };
+                let mut dirs: u64 = if self.node(id).is_dir() { 1 } else { 0 };
                 let mut errors = self.node(id).errors;
                 let mut streams = self.node(id).streams;
                 let mut stream_bytes = self.node(id).stream_bytes;
                 for child in children {
                     let c = self.node(child);
-                    size += c.size;
-                    files += c.files;
-                    dirs += c.dirs;
-                    errors += c.errors;
-                    streams += c.streams;
-                    stream_bytes += c.stream_bytes;
+                    size = size.saturating_add(c.size);
+                    files = files.saturating_add(c.files);
+                    dirs = dirs.saturating_add(c.dirs);
+                    errors = errors.saturating_add(c.errors);
+                    streams = streams.saturating_add(c.streams);
+                    stream_bytes = stream_bytes.saturating_add(c.stream_bytes);
                 }
                 let node = &mut self.nodes[id as usize];
                 node.size = size;
@@ -178,7 +178,8 @@ impl Tree {
         let mut totals = [0u64; 9];
         for node in &self.nodes {
             if !node.kind.is_dir() {
-                totals[category_index(node.category)] += node.size;
+                let slot = &mut totals[category_index(node.category)];
+                *slot = slot.saturating_add(node.size);
             }
         }
         totals

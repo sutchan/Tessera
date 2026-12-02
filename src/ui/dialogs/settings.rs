@@ -16,6 +16,7 @@ pub fn settings(app: &mut App, ctx: &egui::Context) {
     let mut reset = false;
 
     egui::Window::new(lang.t("Settings", "设置"))
+        .id(egui::Id::unique("dialog-settings"))
         .open(&mut open)
         .resizable(false)
         .collapsible(false)
@@ -103,13 +104,20 @@ pub fn settings(app: &mut App, ctx: &egui::Context) {
             ui.add_space(10.0);
             ui.horizontal(|ui| {
                 if ui
-                    .button(lang.t("Reset defaults", "恢复默认"))
+                    .push_id("settings-reset-defaults", |ui| {
+                        ui.button(lang.t("Reset defaults", "恢复默认"))
+                    })
+                    .inner
                     .clicked()
                 {
                     reset = true;
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button(lang.t("Close", "关闭")).clicked() {
+                    if ui
+                        .push_id("settings-close", |ui| ui.button(lang.t("Close", "关闭")))
+                        .inner
+                        .clicked()
+                    {
                         close = true;
                     }
                 });
@@ -126,7 +134,7 @@ pub fn settings(app: &mut App, ctx: &egui::Context) {
         app.settings = draft;
         app.lang = draft.lang;
         app.theme = draft.theme;
-        let _ = app.settings.save();
+        app.save_settings();
     }
     app.settings_open = open;
 }

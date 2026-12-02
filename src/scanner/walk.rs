@@ -19,6 +19,10 @@ pub(super) fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16,
         Ok(read) => read,
         Err(err) => {
             shared.record_error(path, &err);
+            let mut nodes = lock(&shared.nodes);
+            if let Some(node) = nodes.get_mut(dir_id as usize) {
+                node.errors = node.errors.saturating_add(1);
+            }
             return;
         }
     };
@@ -33,8 +37,9 @@ pub(super) fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16,
         }
         let entry = match entry {
             Ok(entry) => entry,
-            Err(_) => {
-                local_errors += 1;
+            Err(err) => {
+                local_errors = local_errors.saturating_add(1);
+                shared.record_error(path, &err);
                 continue;
             }
         };
@@ -42,7 +47,7 @@ pub(super) fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16,
         let name = match file_name.to_str() {
             Some(name) => name.to_string(),
             None => {
-                local_errors += 1;
+                local_errors = local_errors.saturating_add(1);
                 shared.record_error(
                     &entry.path(),
                     &io::Error::new(
@@ -58,8 +63,9 @@ pub(super) fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16,
         }
         let file_type = match entry.file_type() {
             Ok(ft) => ft,
-            Err(_) => {
-                local_errors += 1;
+            Err(err) => {
+                local_errors = local_errors.saturating_add(1);
+                shared.record_error(&entry.path(), &err);
                 continue;
             }
         };
@@ -90,7 +96,10 @@ pub(super) fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16,
                     };
                     files.push((name, size, category, streams, stream_bytes));
                 }
-                Err(_) => local_errors += 1,
+                Err(err) => {
+                    local_errors = local_errors.saturating_add(1);
+                    shared.record_error(&entry.path(), &err);
+                }
             }
         }
     }
@@ -101,13 +110,13 @@ pub(super) fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16,
         let mut ids = Vec::with_capacity(subdirs.len() + files.len());
         for (name, path) in subdirs {
             let id = nodes.len() as NodeId;
-            nodes.push(Node::dir(name, Some(dir_id), depth + 1));
+            nodes.push(Node::dir(name, Some(dir_id), depth.saturating_add(1)));
             children.push((id, path));
             ids.push(id);
         }
         for (name, size, category, streams, stream_bytes) in files {
             let id = nodes.len() as NodeId;
-            let mut node = Node::file(name, Some(dir_id), depth + 1, size, category);
+            let mut node = Node::file(name, Some(dir_id), depth.saturating_add(1), size, category);
             node.streams = streams;
             node.stream_bytes = stream_bytes;
             nodes.push(node);

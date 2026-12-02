@@ -25,21 +25,30 @@ pub fn breadcrumbs(app: &mut App, ui: &mut egui::Ui) {
     let mut clicked: Option<NodeId> = None;
     ui.horizontal(|ui| {
         if ui
-            .small_button(app.lang.t("Back", "后退"))
+            .push_id("breadcrumb-back", |ui| {
+                ui.small_button(app.lang.t("Back", "后退"))
+            })
+            .inner
             .on_hover_text(app.lang.t("Previous folder", "上一个文件夹"))
             .clicked()
         {
             app.go_back();
         }
         if ui
-            .small_button(app.lang.t("Up", "上级"))
+            .push_id("breadcrumb-up", |ui| {
+                ui.small_button(app.lang.t("Up", "上级"))
+            })
+            .inner
             .on_hover_text(app.lang.t("Parent folder", "父文件夹"))
             .clicked()
         {
             app.go_up();
         }
         if ui
-            .small_button(app.lang.t("Rescan", "重新扫描"))
+            .push_id("breadcrumb-rescan", |ui| {
+                ui.small_button(app.lang.t("Rescan", "重新扫描"))
+            })
+            .inner
             .on_hover_text(app.lang.t("Scan again (F5)", "再次扫描（F5）"))
             .clicked()
         {
@@ -53,7 +62,10 @@ pub fn breadcrumbs(app: &mut App, ui: &mut egui::Ui) {
                 ui.label(RichText::new("›").color(palette.dim).size(11.0));
             }
             if ui
-                .selectable_label(*is_focus, RichText::new(label).size(11.5))
+                .push_id(("breadcrumb-node", *id), |ui| {
+                    ui.selectable_label(*is_focus, RichText::new(label).size(11.5))
+                })
+                .inner
                 .clicked()
             {
                 clicked = Some(*id);
@@ -104,7 +116,13 @@ pub fn filter_bar(app: &mut App, ui: &mut egui::Ui) {
             if response.changed() {
                 changed = true;
             }
-            if ui.small_button(app.lang.t("Clear", "清空")).clicked() {
+            if ui
+                .push_id("filter-clear", |ui| {
+                    ui.small_button(app.lang.t("Clear", "清空"))
+                })
+                .inner
+                .clicked()
+            {
                 clear = true;
             }
             ui.separator();
@@ -114,7 +132,8 @@ pub fn filter_bar(app: &mut App, ui: &mut egui::Ui) {
                     .color(palette.dim),
             );
             if ui
-                .small_button("-")
+                .push_id("filter-depth-minus", |ui| ui.small_button("-"))
+                .inner
                 .on_hover_text(app.lang.t("Shallower", "减少层级"))
                 .clicked()
             {
@@ -126,7 +145,8 @@ pub fn filter_bar(app: &mut App, ui: &mut egui::Ui) {
                     .strong(),
             );
             if ui
-                .small_button("+")
+                .push_id("filter-depth-plus", |ui| ui.small_button("+"))
+                .inner
                 .on_hover_text(app.lang.t("Deeper", "增加层级"))
                 .clicked()
             {

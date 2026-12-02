@@ -5,7 +5,12 @@
 
 ## 进行中
 
-（暂无）
+### P1 — `0.4.3` 全量代码审查与稳健性修复
+
+- [ ] **审查并修复 bug、语法/类型问题、安全漏洞与性能问题**；对齐 `docs/project-standard.md`、`docs/functional-spec.md` 与 `site/` 原型；补齐语义化 ID；拆分超过 200 行的 Rust 文件；跑完整门禁与冒烟；同步文档、版本并提交推送。
+  - 范围：`src/`、`site/index.html`、`docs/`、`README`、`CHANGELOG`、`Cargo.toml` / `Cargo.lock`。
+  - 验收：fmt / Clippy `-D warnings` / `cargo test --all-targets` / release 双 bin 全绿；所有 `.rs` ≤200 行；GUI 与 CLI 冒烟通过；文档不再引用已修复问题；提交并推送 `main`。
+  - 起始基线：`c42773b`，版本 `0.4.3`。
 
 ## 待办（按优先级）
 
@@ -37,7 +42,7 @@
 - 文件大小是逻辑长度：压缩、稀疏、去重文件可能高估实际占用；硬链接会重复计入。
 - 非 UTF-8 文件名会被跳过并计错；根路径/导出路径使用 `to_string_lossy()`。
 - GUI 的 HTML 导出应用当前完整过滤，JSON 只继承过滤的大小下限，CSV 导出完整树；三份报告口径不同。
-- CLI 帮助/终端报告固定英文，HTML 报告固定中文；CLI 没有 Ctrl-C 优雅取消处理器，且未处理 BrokenPipe（管道提前关闭可能 panic）。
+- CLI 帮助/终端报告固定英文，HTML 报告固定中文；CLI 没有 Ctrl-C 优雅取消处理器，BrokenPipe 已容忍、不再 panic。
 - CJK 字体依赖系统字体，缺少时中文可能显示方框；GUI 无障碍与 UI 自动化验收尚未完成。
 - 100 万节点、慢盘、四视图过滤尚未压测；当前性能基线为 40 万文件 / 146 秒 / 162 MB。
 - 本机 Windows 构建依赖 NuGet 补的 Windows SDK 导入库（见 tasks-done）。
