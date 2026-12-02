@@ -32,6 +32,11 @@ All notable changes to Tessera are recorded here. The format follows
   links, MIT license, settings/snapshot paths and a shortcut summary.
 - Settings keys `show_sidebar`, `show_details` and `default_depth`; ADS moved
   from the toolbar into the Scanning tab.
+- Project showcase language toggle: `tessera.appti.cn` now switches between
+  Chinese and English from the header, covering visible copy, page title,
+  description, Open Graph metadata, image alt text, captions and aria labels.
+  The choice persists in `localStorage` (`tessera-lang`), can be forced with
+  `?lang=en` / `?lang=zh`, and otherwise follows the browser language.
 
 ### Changed
 
@@ -49,6 +54,9 @@ All notable changes to Tessera are recorded here. The format follows
   capacity line and shows only free space (full usage is in the tooltip).
 - The status bar no longer reports the internal tile count; it keeps the scan
   summary, version, language/theme toggles and read-error count.
+- The showcase header collapses its download CTA to the icon below 420 px, and
+  filter-note monospace tokens stay inline instead of becoming separate blocks,
+  so the new language button fits at 390 px without wrapping the header.
 
 ## [0.4.3] - 2026-12-02
 

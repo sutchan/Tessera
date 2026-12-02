@@ -4,6 +4,8 @@
 
 页面支持右上角深浅色切换：默认跟随 `prefers-color-scheme`，手动选择写入 `localStorage` 的 `tessera-theme`。应用截图、代码块与下载面板在浅色模式下仍保持深色。
 
+右上角还有中英文切换：中文是默认页面文案，按钮在 `EN` / `中文` 之间切换。语言选择优先读取 URL 参数 `?lang=en` 或 `?lang=zh`，其次读取 `localStorage` 的 `tessera-lang`；两者都没有时按浏览器语言决定。切换会同步 `<html lang>`、页面标题、描述、Open Graph 文案、图片 `alt`、灯箱说明与无障碍标签，技术标识、命令和代码保持原文。窄屏下导航 CTA 收成下载图标，为语言与主题按钮留出空间。
+
 ## 本地预览
 
 直接双击 `index.html`，或在仓库根目录启动任意静态服务器：

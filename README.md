@@ -21,7 +21,7 @@
 
 - **Windows x64 免安装包**：[Tessera 0.4.3](https://github.com/sutchan/Tessera/releases/tag/v0.4.3)，解压即用，含 GUI 与命令行两个程序。
 - **其他平台或最新代码**：从源码构建。
-- **项目展示页**：[tessera.appti.cn](https://tessera.appti.cn)。
+- **项目展示页**：[tessera.appti.cn](https://tessera.appti.cn)，支持中英文切换与深浅色主题。
 
 ## 快速开始
 

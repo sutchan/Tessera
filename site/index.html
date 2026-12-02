@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tessera — 看清磁盘空间去了哪里</title>
-  <meta name="description" content="Tessera 是一款用 Rust 与 egui 编写的跨平台磁盘空间树图分析器。一次扫描，最多四个独立视图，单文件 HTML 报告，NTFS 备用数据流统计，全程本地运行。">
+  <title data-i18n="meta.title">Tessera — 看清磁盘空间去了哪里</title>
+  <meta name="description" content="Tessera 是一款用 Rust 与 egui 编写的跨平台磁盘空间树图分析器。一次扫描，最多四个独立视图，单文件 HTML 报告，NTFS 备用数据流统计，全程本地运行。" data-i18n-content="meta.description">
   <meta name="theme-color" content="#080b0a">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Tessera — 看清磁盘空间去了哪里">
-  <meta property="og:description" content="把文件和目录铺成按真实字节计算的矩形。Rust + egui，跨平台，本地运行，零上传。">
+  <meta property="og:title" content="Tessera — 看清磁盘空间去了哪里" data-i18n-content="meta.ogTitle">
+  <meta property="og:description" content="把文件和目录铺成按真实字节计算的矩形。Rust + egui，跨平台，本地运行，零上传。" data-i18n-content="meta.ogDescription">
   <meta property="og:image" content="assets/preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -16,7 +16,23 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script>
     (function () {
-      document.documentElement.classList.add('js');
+      var root = document.documentElement;
+      root.classList.add('js');
+      var lang = null;
+      try {
+        var savedLang = localStorage.getItem('tessera-lang');
+        if (savedLang === 'en' || savedLang === 'zh') lang = savedLang;
+      } catch (err) { /* 存储不可用时按浏览器语言判断 */ }
+      try {
+        var queryLang = new URLSearchParams(window.location.search).get('lang');
+        if (queryLang === 'en' || queryLang === 'zh') lang = queryLang;
+      } catch (err2) { /* 忽略不支持 URLSearchParams 的环境 */ }
+      if (!lang) {
+        var navLang = (navigator.language || '').toLowerCase();
+        lang = navLang.indexOf('en') === 0 ? 'en' : 'zh';
+      }
+      root.lang = lang === 'en' ? 'en' : 'zh-CN';
+      root.dataset.lang = lang;
       var theme = null;
       try {
         var saved = localStorage.getItem('tessera-theme');
@@ -25,7 +41,7 @@
       if (!theme) {
         theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
       }
-      document.documentElement.dataset.theme = theme;
+      root.dataset.theme = theme;
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', theme === 'light' ? '#f5f7f1' : '#080b0a');
     })();
@@ -127,6 +143,19 @@
     }
     .nav-cta:hover { background: rgba(197, 255, 106, .13); }
     .nav-cta svg { width: 14px; height: 14px; }
+    .nav-cta span { white-space: nowrap; }
+    .lang-toggle {
+      flex: 0 0 auto; height: 38px; min-width: 52px; padding: 0 10px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--line); border-radius: 10px;
+      background: rgba(255, 255, 255, .035); color: var(--muted);
+      font: 10px/1 var(--mono); letter-spacing: .08em;
+      cursor: pointer; transition: color .2s, border-color .2s, background .2s;
+    }
+    .lang-toggle:hover { color: var(--lime); border-color: #35503f; background: rgba(255, 255, 255, .06); }
+    .lang-toggle:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+    .lang-toggle svg { width: 14px; height: 14px; }
+    html:not(.js) .lang-toggle { display: none; }
     .theme-toggle {
       flex: 0 0 auto; width: 38px; height: 38px; padding: 0;
       display: grid; place-items: center;
@@ -367,7 +396,7 @@
     .filter-notes { display: grid; gap: 12px; }
     .note-row { padding: 15px 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, .02); }
     .note-row code { display: block; color: var(--lime); font: 12px/1.6 var(--mono); }
-    .note-row span { display: block; margin-top: 5px; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+    .note-row > span { display: block; margin-top: 5px; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
 
     /* ---------- architecture ---------- */
     .flow { display: grid; grid-template-columns: 1fr 24px 1fr 24px 1fr 24px 1fr; align-items: center; gap: 8px; }
@@ -538,6 +567,7 @@
     }
     html[data-theme="light"] .nav-cta:hover { background: rgba(56, 100, 15, .14); }
     html[data-theme="light"] .theme-toggle { background: rgba(24, 35, 27, .04); }
+    html[data-theme="light"] .lang-toggle { background: rgba(24, 35, 27, .04); }
     html[data-theme="light"] .site-header .brand-mark { filter: none; }
     html[data-theme="light"] .theme-toggle:hover {
       border-color: #a9bfa5;
@@ -720,12 +750,19 @@
       .flow-arrow { transform: rotate(90deg); }
       .section { padding: 72px 0; }
     }
+    @media (max-width: 900px) {
+      .nav { gap: 18px; }
+      .nav-links { gap: 16px; }
+    }
     @media (max-width: 760px) {
       .wrap { width: min(100% - 32px, 1180px); }
-      .nav { height: 64px; gap: 14px; }
+      .nav { height: 64px; gap: 12px; }
       .nav-links { display: none; }
-      .theme-toggle { margin-left: auto; }
+      .lang-toggle { margin-left: auto; }
+      .theme-toggle { margin-left: 0; }
       .nav-cta { margin-left: 0; padding: 8px 12px; font-size: 12px; }
+      .lang-toggle { height: 36px; min-width: 48px; padding: 0 8px; }
+      .theme-toggle { width: 36px; height: 36px; }
       .hero { padding-top: 48px; }
       .hero-actions .btn { flex: 1; }
       .float-card { display: none; }
@@ -742,7 +779,7 @@
       .download-inner { padding: 24px; }
       .browser img { max-height: 420px; }
     }
-    @media (max-width: 360px) {
+    @media (max-width: 420px) {
       .nav-cta span { display: none; }
       .nav-cta { padding: 9px 10px; }
     }
@@ -793,6 +830,10 @@
     <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
       <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
     </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M3 12h18M12 3c2.6 3.2 2.6 14.8 0 18M12 3c-2.6 3.2-2.6 14.8 0 18"/>
+    </symbol>
     <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
       <path d="M6 6l12 12M18 6L6 18"/>
     </symbol>
@@ -817,7 +858,7 @@
 
 <header class="site-header" id="siteHeader">
   <div class="wrap nav">
-    <a class="brand" href="#top" aria-label="Tessera 首页">
+    <a class="brand" href="#top" aria-label="Tessera 首页" data-i18n-aria-label="a11y.home">
       <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
         <rect x="8" y="8" width="23" height="18" rx="4.2" fill="#4f8cff"/>
         <rect x="35" y="8" width="21" height="18" rx="4.2" fill="#2fb3a6"/>
@@ -825,18 +866,21 @@
       </svg>
       <span class="brand-name">Tess<em>era</em><span class="brand-sub">DISK SPACE MAP</span></span>
     </a>
-    <nav class="nav-links" aria-label="主导航">
-      <a id="navFeatures" href="#features">能力</a>
-      <a id="navViews" href="#views">多视图</a>
-      <a id="navReport" href="#report">报告</a>
-      <a id="navEngineering" href="#engineering">工程</a>
-      <a id="navDownloadLink" href="#download">获取</a>
+    <nav class="nav-links" aria-label="主导航" data-i18n-aria-label="a11y.mainNav">
+      <a id="navFeatures" href="#features" data-i18n="nav.features">能力</a>
+      <a id="navViews" href="#views" data-i18n="nav.views">多视图</a>
+      <a id="navReport" href="#report" data-i18n="nav.report">报告</a>
+      <a id="navEngineering" href="#engineering" data-i18n="nav.engineering">工程</a>
+      <a id="navDownloadLink" href="#download" data-i18n="nav.get">获取</a>
     </nav>
-    <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="深色模式" title="切换到浅色模式">
+    <button class="lang-toggle" id="langToggle" type="button" aria-label="切换到英文" title="切换到英文">
+      <svg aria-hidden="true"><use href="#i-globe"/></svg><span id="langLabel">EN</span>
+    </button>
+    <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="深色模式" data-i18n-aria-label="theme.label" title="切换到浅色模式">
       <svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
       <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
     </button>
-    <a class="nav-cta" id="navDownload" href="#download" aria-label="获取最新版"><span>获取最新版</span> <svg aria-hidden="true"><use href="#i-download"/></svg></a>
+    <a class="nav-cta" id="navDownload" href="#download" aria-label="获取最新版" data-i18n-aria-label="nav.cta"><span data-i18n="nav.cta">获取最新版</span> <svg aria-hidden="true"><use href="#i-download"/></svg></a>
   </div>
 </header>
 
@@ -845,17 +889,17 @@
     <div class="hero-grid">
       <div>
         <span class="eyebrow"><i class="pulse"></i> RUST · EGUI · CROSS-PLATFORM</span>
-        <h1 id="hero-title">每一字节<br><em>都无处可藏。</em></h1>
-        <p class="hero-lead">
+        <h1 id="hero-title" data-i18n-html="hero.title">每一字节<br><em>都无处可藏。</em></h1>
+        <p class="hero-lead" data-i18n-html="hero.lead">
           Tessera 是一款用 <strong>Rust</strong> 编写的磁盘空间树图分析器。一次扫描，把文件和目录铺成面积等于真实字节的矩形——<strong>谁在占地方，一眼看到。</strong>
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" id="heroPreview" href="#views">看看界面 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn btn-ghost" id="heroGithub" href="https://github.com/sutchan/tessera" target="_blank" rel="noopener">GitHub 仓库 <svg aria-hidden="true"><use href="#i-up-right"/></svg></a>
+          <a class="btn btn-primary" id="heroPreview" href="#views"><span data-i18n="hero.preview">看看界面</span> <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost" id="heroGithub" href="https://github.com/sutchan/tessera" target="_blank" rel="noopener"><span data-i18n="hero.github">GitHub 仓库</span> <svg aria-hidden="true"><use href="#i-up-right"/></svg></a>
         </div>
         <div class="hero-chips">
-          <span class="chip"><i></i> 本地运行</span>
-          <span class="chip"><i></i> 零上传</span>
+          <span class="chip"><i></i> <span data-i18n="chips.local">本地运行</span></span>
+          <span class="chip"><i></i> <span data-i18n="chips.zero">零上传</span></span>
           <span class="chip"><i></i> MSRV 1.95</span>
           <span class="chip"><i></i> MIT</span>
         </div>
@@ -868,7 +912,7 @@
             <span class="window-title">Tessera — C:\Windows\System32</span>
             <span class="live">LIVE</span>
           </div>
-          <img src="assets/preview.png" alt="Tessera 正在扫描 C:\Windows\System32，界面以树图展示文件和目录占用" width="1280" height="820" fetchpriority="high">
+          <img src="assets/preview.png" alt="Tessera 正在扫描 C:\Windows\System32，界面以树图展示文件和目录占用" data-i18n-alt="img.heroAlt" width="1280" height="820" fetchpriority="high">
           <div class="window-caption"><span>SCAN COMPLETE · 1 VIEW</span><span><b>8.8 GB</b> · 19,492 FILES</span></div>
         </div>
         <div class="float-card">
@@ -880,10 +924,10 @@
 
     <div class="stats">
       <div class="stats-grid">
-        <div class="stat"><b>8.8 GB</b><span>System32 单次扫描体积</span></div>
-        <div class="stat"><b>19,492</b><span>单次扫描文件数</span></div>
-        <div class="stat"><b>4.9 s</b><span>本机扫描耗时</span></div>
-        <div class="stat"><b>0</b><span>上传字节 · 全程本地</span></div>
+        <div class="stat"><b>8.8 GB</b><span data-i18n="stat.system32">System32 单次扫描体积</span></div>
+        <div class="stat"><b>19,492</b><span data-i18n="stat.files">单次扫描文件数</span></div>
+        <div class="stat"><b>4.9 s</b><span data-i18n="stat.time">本机扫描耗时</span></div>
+        <div class="stat"><b>0</b><span data-i18n="stat.upload">上传字节 · 全程本地</span></div>
       </div>
     </div>
   </section>
@@ -892,51 +936,51 @@
     <div class="section-head reveal">
       <div>
         <span class="kicker">01 / WHAT IT SEES</span>
-        <h2 id="features-title">不是文件列表，<br>是一张空间地图。</h2>
+        <h2 id="features-title" data-i18n-html="features.title">不是文件列表，<br>是一张空间地图。</h2>
       </div>
-      <p>矩形面积与占用字节严格成正比。目录通过内部文件命中，过滤后的面积重新聚合——不虚胖，也不藏东西。</p>
+      <p data-i18n="features.lead">矩形面积与占用字节严格成正比。目录通过内部文件命中，过滤后的面积重新聚合——不虚胖，也不藏东西。</p>
     </div>
 
     <div class="feature-grid">
       <article class="feature reveal" data-num="01">
         <div class="f-icon"><svg><use href="#i-grid"/></svg></div>
-        <h3>面积就是字节</h3>
-        <p>squarified treemap 布局，每个矩形对应一个文件或目录。5 万节点合成树约 <code>13 ms</code> 完成布局。</p>
+        <h3 data-i18n="feat1.title">面积就是字节</h3>
+        <p data-i18n-html="feat1.body">squarified treemap 布局，每个矩形对应一个文件或目录。5 万节点合成树约 <code>13 ms</code> 完成布局。</p>
       </article>
       <article class="feature reveal" data-num="02">
         <div class="f-icon"><svg><use href="#i-layers"/></svg></div>
-        <h3>一次扫描，四种看法</h3>
-        <p>最多四个视图共享同一份内存快照，各自独立缩放、过滤与深度。切视图不重新读盘。</p>
+        <h3 data-i18n="feat2.title">一次扫描，四种看法</h3>
+        <p data-i18n="feat2.body">最多四个视图共享同一份内存快照，各自独立缩放、过滤与深度。切视图不重新读盘。</p>
       </article>
       <article class="feature reveal" data-num="03">
         <div class="f-icon"><svg><use href="#i-funnel"/></svg></div>
-        <h3>过滤，但不撒谎</h3>
-        <p>目录面积按过滤后仍命中的文件字节重算。支持大小、扩展名、类别、名称、目录/文件与引号短语。</p>
+        <h3 data-i18n="feat3.title">过滤，但不撒谎</h3>
+        <p data-i18n="feat3.body">目录面积按过滤后仍命中的文件字节重算。支持大小、扩展名、类别、名称、目录/文件与引号短语。</p>
       </article>
       <article class="feature reveal" data-num="04">
         <div class="f-icon"><svg><use href="#i-report"/></svg></div>
-        <h3>报告可以直接发出去</h3>
-        <p>单文件 HTML，内嵌 SVG 树图、图例与最大文件表。双击就能看，不依赖服务器，也不丢样式。</p>
+        <h3 data-i18n="feat4.title">报告可以直接发出去</h3>
+        <p data-i18n="feat4.body">单文件 HTML，内嵌 SVG 树图、图例与最大文件表。双击就能看，不依赖服务器，也不丢样式。</p>
       </article>
       <article class="feature reveal" data-num="05">
         <div class="f-icon"><svg><use href="#i-stream"/></svg></div>
-        <h3>NTFS 备用数据流</h3>
-        <p>统计 <code>file.txt:Zone.Identifier</code> 这类隐藏流；摘要、详情与 JSON/CSV 都会列出额外占用。</p>
+        <h3 data-i18n="feat5.title">NTFS 备用数据流</h3>
+        <p data-i18n-html="feat5.body">统计 <code>file.txt:Zone.Identifier</code> 这类隐藏流；摘要、详情与 JSON/CSV 都会列出额外占用。</p>
       </article>
       <article class="feature reveal" data-num="06">
         <div class="f-icon"><svg><use href="#i-tag"/></svg></div>
-        <h3>颜色标签</h3>
-        <p>给规则配颜色：<code>*.dll</code>、<code>type:video</code>、<code>name:cache</code>。命中文件直接着色，目录底部出现色条。</p>
+        <h3 data-i18n="feat6.title">颜色标签</h3>
+        <p data-i18n-html="feat6.body">给规则配颜色：<code>*.dll</code>、<code>type:video</code>、<code>name:cache</code>。命中文件直接着色，目录底部出现色条。</p>
       </article>
       <article class="feature reveal" data-num="07">
         <div class="f-icon"><svg><use href="#i-terminal"/></svg></div>
-        <h3>SSH 里也能扫</h3>
-        <p><code>tessera-cli scan</code> 无窗口运行，输出终端报告与 HTML / JSON / CSV / 二进制快照。核心库不依赖 GUI。</p>
+        <h3 data-i18n="feat7.title">SSH 里也能扫</h3>
+        <p data-i18n-html="feat7.body"><code>tessera-cli scan</code> 无窗口运行，输出终端报告与 HTML / JSON / CSV / 二进制快照。核心库不依赖 GUI。</p>
       </article>
       <article class="feature reveal" data-num="08">
         <div class="f-icon"><svg><use href="#i-shield"/></svg></div>
-        <h3>本地、克制、可预期</h3>
-        <p>没有索引服务，不上传任何数据；符号链接永不跟随，权限错误只计数不中断。</p>
+        <h3 data-i18n="feat8.title">本地、克制、可预期</h3>
+        <p data-i18n="feat8.body">没有索引服务，不上传任何数据；符号链接永不跟随，权限错误只计数不中断。</p>
       </article>
     </div>
   </section>
@@ -945,24 +989,24 @@
     <div class="section-head reveal">
       <div>
         <span class="kicker">02 / ONE SCAN, FOUR LENSES</span>
-        <h2 id="views-title">同一份内存，<br>四种看法。</h2>
+        <h2 id="views-title" data-i18n-html="views.title">同一份内存，<br>四种看法。</h2>
       </div>
-      <p>左侧看卷与标签，右侧看详情与最大文件。中间每个面板都是独立镜头，点击即可切换焦点。</p>
+      <p data-i18n="views.lead">左侧看卷与标签，右侧看详情与最大文件。中间每个面板都是独立镜头，点击即可切换焦点。</p>
     </div>
 
     <div class="split reveal">
       <div class="split-copy">
-        <h3>把“找空间”变成“看空间”</h3>
-        <p>不用在层层目录里来回点击。先看整张图，再双击下钻；按住 <span class="mono">Backspace</span> 返回，<span class="mono">F5</span> 随时重扫。</p>
+        <h3 data-i18n="views.h3">把“找空间”变成“看空间”</h3>
+        <p data-i18n-html="views.body">不用在层层目录里来回点击。先看整张图，再双击下钻；按住 <span class="mono">Backspace</span> 返回，<span class="mono">F5</span> 随时重扫。</p>
         <ul class="ticks">
-          <li><svg><use href="#i-check"/></svg><span><b>1 / 2 / 4 分屏</b>：工具栏或 <span class="mono">Ctrl+1/2/4</span> 切换，每个视图独立过滤与深度。</span></li>
-          <li><svg><use href="#i-check"/></svg><span><b>共享扫描结果</b>：详情栏、最大文件列表与所有视图读同一份快照，不重复读盘。</span></li>
-          <li><svg><use href="#i-check"/></svg><span><b>标签联动</b>：规则命中的文件着色，目录有命中内容时底部显示色条。</span></li>
-          <li><svg><use href="#i-check"/></svg><span><b>缓存与快照</b>：本次会话扫过的目录一键切回；上次扫描可秒开，并明确标注可能过期。</span></li>
+          <li><svg><use href="#i-check"/></svg><span data-i18n-html="views.li1"><b>1 / 2 / 4 分屏</b>：工具栏或 <span class="mono">Ctrl+1/2/4</span> 切换，每个视图独立过滤与深度。</span></li>
+          <li><svg><use href="#i-check"/></svg><span data-i18n-html="views.li2"><b>共享扫描结果</b>：详情栏、最大文件列表与所有视图读同一份快照，不重复读盘。</span></li>
+          <li><svg><use href="#i-check"/></svg><span data-i18n-html="views.li3"><b>标签联动</b>：规则命中的文件着色，目录有命中内容时底部显示色条。</span></li>
+          <li><svg><use href="#i-check"/></svg><span data-i18n-html="views.li4"><b>缓存与快照</b>：本次会话扫过的目录一键切回；上次扫描可秒开，并明确标注可能过期。</span></li>
         </ul>
       </div>
       <div class="shot">
-        <img class="zoomable" src="assets/preview-views.png" alt="Tessera 四视图界面，DLL 文件以蓝色标签着色" width="1280" height="820" loading="lazy" data-caption="四视图与颜色标签：同一份扫描，DLL 标成蓝色">
+        <img class="zoomable" src="assets/preview-views.png" alt="Tessera 四视图界面，DLL 文件以蓝色标签着色" data-i18n-alt="img.viewsAlt" width="1280" height="820" loading="lazy" data-caption="四视图与颜色标签：同一份扫描，DLL 标成蓝色" data-i18n-caption="caption.views">
         <div class="view-badge" aria-hidden="true"><i>1</i><i>2</i><i class="on">4</i></div>
         <span class="shot-label">4 VIEWS · SHARED SNAPSHOT</span>
       </div>
@@ -973,9 +1017,9 @@
     <div class="section-head reveal">
       <div>
         <span class="kicker">03 / SHIP THE EVIDENCE</span>
-        <h2 id="report-title">报告不是截图，<br>是可以交互的树。</h2>
+        <h2 id="report-title" data-i18n-html="report.title">报告不是截图，<br>是可以交互的树。</h2>
       </div>
-      <p>导出的 HTML 是一个自包含文件：SVG 树图、图例、统计与最大文件表都在里面。</p>
+      <p data-i18n="report.lead">导出的 HTML 是一个自包含文件：SVG 树图、图例、统计与最大文件表都在里面。</p>
     </div>
 
     <div class="split rev reveal">
@@ -984,16 +1028,16 @@
           <span class="dots"><i></i><i></i><i></i></span>
           <span class="url">file:///…/tessera-report.html</span>
         </div>
-        <img class="zoomable" src="assets/report.png" alt="Tessera 导出的单文件 HTML 报告，含 SVG 树图、图例与最大文件表" width="1280" height="1300" loading="lazy" data-caption="单文件 HTML 报告：内嵌 SVG 树图、图例与最大文件表">
+        <img class="zoomable" src="assets/report.png" alt="Tessera 导出的单文件 HTML 报告，含 SVG 树图、图例与最大文件表" data-i18n-alt="img.reportAlt" width="1280" height="1300" loading="lazy" data-caption="单文件 HTML 报告：内嵌 SVG 树图、图例与最大文件表" data-i18n-caption="caption.report">
       </div>
       <div class="split-copy">
-        <h3>把磁盘现场打包带走</h3>
-        <p>排查完不用口头解释“那个目录很大”。把报告发给同事、附进工单，或者留档对比下一次扫描。</p>
+        <h3 data-i18n="report.h3">把磁盘现场打包带走</h3>
+        <p data-i18n="report.body">排查完不用口头解释“那个目录很大”。把报告发给同事、附进工单，或者留档对比下一次扫描。</p>
         <ul class="ticks">
-          <li><svg><use href="#i-check"/></svg><span><b>零依赖</b>：单个 HTML，内嵌 SVG 与样式，不联网也能打开。</span></li>
-          <li><svg><use href="#i-check"/></svg><span><b>保留过滤结果</b>：导出当前视图看到的树，而不是另一份全量数据。</span></li>
-          <li><svg><use href="#i-check"/></svg><span><b>同时可机读</b>：JSON 保留完整树，CSV 按最大优先输出文件清单。</span></li>
-          <li><svg><use href="#i-check"/></svg><span><b>转义与注入防护</b>：手写 JSON/CSV/HTML 转义，CSV 公式注入有专门处理。</span></li>
+          <li><svg><use href="#i-check"/></svg><span data-i18n-html="report.li1"><b>零依赖</b>：单个 HTML，内嵌 SVG 与样式，不联网也能打开。</span></li>
+          <li><svg><use href="#i-check"/></svg><span data-i18n-html="report.li2"><b>保留过滤结果</b>：导出当前视图看到的树，而不是另一份全量数据。</span></li>
+          <li><svg><use href="#i-check"/></svg><span data-i18n-html="report.li3"><b>同时可机读</b>：JSON 保留完整树，CSV 按最大优先输出文件清单。</span></li>
+          <li><svg><use href="#i-check"/></svg><span data-i18n-html="report.li4"><b>转义与注入防护</b>：手写 JSON/CSV/HTML 转义，CSV 公式注入有专门处理。</span></li>
         </ul>
       </div>
     </div>
@@ -1003,9 +1047,9 @@
     <div class="section-head reveal">
       <div>
         <span class="kicker">04 / ASK BETTER QUESTIONS</span>
-        <h2 id="filter-title">过滤，<br>但不改变事实。</h2>
+        <h2 id="filter-title" data-i18n-html="filter.title">过滤，<br>但不改变事实。</h2>
       </div>
-      <p>多个条件按“与”组合；关键字大小写不敏感，值保留原样。目录面积始终等于命中字节之和。</p>
+      <p data-i18n="filter.lead">多个条件按“与”组合；关键字大小写不敏感，值保留原样。目录面积始终等于命中字节之和。</p>
     </div>
 
     <div class="filter-shell reveal">
@@ -1013,30 +1057,30 @@
         <div class="term-bar">
           <span class="dots"><i></i><i></i><i></i></span>
           <span class="name">filter.txt</span>
-          <button class="copy" type="button" data-copy="#filter-snippet" aria-label="复制过滤示例">
+          <button class="copy" type="button" data-copy="#filter-snippet" aria-label="复制过滤示例" data-i18n-aria-label="a11y.copyFilter">
             <svg aria-hidden="true"><use href="#i-copy"/></svg> copy
           </button>
         </div>
         <div class="term-body">
-<pre id="filter-snippet"><span class="c"># 大于 10 MB 的视频或音频</span>
+<pre id="filter-snippet"><span class="c" data-i18n="filter.comment1"># 大于 10 MB 的视频或音频</span>
 <span class="o">&gt;10mb</span> <span class="k">type:</span><span class="v">video,audio</span>
 
-<span class="c"># 扩展名匹配 + 名称子串（忽略大小写）</span>
+<span class="c" data-i18n="filter.comment2"># 扩展名匹配 + 名称子串（忽略大小写）</span>
 <span class="o">*.mp4</span> <span class="k">NAME:</span><span class="v">holiday</span>
 
-<span class="c"># 只看目录，或只看文件</span>
+<span class="c" data-i18n="filter.comment3"># 只看目录，或只看文件</span>
 <span class="k">dir</span>
 <span class="k">file</span>
 
-<span class="c"># 带空格的短语</span>
+<span class="c" data-i18n="filter.comment4"># 带空格的短语</span>
 <span class="p">"</span><span class="v">my documents</span><span class="p">"</span></pre>
         </div>
       </div>
       <div class="filter-notes">
-        <div class="note-row"><code>&gt;10mb &nbsp; &lt;1kb &nbsp; &gt;=2mb</code><span>大小界限，严格比较与含等号比较分开处理。</span></div>
-        <div class="note-row"><code>type:video,audio</code><span>类别过滤：image、video、audio、archive、code、document、data、exe、other。</span></div>
-        <div class="note-row"><code>name:cache &nbsp; cache</code><span>名称子串，忽略大小写；裸词等价于 <span class="mono">name:词</span>。</span></div>
-        <div class="note-row"><code>"my documents"</code><span>引号保留空格；目录通过内部文件命中，面积等于命中字节之和。</span></div>
+        <div class="note-row"><code>&gt;10mb &nbsp; &lt;1kb &nbsp; &gt;=2mb</code><span data-i18n="filter.note1">大小界限，严格比较与含等号比较分开处理。</span></div>
+        <div class="note-row"><code>type:video,audio</code><span data-i18n="filter.note2">类别过滤：image、video、audio、archive、code、document、data、exe、other。</span></div>
+        <div class="note-row"><code>name:cache &nbsp; cache</code><span data-i18n-html="filter.note3">名称子串，忽略大小写；裸词等价于 <span class="mono">name:词</span>。</span></div>
+        <div class="note-row"><code>"my documents"</code><span data-i18n="filter.note4">引号保留空格；目录通过内部文件命中，面积等于命中字节之和。</span></div>
       </div>
     </div>
   </section>
@@ -1045,31 +1089,31 @@
     <div class="section-head reveal">
       <div>
         <span class="kicker">05 / UNDER THE HOOD</span>
-        <h2 id="architecture-title">核心不依赖 GUI，<br>每个模块都收得住。</h2>
+        <h2 id="architecture-title" data-i18n-html="arch.title">核心不依赖 GUI，<br>每个模块都收得住。</h2>
       </div>
-      <p>扫描、布局、过滤、导出都能单独测试；<span class="mono">gui</span> 只是默认 feature，关掉就能在无窗口环境跑命令行。</p>
+      <p data-i18n-html="arch.lead">扫描、布局、过滤、导出都能单独测试；<span class="mono">gui</span> 只是默认 feature，关掉就能在无窗口环境跑命令行。</p>
     </div>
 
-    <div class="flow reveal" aria-label="数据流：扫描器 → 内存树 → 树图布局 → 导出与界面">
-      <div class="flow-node"><span class="tag">01 / READ</span><h4>并行扫描</h4><p>rayon 递归二分，实时进度、取消、权限错误计数。</p></div>
+    <div class="flow reveal" aria-label="数据流：扫描器 → 内存树 → 树图布局 → 导出与界面" data-i18n-aria-label="arch.flowLabel">
+      <div class="flow-node"><span class="tag">01 / READ</span><h4 data-i18n="arch.readTitle">并行扫描</h4><p data-i18n="arch.readBody">rayon 递归二分，实时进度、取消、权限错误计数。</p></div>
       <div class="flow-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
-      <div class="flow-node"><span class="tag">02 / HOLD</span><h4>扁平 arena 树</h4><p><span class="mono">Vec&lt;Node&gt;</span> + <span class="mono">u32</span> id，自底向上聚合；40 万节点实测峰值 162 MB，百万节点按线性估算、尚待压测。</p></div>
+      <div class="flow-node"><span class="tag">02 / HOLD</span><h4 data-i18n="arch.holdTitle">扁平 arena 树</h4><p data-i18n-html="arch.holdBody"><span class="mono">Vec&lt;Node&gt;</span> + <span class="mono">u32</span> id，自底向上聚合；40 万节点实测峰值 162 MB，百万节点按线性估算、尚待压测。</p></div>
       <div class="flow-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
-      <div class="flow-node"><span class="tag">03 / PLACE</span><h4>squarified 布局</h4><p>纯几何输出，面积与字节成正比，悬停不重排。</p></div>
+      <div class="flow-node"><span class="tag">03 / PLACE</span><h4 data-i18n="arch.placeTitle">squarified 布局</h4><p data-i18n="arch.placeBody">纯几何输出，面积与字节成正比，悬停不重排。</p></div>
       <div class="flow-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
-      <div class="flow-node"><span class="tag">04 / SHOW</span><h4>egui / 导出</h4><p>多视图绘制，或流式输出 HTML、JSON、CSV、快照。</p></div>
+      <div class="flow-node"><span class="tag">04 / SHOW</span><h4 data-i18n="arch.showTitle">egui / 导出</h4><p data-i18n="arch.showBody">多视图绘制，或流式输出 HTML、JSON、CSV、快照。</p></div>
     </div>
 
-    <div class="module-grid reveal" aria-label="模块拆分">
-      <div class="module"><b>model/</b><span>arena · 聚合 · Top-N</span></div>
-      <div class="module"><b>scanner/</b><span>walk · 并行 · 取消</span></div>
-      <div class="module"><b>treemap/</b><span>squarified 几何</span></div>
-      <div class="module"><b>filter/</b><span>解析 · 匹配 · 聚合</span></div>
-      <div class="module"><b>export/</b><span>HTML · JSON · CSV</span></div>
-      <div class="module"><b>cache/</b><span>二进制快照</span></div>
-      <div class="module"><b>ads.rs</b><span>NTFS 流 FFI</span></div>
-      <div class="module"><b>tags/</b><span>规则 · 位掩码</span></div>
-      <div class="module"><b>ui/</b><span>egui · 主题 · 多视图</span></div>
+    <div class="module-grid reveal" aria-label="模块拆分" data-i18n-aria-label="arch.modulesLabel">
+      <div class="module"><b>model/</b><span data-i18n="mod.model">arena · 聚合 · Top-N</span></div>
+      <div class="module"><b>scanner/</b><span data-i18n="mod.scanner">walk · 并行 · 取消</span></div>
+      <div class="module"><b>treemap/</b><span data-i18n="mod.treemap">squarified 几何</span></div>
+      <div class="module"><b>filter/</b><span data-i18n="mod.filter">解析 · 匹配 · 聚合</span></div>
+      <div class="module"><b>export/</b><span data-i18n="mod.export">HTML · JSON · CSV</span></div>
+      <div class="module"><b>cache/</b><span data-i18n="mod.cache">二进制快照</span></div>
+      <div class="module"><b>ads.rs</b><span data-i18n="mod.ads">NTFS 流 FFI</span></div>
+      <div class="module"><b>tags/</b><span data-i18n="mod.tags">规则 · 位掩码</span></div>
+      <div class="module"><b>ui/</b><span data-i18n="mod.ui">egui · 主题 · 多视图</span></div>
     </div>
   </section>
 
@@ -1077,9 +1121,9 @@
     <div class="section-head reveal">
       <div>
         <span class="kicker">06 / OBSESSIVE BY DEFAULT</span>
-        <h2 id="rigor-title">工程上的偏执，<br>体现在门禁里。</h2>
+        <h2 id="rigor-title" data-i18n-html="rigor.title">工程上的偏执，<br>体现在门禁里。</h2>
       </div>
-      <p>没有“应该能跑”。格式、静态检查、全量测试与 MSRV 都是 CI 的硬门禁。</p>
+      <p data-i18n="rigor.lead">没有“应该能跑”。格式、静态检查、全量测试与 MSRV 都是 CI 的硬门禁。</p>
     </div>
 
     <div class="rigor reveal">
@@ -1089,15 +1133,15 @@
           <div class="gate-row"><svg><use href="#i-check"/></svg><span>cargo test --all-targets</span><em>47 + 14 PASSED</em></div>
           <div class="gate-row"><svg><use href="#i-check"/></svg><span>cargo clippy --all-targets --all-features</span><em>-D WARNINGS · CLEAN</em></div>
           <div class="gate-row"><svg><use href="#i-check"/></svg><span>cargo fmt --all -- --check</span><em>CLEAN</em></div>
-          <div class="gate-row"><svg><use href="#i-check"/></svg><span>源码文件规模</span><em>ALL ≤ 200 LINES</em></div>
+          <div class="gate-row"><svg><use href="#i-check"/></svg><span data-i18n="rigor.sourceSize">源码文件规模</span><em>ALL ≤ 200 LINES</em></div>
           <div class="gate-row"><svg><use href="#i-check"/></svg><span>CI matrix</span><em>UBUNTU / MACOS / WINDOWS + MSRV 1.95</em></div>
-          <div class="gate-row"><svg><use href="#i-check"/></svg><span>发布校验</span><em>SHA256 PER ASSET</em></div>
+          <div class="gate-row"><svg><use href="#i-check"/></svg><span data-i18n="rigor.releaseCheck">发布校验</span><em>SHA256 PER ASSET</em></div>
         </div>
       </div>
       <div class="side-notes">
-        <div class="side-note"><div class="num">1.95</div><h4>最低 Rust 版本</h4><p>与 egui 0.37 的实际要求一致；CI 单独跑 MSRV job，不靠“本机能编译”。</p></div>
-        <div class="side-note"><div class="num">01</div><h4>唯一的 unsafe 面</h4><p>只出现在 <span class="mono">ads.rs</span> 的 Windows NTFS FFI：句柄在 <span class="mono">INVALID_HANDLE_VALUE</span> 时提前返回，正常路径必定 <span class="mono">FindClose</span>。</p></div>
-        <div class="side-note"><div class="num">0</div><h4>生产代码 panic 宏</h4><p>没有 <span class="mono">todo!/unimplemented!/panic!</span>；扫描线程用 <span class="mono">catch_unwind</span> 兜底，panic 也不会让界面永久卡住。</p></div>
+        <div class="side-note"><div class="num">1.95</div><h4 data-i18n="rigor.msrvTitle">最低 Rust 版本</h4><p data-i18n="rigor.msrvBody">与 egui 0.37 的实际要求一致；CI 单独跑 MSRV job，不靠“本机能编译”。</p></div>
+        <div class="side-note"><div class="num">01</div><h4 data-i18n="rigor.unsafeTitle">唯一的 unsafe 面</h4><p data-i18n-html="rigor.unsafeBody">只出现在 <span class="mono">ads.rs</span> 的 Windows NTFS FFI：句柄在 <span class="mono">INVALID_HANDLE_VALUE</span> 时提前返回，正常路径必定 <span class="mono">FindClose</span>。</p></div>
+        <div class="side-note"><div class="num">0</div><h4 data-i18n="rigor.panicTitle">生产代码 panic 宏</h4><p data-i18n-html="rigor.panicBody">没有 <span class="mono">todo!/unimplemented!/panic!</span>；扫描线程用 <span class="mono">catch_unwind</span> 兜底，panic 也不会让界面永久卡住。</p></div>
       </div>
     </div>
   </section>
@@ -1107,25 +1151,25 @@
       <div class="download-inner">
         <div>
           <span class="ver-badge">LATEST RELEASE · v0.4.3</span>
-          <h2 id="download-title">把 Tessera<br>带回你的磁盘。</h2>
-          <p>Windows x64 免安装包解压即用，含 GUI 与命令行两个程序；Linux / macOS 可从源码构建。当前版本 <strong>0.4.3</strong>，所有扫描都在本机完成。</p>
+          <h2 id="download-title" data-i18n-html="download.title">把 Tessera<br>带回你的磁盘。</h2>
+          <p data-i18n-html="download.lead">Windows x64 免安装包解压即用，含 GUI 与命令行两个程序；Linux / macOS 可从源码构建。当前版本 <strong>0.4.3</strong>，所有扫描都在本机完成。</p>
           <div class="download-actions">
             <a class="btn btn-primary" id="downloadRelease" href="https://github.com/sutchan/tessera/releases/tag/v0.4.3" target="_blank" rel="noopener">
-              <svg aria-hidden="true"><use href="#i-download"/></svg> 前往 GitHub Release
+              <svg aria-hidden="true"><use href="#i-download"/></svg> <span data-i18n="download.release">前往 GitHub Release</span>
             </a>
-            <a class="btn btn-ghost" id="downloadSource" href="#build">从源码构建 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-ghost" id="downloadSource" href="#build"><span data-i18n="download.source">从源码构建</span> <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
           <div class="dl-meta">
             <div><span>Windows x64 · zip</span><b>3.43 MiB</b></div>
-            <div><span>SHA256</span><b>已校验</b></div>
+            <div><span>SHA256</span><b data-i18n="download.verified">已校验</b></div>
           </div>
           <div class="sha">
             <code id="releaseSha256">d40c122b10d5131e98ea100888acf47bdd64a16d76989f585a6676f283214501</code>
-            <button class="copy" id="copySha" type="button" data-copy="#releaseSha256" aria-label="复制 SHA256"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+            <button class="copy" id="copySha" type="button" data-copy="#releaseSha256" aria-label="复制 SHA256" data-i18n-aria-label="a11y.copySha"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
           </div>
           <div class="private-note" id="publicRepoNote">
             <svg aria-hidden="true"><use href="#i-lock"/></svg>
-            <span>仓库已公开，Release 与源码可直接访问；展示页不托管安装包。</span>
+            <span data-i18n="download.private">仓库已公开，Release 与源码可直接访问；展示页不托管安装包。</span>
           </div>
         </div>
 
@@ -1133,13 +1177,13 @@
           <div class="lbl"><span>BUILD FROM SOURCE</span><span>RUST ≥ 1.95</span></div>
 <pre><span class="c"># clone &amp; build</span>
 git clone https://github.com/sutchan/tessera.git
-<span class="c"># 进入目录后</span>
+<span class="c" data-i18n="build.comment1"># 进入目录后</span>
 cd tessera
 cargo build <span class="v">--release</span>
 
-<span class="c"># 只要核心 + CLI，不要 GUI 依赖</span>
+<span class="c" data-i18n="build.comment2"># 只要核心 + CLI，不要 GUI 依赖</span>
 cargo build <span class="v">--release --no-default-features</span></pre>
-          <p class="note">Linux 需要 <span class="mono">libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev</span>；macOS 需要 Xcode Command Line Tools。</p>
+          <p class="note" data-i18n-html="build.note">Linux 需要 <span class="mono">libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev</span>；macOS 需要 Xcode Command Line Tools。</p>
         </div>
       </div>
     </div>
@@ -1149,14 +1193,14 @@ cargo build <span class="v">--release --no-default-features</span></pre>
     <div class="section-head reveal">
       <div>
         <span class="kicker">07 / HONEST BOUNDARIES</span>
-        <h2 id="boundary-title">知道边界，<br>才敢相信数字。</h2>
+        <h2 id="boundary-title" data-i18n-html="bound.title">知道边界，<br>才敢相信数字。</h2>
       </div>
-      <p>这些不是待修 Bug，而是明确的设计取舍；写进 README，也写进任务板。</p>
+      <p data-i18n="bound.lead">这些不是待修 Bug，而是明确的设计取舍；写进 README，也写进任务板。</p>
     </div>
     <div class="boundary reveal">
-      <div class="b-card"><span class="b-tag">ROADMAP / P2</span><h4>安装包仍在路上</h4><p>MSI / DMG / DEB 依赖 Windows 代码签名、macOS 公证与 Linux 打包链，当前以 Windows zip + 源码构建承接。</p></div>
-      <div class="b-card"><span class="b-tag">BY DESIGN</span><h4>不做“假增量”</h4><p>目录 mtime 不能反映文件内容修改，直接复用子树会让尺寸失真；当前用快照 + 显式重扫替代逐目录增量。</p></div>
-      <div class="b-card"><span class="b-tag">BEST EFFORT</span><h4>ADS 与权限错误</h4><p>ADS 枚举按尽力而为，读不到命名流按 0 条处理；权限不足只计数不中断。符号链接永不跟随。</p></div>
+      <div class="b-card"><span class="b-tag">ROADMAP / P2</span><h4 data-i18n="bound.installTitle">安装包仍在路上</h4><p data-i18n="bound.installBody">MSI / DMG / DEB 依赖 Windows 代码签名、macOS 公证与 Linux 打包链，当前以 Windows zip + 源码构建承接。</p></div>
+      <div class="b-card"><span class="b-tag">BY DESIGN</span><h4 data-i18n="bound.incTitle">不做“假增量”</h4><p data-i18n="bound.incBody">目录 mtime 不能反映文件内容修改，直接复用子树会让尺寸失真；当前用快照 + 显式重扫替代逐目录增量。</p></div>
+      <div class="b-card"><span class="b-tag">BEST EFFORT</span><h4 data-i18n="bound.adsTitle">ADS 与权限错误</h4><p data-i18n="bound.adsBody">ADS 枚举按尽力而为，读不到命名流按 0 条处理；权限不足只计数不中断。符号链接永不跟随。</p></div>
     </div>
   </section>
 </main>
@@ -1182,15 +1226,257 @@ cargo build <span class="v">--release --no-default-features</span></pre>
   </div>
 </footer>
 
-<dialog class="lightbox" id="lightbox" aria-label="截图预览">
-  <div class="lb-head"><span id="lb-caption">预览</span><button class="lb-close" id="lightboxClose" type="button" aria-label="关闭预览"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<dialog class="lightbox" id="lightbox" aria-label="截图预览" data-i18n-aria-label="a11y.preview">
+  <div class="lb-head"><span id="lb-caption" data-i18n="preview.default">预览</span><button class="lb-close" id="lightboxClose" type="button" aria-label="关闭预览" data-i18n-aria-label="a11y.previewClose"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
   <div class="lb-img-wrap"><img id="lb-image" src="" alt=""></div>
 </dialog>
 
-<div id="toast" role="status" aria-live="polite">已复制</div>
+<div id="toast" role="status" aria-live="polite" data-i18n="toast.copied">已复制</div>
 
 <script>
   (function () {
+    var EN = {
+      'meta.title': 'Tessera — See where your disk space went',
+      'meta.description': 'Tessera is a cross-platform disk-space treemap analyzer built with Rust and egui. One scan, up to four independent views, single-file HTML reports, NTFS alternate data stream accounting—all local.',
+      'meta.ogTitle': 'Tessera — See where your disk space went',
+      'meta.ogDescription': 'Lay files and folders out as rectangles sized by real bytes. Rust + egui, cross-platform, local-only, zero uploads.',
+      'a11y.home': 'Tessera home',
+      'a11y.mainNav': 'Main navigation',
+      'a11y.copyFilter': 'Copy filter example',
+      'a11y.copySha': 'Copy SHA256',
+      'a11y.preview': 'Screenshot preview',
+      'a11y.previewClose': 'Close preview',
+      'nav.features': 'Capabilities',
+      'nav.views': 'Views',
+      'nav.report': 'Reports',
+      'nav.engineering': 'Engineering',
+      'nav.get': 'Get',
+      'nav.cta': 'Get latest',
+      'theme.label': 'Dark mode',
+      'hero.title': 'Every byte<br><em>has nowhere to hide.</em>',
+      'hero.lead': 'Tessera is a disk-space treemap analyzer written in <strong>Rust</strong>. One scan lays files and folders out as rectangles whose area equals their real bytes — <strong>see what is taking up space at a glance.</strong>',
+      'hero.preview': 'See the interface',
+      'hero.github': 'GitHub repo',
+      'chips.local': 'Runs locally',
+      'chips.zero': 'Zero uploads',
+      'img.heroAlt': 'Tessera scanning C:\\Windows\\System32, showing files and folders as a treemap',
+      'stat.system32': 'System32 scanned in one pass',
+      'stat.files': 'Files in one scan',
+      'stat.time': 'Local scan time',
+      'stat.upload': 'Bytes uploaded · fully local',
+      'features.title': 'Not a file list,<br>a map of space.',
+      'features.lead': 'Rectangle area is strictly proportional to bytes used. Folders match through their files, and filtered areas are re-aggregated—no padding, nothing hidden.',
+      'feat1.title': 'Area is bytes',
+      'feat1.body': 'squarified treemap layout, each rectangle maps to a file or folder. A 50k-node tree lays out in about <code>13 ms</code>.',
+      'feat2.title': 'One scan, four views',
+      'feat2.body': 'Up to four views share one in-memory snapshot, each with independent zoom, filter and depth. Switching views never re-reads the disk.',
+      'feat3.title': 'Filter without lying',
+      'feat3.body': 'Folder area is recalculated from the bytes that still match. Supports size, extension, category, name, folder/file and quoted phrases.',
+      'feat4.title': 'Reports you can send',
+      'feat4.body': 'A single HTML file with an embedded SVG treemap, legend and largest-file table. Double-click to open; no server, no broken styles.',
+      'feat5.title': 'NTFS alternate data streams',
+      'feat5.body': 'Counts hidden streams such as <code>file.txt:Zone.Identifier</code>; summaries, details and JSON/CSV exports all include the extra usage.',
+      'feat6.title': 'Color tags',
+      'feat6.body': 'Assign colors to rules: <code>*.dll</code>, <code>type:video</code>, <code>name:cache</code>. Matching files are colored and folders show a color strip at the bottom.',
+      'feat7.title': 'Scan over SSH',
+      'feat7.body': '<code>tessera-cli scan</code> runs headless and emits terminal reports plus HTML / JSON / CSV / binary snapshots. The core library has no GUI dependency.',
+      'feat8.title': 'Local, restrained, predictable',
+      'feat8.body': 'No indexing service, no data uploaded; symlinks are never followed, and permission errors are counted without stopping the scan.',
+      'views.title': 'One snapshot,<br>four lenses.',
+      'views.lead': 'Volumes and tags on the left; details and largest files on the right. Each center pane is an independent lens—click to focus it.',
+      'views.h3': 'Turn “finding space” into “seeing space”',
+      'views.body': 'No more clicking through nested folders. Start with the whole map, double-click to drill in; press <span class="mono">Backspace</span> to go back and <span class="mono">F5</span> to rescan.',
+      'views.li1': '<b>1 / 2 / 4 panes</b>: switch from the toolbar or <span class="mono">Ctrl+1/2/4</span>; each view keeps its own filter and depth.',
+      'views.li2': '<b>Shared scan</b>: details, largest files and every view read the same snapshot—no repeated disk reads.',
+      'views.li3': '<b>Linked tags</b>: matching files are colored; folders show a color strip when they contain matches.',
+      'views.li4': '<b>Cache and snapshots</b>: jump back to folders scanned this session; reopen the last scan instantly, clearly marked as possibly stale.',
+      'img.viewsAlt': 'Tessera four-view interface with DLL files tagged in blue',
+      'caption.views': 'Four views and color tags: one scan, DLLs tagged blue',
+      'report.title': 'Reports aren’t screenshots.<br>They’re interactive trees.',
+      'report.lead': 'The exported HTML is one self-contained file: SVG treemap, legend, stats and largest-file table all inside.',
+      'report.h3': 'Take the disk scene with you',
+      'report.body': 'No need to explain “that folder is huge”. Send the report to a teammate, attach it to a ticket, or keep it for comparison with the next scan.',
+      'report.li1': '<b>Zero dependencies</b>: a single HTML file with embedded SVG and styles; opens offline.',
+      'report.li2': '<b>Keeps your filter</b>: exports the tree you are looking at, not a separate full dataset.',
+      'report.li3': '<b>Machine-readable too</b>: JSON keeps the whole tree; CSV lists files largest-first.',
+      'report.li4': '<b>Escaping and injection guards</b>: hand-written JSON/CSV/HTML escaping, with dedicated CSV formula-injection handling.',
+      'img.reportAlt': 'Tessera single-file HTML report with an SVG treemap, legend and largest-file table',
+      'caption.report': 'Single-file HTML report: embedded SVG treemap, legend and largest-file table',
+      'filter.title': 'Filter.<br>Never distort the facts.',
+      'filter.lead': 'Conditions combine with AND; keywords are case-insensitive and values are kept as written. A folder’s area always equals the sum of matching bytes.',
+      'filter.comment1': '# Videos or audio over 10 MB',
+      'filter.comment2': '# Extension match + name substring (case-insensitive)',
+      'filter.comment3': '# Folders only, or files only',
+      'filter.comment4': '# Quoted phrase with spaces',
+      'filter.note1': 'Size bounds; strict and inclusive comparisons are handled separately.',
+      'filter.note2': 'Category filter: image, video, audio, archive, code, document, data, exe, other.',
+      'filter.note3': 'Name substring, case-insensitive; a bare word is equivalent to <span class="mono">name:word</span>.',
+      'filter.note4': 'Quotes preserve spaces; folders match through their files, and area equals the sum of matching bytes.',
+      'arch.title': 'The core has no GUI dependency.<br>Every module stays contained.',
+      'arch.lead': 'Scanning, layout, filtering and exporting are independently testable; <span class="mono">gui</span> is just a default feature—turn it off to run headless.',
+      'arch.flowLabel': 'Data flow: scanner → in-memory tree → treemap layout → export and UI',
+      'arch.readTitle': 'Parallel scanning',
+      'arch.readBody': 'rayon recursive splitting, live progress, cancellation, permission-error counts.',
+      'arch.holdTitle': 'Flat arena tree',
+      'arch.holdBody': '<span class="mono">Vec&lt;Node&gt;</span> + <span class="mono">u32</span> ids, aggregated bottom-up; 400k nodes peak at 162 MB measured, 1M projected linearly and still pending stress testing.',
+      'arch.placeTitle': 'squarified layout',
+      'arch.placeBody': 'Pure geometry output; area proportional to bytes, no reflow on hover.',
+      'arch.showTitle': 'egui / exports',
+      'arch.showBody': 'Multi-view rendering, or streaming HTML, JSON, CSV and snapshots.',
+      'arch.modulesLabel': 'Module breakdown',
+      'mod.model': 'arena · aggregation · Top-N',
+      'mod.scanner': 'walk · parallel · cancellation',
+      'mod.treemap': 'squarified geometry',
+      'mod.filter': 'parse · match · aggregate',
+      'mod.export': 'HTML · JSON · CSV',
+      'mod.cache': 'binary snapshots',
+      'mod.ads': 'NTFS stream FFI',
+      'mod.tags': 'rules · bitmask',
+      'mod.ui': 'egui · theme · multi-view',
+      'rigor.title': 'Engineering paranoia,<br>enforced by gates.',
+      'rigor.lead': 'No “it should run”. Formatting, lints, the full test suite and MSRV are hard CI gates.',
+      'rigor.sourceSize': 'Source file size',
+      'rigor.releaseCheck': 'Release verification',
+      'rigor.msrvTitle': 'Minimum Rust version',
+      'rigor.msrvBody': 'Matches what egui 0.37 actually requires; CI runs a dedicated MSRV job instead of trusting “it builds on my machine”.',
+      'rigor.unsafeTitle': 'The only unsafe surface',
+      'rigor.unsafeBody': 'Only in the Windows NTFS FFI in <span class="mono">ads.rs</span>: handles return early on <span class="mono">INVALID_HANDLE_VALUE</span>, and the normal path always reaches <span class="mono">FindClose</span>.',
+      'rigor.panicTitle': 'Panic macros in production code',
+      'rigor.panicBody': 'None of <span class="mono">todo!/unimplemented!/panic!</span>; scanner threads use <span class="mono">catch_unwind</span>, so a panic never freezes the UI forever.',
+      'download.title': 'Bring Tessera<br>to your disk.',
+      'download.lead': 'Windows x64 portable zip, ready after unzip, with both GUI and CLI; Linux / macOS can build from source. Current version <strong>0.4.3</strong>, and every scan stays on your machine.',
+      'download.release': 'Go to GitHub Release',
+      'download.source': 'Build from source',
+      'download.verified': 'Verified',
+      'download.private': 'The repository is public; releases and source are directly accessible. This page does not host installers.',
+      'build.comment1': '# after entering the directory',
+      'build.comment2': '# core + CLI only, no GUI dependencies',
+      'build.note': 'Linux needs <span class="mono">libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev</span>; macOS needs Xcode Command Line Tools.',
+      'bound.title': 'Know the limits.<br>Then trust the numbers.',
+      'bound.lead': 'These aren’t pending bugs but deliberate trade-offs—documented in the README and the task board.',
+      'bound.installTitle': 'Installers are still on the way',
+      'bound.installBody': 'MSI / DMG / DEB depend on Windows code signing, macOS notarization and Linux packaging; Windows zip + source builds cover this for now.',
+      'bound.incTitle': 'No “fake incremental” scans',
+      'bound.incBody': 'Folder mtime cannot reflect content changes; reusing subtrees would distort sizes. Snapshots plus explicit rescans replace per-folder incrementals for now.',
+      'bound.adsTitle': 'ADS and permission errors',
+      'bound.adsBody': 'ADS enumeration is best-effort; unreadable named streams count as zero. Permission failures are counted without stopping. Symlinks are never followed.',
+      'preview.default': 'Preview',
+      'toast.copied': 'Copied',
+      'toast.copyOk': 'Copied to clipboard',
+      'toast.copyFail': 'Copy failed—please select manually'
+    };
+    var UI = {
+      zh: {
+        themeToLight: '切换到浅色模式',
+        themeToDark: '切换到深色模式',
+        preview: '预览',
+        copied: '已复制',
+        copyOk: '已复制到剪贴板',
+        copyFail: '复制失败，请手动选择'
+      },
+      en: {
+        themeToLight: 'Switch to light mode',
+        themeToDark: 'Switch to dark mode',
+        preview: 'Preview',
+        copied: 'Copied',
+        copyOk: 'Copied to clipboard',
+        copyFail: 'Copy failed—please select manually'
+      }
+    };
+    var root = document.documentElement;
+    var currentLang = root.dataset.lang === 'en' ? 'en' : 'zh';
+    var LANG_KEY = 'tessera-lang';
+    var langToggle = document.getElementById('langToggle');
+    var langLabel = document.getElementById('langLabel');
+
+    function t(key) {
+      return (UI[currentLang] && UI[currentLang][key]) || UI.zh[key] || key;
+    }
+
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.__zhText = el.textContent;
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+      el.__zhHtml = el.innerHTML;
+    });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
+      el.__zhAriaLabel = el.getAttribute('aria-label');
+    });
+    document.querySelectorAll('[data-i18n-alt]').forEach(function (el) {
+      el.__zhAlt = el.getAttribute('alt');
+    });
+    document.querySelectorAll('[data-i18n-caption]').forEach(function (el) {
+      el.__zhCaption = el.getAttribute('data-caption');
+    });
+    document.querySelectorAll('[data-i18n-content]').forEach(function (el) {
+      el.__zhContent = el.getAttribute('content');
+    });
+
+    function applyTranslations() {
+      var en = currentLang === 'en';
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n');
+        el.textContent = en ? (EN[key] || el.__zhText) : el.__zhText;
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n-html');
+        el.innerHTML = en ? (EN[key] || el.__zhHtml) : el.__zhHtml;
+      });
+      document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n-aria-label');
+        el.setAttribute('aria-label', en ? (EN[key] || el.__zhAriaLabel) : el.__zhAriaLabel);
+      });
+      document.querySelectorAll('[data-i18n-alt]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n-alt');
+        el.setAttribute('alt', en ? (EN[key] || el.__zhAlt) : el.__zhAlt);
+      });
+      document.querySelectorAll('[data-i18n-caption]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n-caption');
+        el.setAttribute('data-caption', en ? (EN[key] || el.__zhCaption) : el.__zhCaption);
+      });
+      document.querySelectorAll('[data-i18n-content]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n-content');
+        el.setAttribute('content', en ? (EN[key] || el.__zhContent) : el.__zhContent);
+      });
+    }
+
+    function syncLangToggle() {
+      var targetEnglish = currentLang === 'zh';
+      langLabel.textContent = targetEnglish ? 'EN' : '中文';
+      var label = targetEnglish ? '切换到英文' : 'Switch to Chinese';
+      langToggle.setAttribute('aria-label', label);
+      langToggle.title = label;
+    }
+
+    function updateLangUrl(lang) {
+      try {
+        var url = new URL(window.location.href);
+        if (lang === 'en') url.searchParams.set('lang', 'en');
+        else url.searchParams.delete('lang');
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      } catch (err) { /* file:// 或不支持历史 API 时仅保留 localStorage */ }
+    }
+
+    function setLanguage(lang, persist) {
+      currentLang = lang === 'en' ? 'en' : 'zh';
+      root.lang = currentLang === 'en' ? 'en' : 'zh-CN';
+      root.dataset.lang = currentLang;
+      applyTranslations();
+      if (persist) {
+        try { localStorage.setItem(LANG_KEY, currentLang); } catch (err) { /* 忽略存储失败 */ }
+        updateLangUrl(currentLang);
+      }
+      syncTheme();
+      syncLangToggle();
+      if (dialog && dialog.open && lbImage) {
+        lbCaption.textContent = lbImage.getAttribute('data-caption') || lbImage.alt || t('preview');
+      }
+    }
+
+    langToggle.addEventListener('click', function () {
+      setLanguage(currentLang === 'en' ? 'zh' : 'en', true);
+    });
+
     var header = document.getElementById('siteHeader');
     var onScroll = function () {
       header.classList.toggle('scrolled', window.scrollY > 12);
@@ -1198,7 +1484,6 @@ cargo build <span class="v">--release --no-default-features</span></pre>
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    var root = document.documentElement;
     var themeToggle = document.getElementById('themeToggle');
     var themeMeta = document.querySelector('meta[name="theme-color"]');
     var themeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
@@ -1216,7 +1501,7 @@ cargo build <span class="v">--release --no-default-features</span></pre>
     function syncTheme() {
       var dark = root.dataset.theme !== 'light';
       themeToggle.setAttribute('aria-checked', dark ? 'true' : 'false');
-      themeToggle.title = dark ? '切换到浅色模式' : '切换到深色模式';
+      themeToggle.title = dark ? t('themeToLight') : t('themeToDark');
       if (themeMeta) themeMeta.setAttribute('content', dark ? '#080b0a' : '#f5f7f1');
     }
     themeToggle.addEventListener('click', function () {
@@ -1236,6 +1521,7 @@ cargo build <span class="v">--release --no-default-features</span></pre>
       else if (themeMedia.addListener) themeMedia.addListener(onSchemeChange);
     }
     syncTheme();
+    setLanguage(currentLang, false);
 
     var dialog = document.getElementById('lightbox');
     var lbImage = document.getElementById('lb-image');
@@ -1244,7 +1530,7 @@ cargo build <span class="v">--release --no-default-features</span></pre>
       img.addEventListener('click', function () {
         lbImage.src = img.currentSrc || img.src;
         lbImage.alt = img.alt || '';
-        lbCaption.textContent = img.getAttribute('data-caption') || img.alt || '预览';
+        lbCaption.textContent = img.getAttribute('data-caption') || img.alt || t('preview');
         if (typeof dialog.showModal === 'function') dialog.showModal();
         else window.open(img.src, '_blank', 'noopener');
       });
@@ -1256,7 +1542,7 @@ cargo build <span class="v">--release --no-default-features</span></pre>
     var toast = document.getElementById('toast');
     var toastTimer;
     function showToast(text) {
-      toast.textContent = text || '已复制';
+      toast.textContent = text || t('copied');
       toast.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1600);
@@ -1282,9 +1568,9 @@ cargo build <span class="v">--release --no-default-features</span></pre>
         var target = document.querySelector(btn.getAttribute('data-copy'));
         if (!target) return;
         copyText(target.textContent.trim()).then(function () {
-          showToast('已复制到剪贴板');
+          showToast(t('copyOk'));
         }).catch(function () {
-          showToast('复制失败，请手动选择');
+          showToast(t('copyFail'));
         });
       });
     });

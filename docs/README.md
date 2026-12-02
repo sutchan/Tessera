@@ -20,7 +20,7 @@
 - [任务清单](tasks.md)：唯一未完成任务来源。
 - [已完成任务](tasks-done.md)：历史交付、验证与提交记录。
 - [CHANGELOG](../CHANGELOG.md)：版本变更记录。
-- [展示页说明](../site/README.md)：`site/` 静态页的构建与部署。
+- [展示页说明](../site/README.md)：`site/` 静态页的构建、部署与中英文切换。
 
 ## 阅读建议
 
