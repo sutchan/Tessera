@@ -1,3 +1,4 @@
+pub mod brand;
 pub mod dialogs;
 pub mod panels;
 pub mod panes;

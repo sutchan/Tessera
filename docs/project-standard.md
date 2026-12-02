@@ -88,7 +88,9 @@
 
 ### 5.2 依赖与数据格式
 
-- 生产依赖保持克制：当前运行时依赖只有 `rayon`、可选 `eframe`、可选 `sysinfo`；`image` 仅用于 `screenshot` 开发 feature。
+- 生产依赖保持克制：当前运行时依赖只有 `rayon`、可选 `eframe`、可选 `sysinfo`；`sysinfo` 只启用 `disk`，`image` 仅用于 `screenshot` 开发 feature。
+- Windows 图标资源由 `build.rs` 从 `assets/brand/tessera.ico` 生成，经 MSVC 自带 `cvtres` 转成 COFF；不得重新引入 `winresource` 或要求 `rc.exe`。
+- 品牌视觉以 `docs/brand.md` 为唯一事实源；新增图标/字标必须同时提供 SVG 与所需位图尺寸，并保持同一套 64×64 几何。
 - 不引入 serde 作为运行时依赖；快照、设置、标签、导出继续使用自有格式，除非有明确设计决策。
 - 新依赖必须说明用途、维护状态、许可证和替代方案，并更新本文件/CHANGELOG。
 - 数据格式变更必须版本化：快照改字段就提升 `TSC1` 的 version；不得静默重新解释旧文件。
@@ -142,6 +144,8 @@ cargo build --release --bin tessera --bin tessera-cli
 
 - `tessera.exe` PE Subsystem = 2（Windows GUI）。
 - `tessera-cli.exe` PE Subsystem = 3（Console）。
+- `tessera.exe` 的 PE 资源目录含图标；可用 `ExtractAssociatedIcon` 导出 PNG 目视核对。
+- release profile 必须保持 `opt-level = 3`、`lto = "fat"`、`codegen-units = 1`、`panic = "abort"`、`strip = true`；改动体积敏感配置需记录前后字节数。
 - GUI 启动无控制台，窗口响应；CLI `--version`、`--help`、一次真实 `scan` 正常。
 
 ### 8.3 测试要求

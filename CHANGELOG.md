@@ -8,6 +8,16 @@ All notable changes to Tessera are recorded here. The format follows
 
 ### Added
 
+- Brand identity: a three-tile “T” mark (blue, teal, amber on ink), horizontal
+  wordmarks for light/dark backgrounds, a brand board, SVG/PNG marks and a
+  multi-size Windows icon. The app now sets a real window/taskbar icon and shows
+  a matching 20 px badge in the toolbar on wide windows; double-clicking the
+  badge scans the next volume.
+- Brand documentation at `docs/brand.md`, plus the new mark in README (both
+  languages), the project site header, favicon and Apple touch icon.
+- Pure-Rust `build.rs` that wraps `assets/brand/tessera.ico` into
+  `RT_GROUP_ICON`/`RT_ICON` resources and converts them with MSVC's `cvtres`,
+  so Windows executables get an Explorer icon without `rc.exe`.
 - Top-left volume switch chip: clicking it opens a list of mounted volumes
   (with free space), and double-clicking it — or the Tessera name — scans the
   next volume directly. The active volume is matched case-insensitively, with
@@ -25,6 +35,11 @@ All notable changes to Tessera are recorded here. The format follows
 
 ### Changed
 
+- Release profile now uses fat LTO, one codegen unit, `panic = "abort"` and
+  symbol stripping; the GUI build no longer compiles `sysinfo`'s component, GPU,
+  network, system and user collectors. Locally this cut `tessera.exe` from
+  7,528,448 to 5,898,240 bytes (−21.7%) and `tessera-cli.exe` from 515,584 to
+  423,936 bytes (−17.8%).
 - Toolbar simplified: Scan and Stop share one primary button, JSON / CSV /
   HTML moved into a single Export ▼ menu, and the redundant "Views" label was
   removed. The narrower action group gives the path field more room at every

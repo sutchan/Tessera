@@ -35,6 +35,7 @@ pub fn run(
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1280.0, 820.0])
             .with_min_inner_size([880.0, 560.0])
+            .with_icon(std::sync::Arc::new(app_icon()))
             .with_title(format!("{} — {}", tessera::APP_NAME, tessera::APP_TAGLINE)),
         ..Default::default()
     };
@@ -54,6 +55,16 @@ pub fn run(
             },
         ),
     )
+}
+
+fn app_icon() -> egui::IconData {
+    const RGBA: &[u8] = include_bytes!("../../assets/brand/tessera-icon-64.rgba");
+    const _: () = assert!(RGBA.len() == 64 * 64 * 4);
+    egui::IconData {
+        rgba: RGBA.to_vec(),
+        width: 64,
+        height: 64,
+    }
 }
 
 impl eframe::App for App {

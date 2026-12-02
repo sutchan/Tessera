@@ -23,6 +23,19 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
         )
         .show(ui, |ui| {
             ui.horizontal(|ui| {
+                if ui.available_width() >= 1040.0 {
+                    let mark = crate::ui::brand::app_icon(ui, 20.0);
+                    if mark
+                        .on_hover_text(app.lang.t(
+                            "Tessera — double-click to scan the next disk volume",
+                            "Tessera — 双击扫描下一个磁盘卷",
+                        ))
+                        .double_clicked()
+                    {
+                        app.cycle_volume();
+                    }
+                    ui.add_space(5.0);
+                }
                 let brand = ui
                     .add(
                         egui::Label::new(

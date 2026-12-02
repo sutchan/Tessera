@@ -1,11 +1,11 @@
 # Tessera 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)，不在两处重复保留。
-> 最后更新：2026-12-02 19:21（Asia/Shanghai）
+> 最后更新：2026-12-02 20:30（Asia/Shanghai）
 
 ## 进行中
 
-（暂无）
+- [ ] **品牌资产、应用图标与构建瘦身**：补齐三瓷砖 T 标、横向字标、品牌规范页、多尺寸应用图标与站点头像；给 GUI 窗口/任务栏、Windows 文件与工具栏接入同一品牌标；同时裁剪 `sysinfo` 特性、启用 fat LTO / `panic=abort` / strip，测量并记录 release 体积。退出条件：本机 release 构建通过、PE 图标可提取、`fmt` / `clippy` / 测试 / 无 GUI check 通过，文档同步后提交并推送，CI 全绿。
 
 ## 待办（按优先级）
 

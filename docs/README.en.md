@@ -1,4 +1,9 @@
-# Tessera
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/tessera-logo-light.png">
+    <img src="../assets/brand/tessera-logo-dark.png" width="380" alt="Tessera">
+  </picture>
+</p>
 
 **See where your disk space went.**
 
@@ -10,7 +15,7 @@
 
 A cross-platform disk space treemap analyzer in Rust, inspired by [SpaceSniffer](https://www.uderzo.it/main_products/space_sniffer/index.html). Every file and folder becomes a rectangle whose area is proportional to its bytes. Colour tags, up to four linked views, filters, HTML/JSON/CSV export and NTFS alternate streams — all local, with no indexing service and no telemetry.
 
-![Tessera scanning C:\Windows\System32](preview.png)
+![Tessera scanning a Rust source tree](preview.png)
 
 ## Get it
 

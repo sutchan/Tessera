@@ -21,8 +21,9 @@ tessera.exe (GUI, Windows Subsystem 2)
 └─ src/main.rs
    ├─ src/cli/            参数解析与无界面 scan 子命令
    ├─ src/app/            GUI 状态、扫描生命周期、设置、会话缓存
-   ├─ src/ui/             egui 面板、树图绘制、对话框、主题
+   ├─ src/ui/             egui 面板、树图绘制、品牌徽标、对话框、主题
    ├─ src/fonts.rs        系统 CJK 字体回退
+   ├─ build.rs            Windows 图标资源（纯 Rust 生成 .res，经 cvtres 转 COFF）
    └─ tessera 核心库
 
 tessera-cli.exe (Console, Windows Subsystem 3)
@@ -44,7 +45,9 @@ tessera 核心库 (src/lib.rs)
 └─ format.rs   大小、数量、时长、时间格式化
 ```
 
-`gui` 是默认 Cargo feature，启用 `eframe` 与 `sysinfo`；关闭后核心库、`tessera-cli` 和 `tessera` 的扫描路径仍可构建，只是 `tessera` 不带窗口。`screenshot` 是开发专用 feature，只在生成 README 截图时引入 `image`。
+`gui` 是默认 Cargo feature，启用 `eframe` 与 `sysinfo`；关闭后核心库、`tessera-cli` 和 `tessera` 的扫描路径仍可构建，只是 `tessera` 不带窗口。`sysinfo` 只启用 `disk` feature，避免编译组件、GPU、网络、系统与用户采集器。`screenshot` 是开发专用 feature，只在生成 README 截图时引入 `image`。
+
+Windows 构建用纯 Rust `build.rs` 解析 `assets/brand/tessera.ico`，生成 `RT_GROUP_ICON` + `RT_ICON` 的 `.res`，再调用随 MSVC 附带的 `cvtres` 转成 COFF `.obj` 交给链接器；不依赖 `rc.exe` 或 `winresource`。release profile 使用 fat LTO、单 codegen unit、`panic = "abort"` 与 `strip = true`，本机 GUI 二进制从 7,528,448 B 降到 5,898,240 B。
 
 ## 3. 模块边界
 
