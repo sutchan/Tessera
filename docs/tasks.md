@@ -5,12 +5,7 @@
 
 ## 进行中
 
-### P1 — `0.4.3` 全量代码审查与稳健性修复
-
-- [ ] **审查并修复 bug、语法/类型问题、安全漏洞与性能问题**；对齐 `docs/project-standard.md`、`docs/functional-spec.md` 与 `site/` 原型；补齐语义化 ID；拆分超过 200 行的 Rust 文件；跑完整门禁与冒烟；同步文档、版本并提交推送。
-  - 范围：`src/`、`site/index.html`、`docs/`、`README`、`CHANGELOG`、`Cargo.toml` / `Cargo.lock`。
-  - 验收：fmt / Clippy `-D warnings` / `cargo test --all-targets` / release 双 bin 全绿；所有 `.rs` ≤200 行；GUI 与 CLI 冒烟通过；文档不再引用已修复问题；提交并推送 `main`。
-  - 起始基线：`c42773b`，版本 `0.4.3`。
+（暂无）
 
 ## 待办（按优先级）
 
@@ -24,7 +19,7 @@
 
 ## 已完成
 
-全部已完成条目与发布记录已按 SSOT 规则完整迁入 [tasks-done.md](tasks-done.md)（含 2026-12-02 仓库公开与 GitHub 设置优化归档摘要），本清单不再重复保留。
+全部已完成条目与发布记录已按 SSOT 规则完整迁入 [tasks-done.md](tasks-done.md)（含 2026-12-02 仓库公开与 GitHub 设置优化、`0.4.3` 全量代码审查归档摘要），本清单不再重复保留。
 
 ## 已知限制
 

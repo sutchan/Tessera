@@ -4,6 +4,20 @@
 
 ## 2026-12-02
 
+### `0.4.3` 全量代码审查与稳健性修复
+
+- [x] **审查范围**：逐模块检查 `src/` 的扫描、模型、预览、缓存、导出、UI、CLI、ADS、标签与设置，对齐 `docs/project-standard.md`、`docs/functional-spec.md` 与 `site/index.html` 展示原型；核对版本、锁文件、文档与站点状态。
+- [x] **数据持久化安全**：新增 `src/persist.rs` 原子写（同目录临时文件、flush、rename，Windows 旧文件回退），设置/标签/快照全部改用；设置与标签保存失败不再静默，标签增删改为“先持久化、后替换内存”，失败保留旧集合。
+- [x] **扫描与快照边界**：根符号链接在 `Scanner::start` 与 worker 内两次拒绝；补全 `read_dir`/entry/file_type/metadata 错误计数；快照增加根唯一性、parent 顺序、父节点必须是目录、最小长度校验；取消树/预览树不写快照，写入失败回传状态栏。
+- [x] **UI 状态一致性**：扫描启动失败不再清空当前视图；取消扫描只读到根节点时保留部分树并标注“提前停止”；扫描线程无结果返回时清理预览；预览/完整树切换按路径重映射焦点、历史、选中与悬停；导航增加节点/视图下标防护。
+- [x] **导出与性能**：CSV 公式注入防护覆盖前置空白与 Tab；树图在 squarify 前按 6,000 矩形预算分区，HTML/SVG 顶层与嵌套子项先裁剪后布局；过滤大小写匹配去除每节点临时字符串；聚合、ADS、类别与导出字节改用饱和加。
+- [x] **语义化 ID**：GUI 主窗口、工具栏、面包屑、过滤、状态栏、侧栏、详情与对话框补齐稳定 ID，弃用的 `egui::Id::new` 改为 `Id::unique`；展示页补 nav/GitHub/Release/源码构建/SHA/灯箱 ID，修正 SpaceHound 旧品牌与私有仓库说明。
+- [x] **模块拆分**：新增 `src/app/scan/apply.rs`、`src/cache/write.rs`、`src/tags/store.rs`、`src/persist.rs`，删除未使用的 `scanner::count_entries`；104 个 Rust 文件中最大 199 行，全部 ≤200 行。
+- [x] **本地门禁**：`cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo test --lib --no-default-features`（54 项）、`cargo check --no-default-features --all-targets`、`cargo test --all-targets`（54 lib + 19 main + 8 CLI，共 81 项）、release 双 bin 构建全部通过；PE 子系统 `tessera.exe` = 2、`tessera-cli.exe` = 3。
+- [x] **冒烟验证**：GUI 启动标题 `Tessera — See where your disk space went.`、窗口响应并正常关闭；CLI `--version` / `--help` / 临时目录扫描 + JSON/CSV/HTML/快照导出成功；`tessera-cli scan ... | head -n 2` 退出码 0、无 BrokenPipe panic。
+- [x] **文档与版本**：版本 `0.4.3`（`Cargo.toml` / `Cargo.lock`）；项目规范、功能规格、架构、可行性统一到 `0.4.3` 基线并更新 Public + 自动 CI、原子写、缓存校验、矩形预算、BrokenPipe 与剩余 Ctrl-C 限制；README 中英文、CHANGELOG、站点说明同步；未打 tag、未发 Release，下载链接仍指向最近发布的 `0.4.1`。
+- [x] **提交**：`b10ff97`（`fix: harden scanner, persistence and exports for 0.4.3`）。
+
 ### 仓库公开与 GitHub 设置优化
 
 - [x] **公开前安全检查**：`git log` 作者仅 `Sut <xepinchan@qq.com>`；对全部 tracked 文件执行凭据模式扫描（GitHub token、API key、私钥、`.env`、证书）无命中；仓库不含 `.env`、`.pem`、`.key` 或 credentials 文件，具备公开条件。
