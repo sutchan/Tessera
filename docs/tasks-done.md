@@ -4,6 +4,18 @@
 
 ## 2026-12-02
 
+### GUI 卷切换与设置改进
+
+- [x] **左上角切卷**：新增当前磁盘卷按钮，单击弹出带可用空间的卷列表并扫描选中卷；双击该按钮或 `Tessera` 名称直接扫描下一个卷。磁盘归属按大小写不敏感、最长挂载前缀匹配，覆盖 Windows 盘符与 Unix 根/嵌套挂载。
+- [x] **设置入口重排**：移除底部状态栏 11 px 的“设置”文字按钮，在右上角新增 92×28 的放大设置按钮；帮助 `?` 保留在其左侧。工具栏在窄窗口隐藏冗余“视图”标签，避免设置按钮被裁切。
+- [x] **设置四标签**：设置窗口改为“通用 / 扫描 / 界面 / 关于”，内容区按需收缩并支持垂直滚动；ADS 从工具栏移入“扫描”页，关闭按钮放大到 82×26。
+- [x] **新增真实设置**：`show_sidebar` 控制左侧磁盘卷栏，`show_details` 控制右侧详情面板，`default_depth`（1–9）同步应用到当前视图和之后的新扫描；三个键全部写入 `settings.txt`，旧文件缺键时回落到显示面板 / 深度 4。
+- [x] **关于页**：展示版本、标语、项目简介、GitHub 仓库与 Releases 链接、MIT 许可证、`settings.txt` / 快照路径和快捷键摘要。
+- [x] **视图深度**：新增 `View::new_with_depth`，App 初始化、布局扩展、完整树安装和实时预览安装均使用设置中的默认深度；测试保留默认 4 的 `View::new`。
+- [x] **本地门禁**：`cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo test`（54 lib + 22 main + 8 CLI，共 84 项）、`cargo check --no-default-features --all-targets` 全部通过；1280×820 实际截图核对了工具栏与四个设置标签页。
+- [x] **CI 验收**：提交 `37150fe` 推送后，CI run `46859556239` 的 `check (ubuntu-latest)`、`check (macos-latest)`、`check (windows-latest)`、`msrv (Rust 1.95)` 全绿；CodeQL `Analyze (actions)` run `46859555225` 通过。
+- [x] **文档与版本**：README 中英文、CHANGELOG、架构、功能规格、可行性与任务板同步；版本保持 `0.4.3`，未打新 tag、未发 Release。
+
 ### `0.4.3` 全量代码审查与稳健性修复
 
 - [x] **审查范围**：逐模块检查 `src/` 的扫描、模型、预览、缓存、导出、UI、CLI、ADS、标签与设置，对齐 `docs/project-standard.md`、`docs/functional-spec.md` 与 `site/index.html` 展示原型；核对版本、锁文件、文档与站点状态。
