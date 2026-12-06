@@ -37,6 +37,14 @@ All notable changes to Tessera are recorded here. The format follows
   description, Open Graph metadata, image alt text, captions and aria labels.
   The choice persists in `localStorage` (`tessera-lang`), can be forced with
   `?lang=en` / `?lang=zh`, and otherwise follows the browser language.
+- Single-source release versioning: the repository-root `VERSION` file is now
+  the only editable version value. Cargo manifests, release links, the project
+  showcase, site notes and current specification baselines derive from it;
+  historical changelog entries and archived tasks stay untouched. A checked-in
+  version tool provides sync and check operations, CI gains a dedicated
+  `version consistency` job, the release workflow refuses tags that do not
+  match `VERSION`, and release archives now include the `VERSION` file. The
+  policy is documented in `docs/versioning.md`.
 
 ### Changed
 

@@ -23,6 +23,8 @@ cargo build --release
 
 Keep changes focused. If behavior, CLI flags, storage formats, or documented limits change, update both READMEs and the relevant files under `docs/`. The task source of truth is `docs/tasks.md`; completed work moves to `docs/tasks-done.md`.
 
+Version work is the exception: edit only the root `VERSION`, derive the remaining current-version surfaces, and run the version consistency check. Never hand-edit `Cargo.toml`, README, showcase or specification versions to match. See [docs/versioning.md](docs/versioning.md).
+
 ## Commits and pull requests
 
 - Use a short conventional prefix such as `feat:`, `fix:`, `perf:`, `docs:`, `build:`, `ci:`, or `chore:`.

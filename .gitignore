@@ -24,3 +24,7 @@ desktop.ini
 # Logs and scratch files
 *.log
 *.tmp
+
+# Python tooling caches
+__pycache__/
+*.pyc

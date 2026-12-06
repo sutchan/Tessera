@@ -105,6 +105,7 @@ tessera-cli scan C:\ --html report.html --min-size 10mb --threads 8
 - [文档索引](docs/README.md)
 - [技术架构](docs/architecture.md)
 - [功能规格](docs/functional-spec.md)
+- [版本号管理](docs/versioning.md)
 - [品牌资产](docs/brand.md)
 - [任务清单](docs/tasks.md)
 - [贡献指南](CONTRIBUTING.md)

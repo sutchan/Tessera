@@ -13,8 +13,23 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  guard:
+    name: release guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Verify tag and version surfaces
+        shell: bash
+        run: |
+          version="$(cat VERSION)"
+          test "$GITHUB_REF_NAME" = "v$version"
+          python3 scripts/version.py check
+
   dist:
     name: dist (${{ matrix.name }})
+    needs: guard
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
@@ -59,7 +74,7 @@ jobs:
           mkdir -p "dist/${NAME}"
           cp "target/${{ matrix.target }}/release/tessera" "dist/${NAME}/"
           cp "target/${{ matrix.target }}/release/tessera-cli" "dist/${NAME}/"
-          cp README.md LICENSE CHANGELOG.md "dist/${NAME}/"
+          cp README.md LICENSE CHANGELOG.md VERSION "dist/${NAME}/"
           tar -C dist -czf "dist/${NAME}.tar.gz" "${NAME}"
           (cd dist && shasum -a 256 "${NAME}.tar.gz" > "${NAME}.tar.gz.sha256")
 
@@ -72,7 +87,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path "dist/$name" | Out-Null
           Copy-Item "target/${{ matrix.target }}/release/tessera.exe" "dist/$name/"
           Copy-Item "target/${{ matrix.target }}/release/tessera-cli.exe" "dist/$name/"
-          Copy-Item README.md, LICENSE, CHANGELOG.md "dist/$name/"
+          Copy-Item README.md, LICENSE, CHANGELOG.md, VERSION "dist/$name/"
           Compress-Archive -Path "dist/$name" -DestinationPath "dist/$name.zip"
           $hash = (Get-FileHash "dist/$name.zip" -Algorithm SHA256).Hash.ToLower()
           "$hash  $name.zip" | Set-Content "dist/$name.zip.sha256"

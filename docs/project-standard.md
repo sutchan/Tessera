@@ -1,6 +1,6 @@
 # Tessera 项目规范
 
-> 状态：现行工程规范，基线 `0.4.3`（审查起点 `c42773b`），更新于 2026-12-02。
+> 状态：现行工程规范，基线 `0.4.3`（审查起点 `c42773b`），更新于 2026-12-06。
 > 本文件规定“项目应该怎样协作、提交、测试和发布”；功能行为以[功能规格](functional-spec.md)为准，结构事实以[技术架构](architecture.md)为准。
 
 ## 1. 效力与适用范围
@@ -54,26 +54,27 @@
 
 ### 4.1 版本规则
 
-- 版本权威源是 `Cargo.toml` 的 `[package].version`；`Cargo.lock` 必须同步并入库。
-- 遵循 SemVer；版本标签为 `vX.Y.Z`。
-- `0.x` 阶段：破坏性变更提升 minor（例如 `0.4` → `0.5`）；功能和修复按 minor/patch 递增。进入 `1.0` 必须由产品决策，不因单次重构自动切换。
+- 版本唯一权威源是仓库根目录的 `VERSION`；格式、关联面、变更流程与校验规则见[版本号管理规范](versioning.md)。`Cargo.toml`、`Cargo.lock`、README、展示页与现行规范中的当前版本均为派生面，不得手工维护。
+- `VERSION` 为单行稳定 SemVer `X.Y.Z`；Git 标签为 `vX.Y.Z`，两者必须完全对应。
+- 遵循 SemVer；`0.x` 阶段破坏性变更提升 minor（例如 `0.4` → `0.5`），功能和修复按 minor/patch 递增；进入 `1.0` 必须由产品决策，不因单次重构自动切换。
 - 纯文档、测试补充、CI 调整不切版本、不打 tag。
-- README 的下载链接只在对应 Release 存在时更新；不得提前指向未发布版本。
+- README 与展示页的下载入口随发布准备提交更新；对应 tag 必须在同一发布窗口推送，禁止长期指向未发布版本。
+- 版本一致性由 CI 的 `version consistency` 作业与 Release 的 tag guard 阻断；不一致时不得合并、不得打 tag。
 
 ### 4.2 发布门槛
 
 发布前必须全部满足：
 
 1. 工作树干净，`main` 与 `origin/main` 一致；没有未归档任务。
-2. `README`、`architecture.md`、`functional-spec.md`、`CHANGELOG.md`、`tasks.md`、`tasks-done.md` 已同步。
+2. `README`、`architecture.md`、`functional-spec.md`、`versioning.md`、`CHANGELOG.md`、`tasks.md`、`tasks-done.md` 已同步。
 3. 本地门禁通过（见第 8 节），包括 release 双 bin。
 4. Windows PE 子系统符合预期：`tessera.exe` = GUI (2)，`tessera-cli.exe` = Console (3)。
 5. GUI 启动冒烟：窗口出现、标题正常、进程响应、无控制台黑框；CLI `--version`、`--help`、`scan` 正常。
-6. GitHub Actions 三平台 + MSRV 全绿；公开仓库托管 Runner 在 push/PR 上自动触发，打 tag 前确认 `main` 最新 run 成功并保存链接。
-7. Release 资产包含 `tessera`、`tessera-cli`、README、LICENSE、CHANGELOG、SHA256。
+6. GitHub Actions 版本一致性 + 三平台 + MSRV 全绿；公开仓库托管 Runner 在 push/PR 上自动触发，打 tag 前确认 `main` 最新 run 成功并保存链接。
+7. Release 资产包含 `tessera`、`tessera-cli`、README、LICENSE、CHANGELOG、`VERSION`、SHA256。
 8. 版本号、tag、Release 标题一致；未验证的功能不得写进发布说明。
 
-**当前状态**：`0.4.3` 已发布（tag `v0.4.3`，Release 由 Release workflow `46838175531` 构建并上传三平台产物）；`0.4.2` 为未单独发布的开发基线；`0.4.1` 为前一发布版本。仓库已公开，CI 由 GitHub 托管 Runner 在 push/PR 上自动执行三平台与 MSRV 门禁。
+**当前状态**：`0.4.3` 已发布（tag `v0.4.3`，Release 由 Release workflow `46838175531` 构建并上传三平台产物）；`0.4.2` 为未单独发布的开发基线；`0.4.1` 为前一发布版本。仓库已公开，CI 由 GitHub 托管 Runner 在 push/PR 上自动执行版本一致性、三平台与 MSRV 门禁。
 
 ## 5. 代码与模块规范
 
@@ -127,6 +128,7 @@
 ### 8.1 本地门禁（每次提交前）
 
 ```powershell
+python scripts/version.py check
 cargo fmt --all -- --check
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test --lib --no-default-features
@@ -137,6 +139,7 @@ cargo test --all-targets
 ### 8.2 发布门禁（打 tag 前）
 
 ```powershell
+python scripts/version.py check
 cargo build --release --bin tessera --bin tessera-cli
 ```
 
@@ -159,9 +162,9 @@ cargo build --release --bin tessera --bin tessera-cli
 
 ### 8.4 CI 要求
 
-- 矩阵：Ubuntu、macOS、Windows；另设 Rust 1.95 MSRV job。
-- CI 至少执行 fmt、Clippy（`--all-targets --all-features`）、无 GUI 核心测试、headless `cargo check --no-default-features --all-targets`、全量测试、release 构建。
-- CI 在 push/PR 上自动触发，由 GitHub 托管 Runner 执行；发布前必须确认 `main` 最新 run 三平台 + MSRV 全绿。
+- 矩阵：Ubuntu、macOS、Windows；另设 Rust 1.95 MSRV job 与独立的 `version consistency` job。
+- CI 至少执行 fmt、Clippy（`--all-targets --all-features`）、无 GUI 核心测试、headless `cargo check --no-default-features --all-targets`、全量测试、release 构建，以及版本一致性检查。
+- CI 在 push/PR 上自动触发，由 GitHub 托管 Runner 执行；发布前必须确认 `main` 最新 run 版本一致性、三平台与 MSRV 全绿。
 - 修改 Clippy feature 覆盖时必须同时考虑 Linux 的 eframe/image 依赖，避免新失败。
 - 本机只跑轻量门禁也可，但三平台与 MSRV 的最终结论以 CI 为准。
 
