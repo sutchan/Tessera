@@ -1,13 +1,11 @@
 # Tessera 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)，不在两处重复保留。
-> 最后更新：2026-12-06 16:18（Asia/Shanghai）
+> 最后更新：2026-12-06 16:45（Asia/Shanghai）
 
 ## 进行中
 
-- [ ] **统一版本号管理**：新增仓库根 `VERSION` 作为唯一版本源，建立当前版本派生面清单与历史记录边界；提供版本检查、同步与递增机制；CI 增加 `version consistency` 作业，Release 增加 tag 与 `VERSION` 一致性 guard；发布包携带 `VERSION`；同步项目规范、文档索引与贡献指南。
-  - 阶段验收（2026-12-06 16:18）：`VERSION` 为单行 `0.4.3`；脚本 `check` 确认 13 个受管版本引用一致，`sync` 幂等；临时副本 `bump patch` 从 `0.4.3` 到 `0.4.4` 后，Cargo、README、展示页、规范与站点说明全部更新且 `check` 通过。
-  - 剩余：完成文档与 CHANGELOG，运行本地门禁，提交并确认 CI；保持 `0.4.3`，不切版本、不发 Release。
+- 暂无。
 
 ## 待办（按优先级）
 
@@ -21,13 +19,14 @@
 
 ## 已完成
 
-全部已完成条目与发布记录已按 SSOT 规则完整迁入 [tasks-done.md](tasks-done.md)（含 2026-12-02 品牌资产与应用图标、构建瘦身、界面简化与工具栏收敛、GUI 卷切换与设置改进、仓库公开与 GitHub 设置优化、`0.4.3` 全量代码审查归档摘要），本清单不再重复保留。
+全部已完成条目与发布记录已按 SSOT 规则完整迁入 [tasks-done.md](tasks-done.md)（含 2026-12-06 统一版本号管理、2026-12-02 品牌资产与应用图标、构建瘦身、界面简化与工具栏收敛、GUI 卷切换与设置改进、仓库公开与 GitHub 设置优化、`0.4.3` 全量代码审查归档摘要），本清单不再重复保留。
 
 ## 已知限制
 
 - 仓库已转为 Public，CI 使用 GitHub 托管 Runner（ubuntu / macOS / Windows），`push` 到 `main` 与 Pull Request 自动触发；不再依赖自托管 Runner 或账户 Actions 预算。
 - CodeQL 默认设置仅支持 Actions 工作流扫描；Rust 源码不在 CodeQL 支持语言内，依赖漏洞由 Dependabot alerts 与 security updates 覆盖。
 - 发布不可变已启用，`v*` 标签受规则集保护；发布前仍需三平台 CI 全绿。
+- 版本一致性由 CI 的 `version consistency` 作业与 Release guard 保障；本地只运行轻量校验，不替代三平台构建。
 - **不做逐目录增量重扫**：目录 mtime 不随已有文件内容修改而变化，复用子树会导致尺寸失真；使用快照或显式 Rescan 代替。
 - 快照可能过期，恢复时状态栏会标注；快照只保存树数据，不保存标签与界面状态。
 - 扫描预览最多显示 3 层目录 / 4 层文件，侧栏文件类型分布只统计可见节点，完整扫描结束后才精确。

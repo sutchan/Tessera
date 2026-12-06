@@ -1,6 +1,19 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-02 22:11（Asia/Shanghai）
+> 最后更新：2026-12-06 16:45（Asia/Shanghai）
+
+## 2026-12-06
+
+### 统一版本号管理
+
+- [x] **单一版本源**：新增仓库根 `VERSION`，内容为单行 `0.4.3`；`Cargo.toml`、`Cargo.lock` 的 tessera 包、README、英文 README、展示页、展示页说明与三份现行规范共 13 个当前版本引用全部作为派生面。
+- [x] **自动派生与校验**：新增 `scripts/version.py`，支持 `show`、`check`、`sync`、`bump major|minor|patch`；`check` 校验格式、缺失、漂移与重复，`sync` 幂等重写受管面，`bump` 先计算全部派生结果再写版本源；受管结构不完整时拒绝部分写入。
+- [x] **历史边界**：只同步“当前版本”声明；`CHANGELOG` 历史段落、任务归档、可行性评估快照、旧 tag / Release / 产物，以及 `Cargo.lock` 第三方依赖版本保持原样，避免误改 `getrandom 0.4.3` 等依赖。
+- [x] **发布门禁**：CI 新增 `version consistency` 作业；Release 新增 `release guard`，构建前校验 tag 等于 `v` + `VERSION`，并再次检查全部受管面；`dist` 依赖 guard，失败即不构建、不发布；两类发布包均携带 `VERSION`。
+- [x] **规范与流程**：新增 `docs/versioning.md`，明确单一权威链、格式位置、派生面与历史面、九步发布流程、版本选择、异常处理表、校验机制与管理效果；项目规范 4.1 / 4.2 / 8.1 / 8.2 / 8.4、贡献指南、文档索引、README 与 CHANGELOG 同步。
+- [x] **本地验证**：`check` 报告 13 个引用一致，`sync` 无改动；临时副本 `bump patch` 从 `0.4.3` 到 `0.4.4` 后，9 个文件同步更新且 `check` 通过；故意制造 README 漂移后 `check` 退出 1，`sync` 修复后恢复；`v0.4.4`、`0.4`、`0.4.4.1`、`01.2.3`、无 LF、多行等非法格式均被拒绝。
+- [x] **CI 验收**：提交 `6da70ac` 推送 `main`，CI run `47628781133` 全绿；`version consistency` job `146016235974` success，三平台与 MSRV 1.95 均通过；workflow YAML 被远端正常接受。
+- [x] **版本边界**：保持 `0.4.3`，未升版本、未打新 tag、未发新 Release；现有 `v0.4.3` 与站点线上版本不变。
 
 ## 2026-12-02
 
