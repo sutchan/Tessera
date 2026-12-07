@@ -303,7 +303,7 @@ python scripts/repo_seo_audit.py \
 
 ## 11. 优化前后对比（2026-12-07）
 
-数据来自 `docs/repository-seo-baseline.json` 与 `docs/repository-seo-audit.json`。仓库侧改动已生效；README、站点、CITATION、llms、Release 说明的本地文件已修改，部分尚未提交/部署。
+数据来自 `docs/repository-seo-baseline.json` 与 `docs/repository-seo-audit.json`。仓库侧改动已生效；README、站点、CITATION、llms、Release 说明已提交并推送，站点 metadata 已上线。
 
 | 维度 | 优化前 | 优化后 | 状态 |
 | --- | --- | --- | --- |
@@ -311,20 +311,21 @@ python scripts/repo_seo_audit.py \
 | Description | 193 字符 | 155 字符 | 已生效 |
 | Topics | 11 个 | 20 个 | 已生效 |
 | Wiki 开关 | false | true | 已生效 |
-| 中文 README H1 | 0 | 1 | 本地已改 |
-| 中文 README H2/H3 | 7 / 0 | 9 / 10 | 本地已改 |
-| 中文 FAQ | 无 | 8 题 | 本地已改 |
-| 中文项目事实表 | 无 | 有 | 本地已改 |
-| 英文 README H1 | 0 | 1 | 本地已改 |
-| 英文 FAQ | 无 | 8 题 | 本地已改 |
-| `CITATION.cff` | 无 | 有 | 本地新增 |
-| 根目录 `llms.txt` | 无 | 有 | 本地新增 |
+| 中文 README H1 | 0 | 1 | 已发布 |
+| 中文 README H2/H3 | 7 / 0 | 9 / 10 | 已发布 |
+| 中文 FAQ | 无 | 8 题 | 已发布 |
+| 中文项目事实表 | 无 | 有 | 已发布 |
+| 英文 README H1 | 0 | 1 | 已发布 |
+| 英文 FAQ | 无 | 8 题 | 已发布 |
+| `CITATION.cff` | 无 | 有 | 已发布 |
+| 根目录 `llms.txt` | 无 | 有 | 已发布 |
 | Release 正文 | 78 字符、0 小标题 | 2,537 字符、3 个小标题 | 已同步到 GitHub |
-| Wiki 页面 | 0 | 内容包已准备 | 待创建首帖后推送 |
-| 站点 canonical | 无 | 有 | 本地已改 |
-| 站点 hreflang | 0 | 3 | 本地已改 |
-| 站点 JSON-LD | 无 | 有 | 本地已改 |
-| 站点 sitemap / llms | 无 | 有 | 本地新增 |
+| Wiki 页面 | 0 | 8 个源文件已发布 | GitHub 待创建首帖后推送 |
+| GitHub 社交预览 | 旧仓库图 | 新 1280×640 图已入库，站点已使用 | 待 Settings 上传 |
+| 站点 canonical | 无 | 有 | 已上线 |
+| 站点 hreflang | 0 | 3 | 已上线 |
+| 站点 JSON-LD | 无 | 有 | 已上线 |
+| 站点 sitemap / llms | 无 | 有 | 已上线 |
 | 品牌查询排名 | not_top10 | top 6（`tessera disk space`） | 已改善 |
 | 通用查询排名 | 4 个均 not_top10 | 仍 not_top10 | 待长期建设 |
 
@@ -391,7 +392,7 @@ docs/audits/repository-seo-2026-12-07.json
 | GitHub Wiki 首帖 | 未完成 | GitHub 要求先在 Web UI 创建首个 `Home` 页面，之后 `repo.wiki.git` 才存在 | 由仓库管理员在 Wiki 标签页创建首帖，再推送 `docs/wiki/` |
 | v0.4.3 Release 正文 | 已完成 | 已用 `docs/release-notes/v0.4.3.md` 替换旧 body（2,537 字符、3 个小标题） | 下次发版沿用模板 |
 | GitHub 社交预览 | 未完成 | 无稳定 API；必须在 Settings → Social preview 上传 | 上传 `docs/social-preview.png` 并验证 `og:image` |
-| 站点部署 | 未完成 | 本地 metadata 改动尚未上线 | 部署 `site/` 后复测 canonical、hreflang、JSON-LD |
+| 站点部署 | 已完成 | `e59e867` 推送后线上 title/canonical/hreflang/JSON-LD/OG 已更新，社交图与 sitemap 均 200 | 后续按发布流程复测 |
 | 通用词排名 | 未达成 | 新仓库缺少外部引用、Star、时间和内容生态 | 持续发布技术文章、在相关社区提供真实帮助、争取自然外链 |
 | `CITATION.cff` 解析 | 未验证 | 本机 Python 无 `yaml` 模块 | 在 CI 或 GitHub “Cite this repository” 中验证 |
 
