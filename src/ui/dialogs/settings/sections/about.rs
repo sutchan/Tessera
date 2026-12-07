@@ -46,14 +46,14 @@ pub(crate) fn about(ui: &mut egui::Ui, lang: Lang, palette: Palette) {
             ui.end_row();
             ui.label(lang.t("Repository", "仓库"));
             ui.hyperlink_to(
-                "github.com/sutchan/Tessera",
-                "https://github.com/sutchan/Tessera",
+                "github.com/sutchan/tessera-disk-analyzer",
+                "https://github.com/sutchan/tessera-disk-analyzer",
             );
             ui.end_row();
             ui.label(lang.t("Releases", "发布页"));
             ui.hyperlink_to(
-                "github.com/sutchan/Tessera/releases",
-                "https://github.com/sutchan/Tessera/releases",
+                "github.com/sutchan/tessera-disk-analyzer/releases",
+                "https://github.com/sutchan/tessera-disk-analyzer/releases",
             );
             ui.end_row();
         });

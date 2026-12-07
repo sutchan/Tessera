@@ -52,13 +52,13 @@ SURFACES = (
     Surface(
         "README.md",
         "Chinese download release link",
-        r"(\[Tessera )([0-9]+\.[0-9]+\.[0-9]+)(\]\(https://github\.com/sutchan/Tessera/releases/tag/v)([0-9]+\.[0-9]+\.[0-9]+)(\))",
+        r"(\[Tessera )([0-9]+\.[0-9]+\.[0-9]+)(\]\(https://github\.com/sutchan/tessera-disk-analyzer/releases/tag/v)([0-9]+\.[0-9]+\.[0-9]+)(\))",
         r"\g<1>{version}\g<3>{version}\g<5>",
     ),
     Surface(
         "docs/README.en.md",
         "English download release link",
-        r"(\[Tessera )([0-9]+\.[0-9]+\.[0-9]+)(\]\(https://github\.com/sutchan/Tessera/releases/tag/v)([0-9]+\.[0-9]+\.[0-9]+)(\))",
+        r"(\[Tessera )([0-9]+\.[0-9]+\.[0-9]+)(\]\(https://github\.com/sutchan/tessera-disk-analyzer/releases/tag/v)([0-9]+\.[0-9]+\.[0-9]+)(\))",
         r"\g<1>{version}\g<3>{version}\g<5>",
     ),
     Surface(
@@ -82,7 +82,7 @@ SURFACES = (
     Surface(
         "site/index.html",
         "showcase release button",
-        r'(id="downloadRelease" href="https://github\.com/sutchan/tessera/releases/tag/v)([0-9]+\.[0-9]+\.[0-9]+)(")',
+        r'(id="downloadRelease" href="https://github\.com/sutchan/tessera-disk-analyzer/releases/tag/v)([0-9]+\.[0-9]+\.[0-9]+)(")',
         r"\g<1>{version}\g<3>",
     ),
     Surface(

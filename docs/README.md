@@ -1,12 +1,14 @@
 # Tessera 文档索引
 
-> 中文文档为主；英文产品说明见 [README.en.md](README.en.md)。最后更新：2026-12-06。
+> 中文文档为主；英文产品说明见 [README.en.md](README.en.md)。最后更新：2026-12-08。
 
 ## 产品与决策
 
 - [项目 README](../README.md)：产品定位、特性、构建、使用、已知限制。
 - [English README](README.en.md)：英文产品说明与构建/使用入口。
 - [品牌资产](brand.md)：标志概念、色板、图标尺寸、文件清单与使用规则。
+- [仓库 SEO / GEO](repository-seo.md)：GitHub 页面元数据、README/Wiki/Release 规范、优化前后指标与评估方法。
+- [Wiki 源文件](wiki/README.md)：GitHub Wiki 页面源文件、首帖发布流程与维护规则。
 - [可行性分析](feasibility.md)：技术/功能/性能/跨平台判断、基准数据、风险登记、投产门槛。
 
 ## 规范与实现

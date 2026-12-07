@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://tessera.appti.cn/sitemap.xml

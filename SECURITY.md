@@ -6,7 +6,7 @@ Please do not open a public issue for a security vulnerability.
 
 Use GitHub's private vulnerability reporting:
 
-https://github.com/sutchan/Tessera/security/advisories/new
+https://github.com/sutchan/tessera-disk-analyzer/security/advisories/new
 
 Include the affected version, a short reproduction, and the impact. You can expect an initial response within seven days.
 

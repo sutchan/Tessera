@@ -3,14 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="meta.title">Tessera — 看清磁盘空间去了哪里</title>
-  <meta name="description" content="Tessera 是一款用 Rust 与 egui 编写的跨平台磁盘空间树图分析器。一次扫描，最多四个独立视图，单文件 HTML 报告，NTFS 备用数据流统计，全程本地运行。" data-i18n-content="meta.description">
+  <title data-i18n="meta.title">Tessera — 跨平台磁盘空间分析器与树图可视化</title>
+  <meta name="description" content="Tessera 是开源、跨平台的磁盘空间分析器与树图可视化工具。一次扫描，最多四个联动视图，颜色标签、HTML/JSON/CSV 导出，Rust + egui，GUI 与 CLI，全程本地运行。" data-i18n-content="meta.description">
+  <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#080b0a">
+  <link rel="canonical" href="https://tessera.appti.cn/">
+  <link rel="alternate" hreflang="zh-CN" href="https://tessera.appti.cn/">
+  <link rel="alternate" hreflang="en" href="https://tessera.appti.cn/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://tessera.appti.cn/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Tessera — 看清磁盘空间去了哪里" data-i18n-content="meta.ogTitle">
+  <meta property="og:site_name" content="Tessera">
+  <meta property="og:url" content="https://tessera.appti.cn/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Tessera — 跨平台磁盘空间分析器与树图可视化" data-i18n-content="meta.ogTitle">
   <meta property="og:description" content="把文件和目录铺成按真实字节计算的矩形。Rust + egui，跨平台，本地运行，零上传。" data-i18n-content="meta.ogDescription">
-  <meta property="og:image" content="assets/preview.png">
+  <meta property="og:image" content="https://tessera.appti.cn/assets/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Tessera — cross-platform disk space analyzer and treemap visualizer">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tessera — 跨平台磁盘空间分析器与树图可视化" data-i18n-content="meta.twitterTitle">
+  <meta name="twitter:description" content="开源、跨平台的磁盘空间分析器与树图可视化工具，Rust + egui，GUI 与 CLI，全程本地运行。" data-i18n-content="meta.twitterDescription">
+  <meta name="twitter:image" content="https://tessera.appti.cn/assets/social-preview.png">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "Tessera",
+          "alternateName": "Tessera Disk Space Analyzer",
+          "applicationCategory": "UtilitiesApplication",
+          "applicationSubCategory": "Disk space analyzer",
+          "operatingSystem": ["Windows 10", "Windows 11", "macOS", "Linux"],
+          "description": "Open-source, cross-platform disk space analyzer and treemap visualizer. Scan local folders, find large files, color-tag by rule, and export self-contained HTML, JSON or CSV reports. Rust + egui, GUI and CLI, fully local.",
+          "url": "https://tessera.appti.cn/",
+          "downloadUrl": "https://github.com/sutchan/tessera-disk-analyzer/releases",
+          "codeRepository": "https://github.com/sutchan/tessera-disk-analyzer",
+          "license": "https://github.com/sutchan/tessera-disk-analyzer/blob/main/LICENSE",
+          "programmingLanguage": "Rust",
+          "isAccessibleForFree": true,
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "sameAs": [
+            "https://github.com/sutchan/tessera-disk-analyzer",
+            "https://github.com/sutchan/tessera-disk-analyzer/wiki"
+          ],
+          "screenshot": [
+            "https://tessera.appti.cn/assets/preview.png",
+            "https://tessera.appti.cn/assets/report.png"
+          ],
+          "inLanguage": ["zh-CN", "en"]
+        },
+        {
+          "@type": "WebSite",
+          "name": "Tessera",
+          "url": "https://tessera.appti.cn/",
+          "description": "Tessera project showcase: cross-platform disk space analyzer and treemap visualizer.",
+          "inLanguage": ["zh-CN", "en"]
+        }
+      ]
+    }
+  </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -895,7 +953,7 @@
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" id="heroPreview" href="#views"><span data-i18n="hero.preview">看看界面</span> <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn btn-ghost" id="heroGithub" href="https://github.com/sutchan/tessera" target="_blank" rel="noopener"><span data-i18n="hero.github">GitHub 仓库</span> <svg aria-hidden="true"><use href="#i-up-right"/></svg></a>
+          <a class="btn btn-ghost" id="heroGithub" href="https://github.com/sutchan/tessera-disk-analyzer" target="_blank" rel="noopener"><span data-i18n="hero.github">GitHub 仓库</span> <svg aria-hidden="true"><use href="#i-up-right"/></svg></a>
         </div>
         <div class="hero-chips">
           <span class="chip"><i></i> <span data-i18n="chips.local">本地运行</span></span>
@@ -1154,7 +1212,7 @@
           <h2 id="download-title" data-i18n-html="download.title">把 Tessera<br>带回你的磁盘。</h2>
           <p data-i18n-html="download.lead">Windows x64 免安装包解压即用，含 GUI 与命令行两个程序；Linux / macOS 可从源码构建。当前版本 <strong>0.4.3</strong>，所有扫描都在本机完成。</p>
           <div class="download-actions">
-            <a class="btn btn-primary" id="downloadRelease" href="https://github.com/sutchan/tessera/releases/tag/v0.4.3" target="_blank" rel="noopener">
+            <a class="btn btn-primary" id="downloadRelease" href="https://github.com/sutchan/tessera-disk-analyzer/releases/tag/v0.4.3" target="_blank" rel="noopener">
               <svg aria-hidden="true"><use href="#i-download"/></svg> <span data-i18n="download.release">前往 GitHub Release</span>
             </a>
             <a class="btn btn-ghost" id="downloadSource" href="#build"><span data-i18n="download.source">从源码构建</span> <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -1176,7 +1234,7 @@
         <div class="build-col" id="build">
           <div class="lbl"><span>BUILD FROM SOURCE</span><span>RUST ≥ 1.95</span></div>
 <pre><span class="c"># clone &amp; build</span>
-git clone https://github.com/sutchan/tessera.git
+git clone https://github.com/sutchan/tessera-disk-analyzer.git
 <span class="c" data-i18n="build.comment1"># 进入目录后</span>
 cd tessera
 cargo build <span class="v">--release</span>
@@ -1217,10 +1275,10 @@ cargo build <span class="v">--release --no-default-features</span></pre>
       <div><b>Tessera</b><span>SEE WHERE YOUR DISK SPACE WENT</span></div>
     </div>
     <div class="footer-links">
-      <a href="https://github.com/sutchan/tessera" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/sutchan/tessera/blob/main/README.md" target="_blank" rel="noopener">README</a>
-      <a href="https://github.com/sutchan/tessera/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>
-      <a href="https://github.com/sutchan/tessera/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      <a href="https://github.com/sutchan/tessera-disk-analyzer" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/sutchan/tessera-disk-analyzer/blob/main/README.md" target="_blank" rel="noopener">README</a>
+      <a href="https://github.com/sutchan/tessera-disk-analyzer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>
+      <a href="https://github.com/sutchan/tessera-disk-analyzer/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
     </div>
     <div class="footer-copy">© 2026 · RUST + EGUI · MADE FOR LOCAL DISKS</div>
   </div>
@@ -1236,10 +1294,12 @@ cargo build <span class="v">--release --no-default-features</span></pre>
 <script>
   (function () {
     var EN = {
-      'meta.title': 'Tessera — See where your disk space went',
-      'meta.description': 'Tessera is a cross-platform disk-space treemap analyzer built with Rust and egui. One scan, up to four independent views, single-file HTML reports, NTFS alternate data stream accounting—all local.',
-      'meta.ogTitle': 'Tessera — See where your disk space went',
+      'meta.title': 'Tessera — Cross-platform disk space analyzer and treemap visualizer',
+      'meta.description': 'Tessera is an open-source, cross-platform disk space analyzer and treemap visualizer. Scan folders, find large files, tag by rule, and export HTML/JSON/CSV reports. Rust + egui, GUI + CLI, fully local.',
+      'meta.ogTitle': 'Tessera — Cross-platform disk space analyzer and treemap visualizer',
       'meta.ogDescription': 'Lay files and folders out as rectangles sized by real bytes. Rust + egui, cross-platform, local-only, zero uploads.',
+      'meta.twitterTitle': 'Tessera — Cross-platform disk space analyzer',
+      'meta.twitterDescription': 'Open-source, cross-platform disk space analyzer and treemap visualizer. Rust + egui, GUI + CLI, fully local.',
       'a11y.home': 'Tessera home',
       'a11y.mainNav': 'Main navigation',
       'a11y.copyFilter': 'Copy filter example',

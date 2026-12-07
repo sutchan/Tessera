@@ -1,0 +1,61 @@
+# Tessera
+
+> Tessera is an open-source, cross-platform disk space analyzer and treemap
+> visualizer for Windows, macOS and Linux. It provides a Rust + egui GUI and a
+> CLI, runs entirely locally, and exports self-contained HTML, JSON and CSV
+> reports.
+
+## Canonical sources
+
+- Repository: https://github.com/sutchan/tessera-disk-analyzer
+- Website: https://tessera.appti.cn
+- Documentation: https://github.com/sutchan/tessera-disk-analyzer/tree/main/docs
+- Releases: https://github.com/sutchan/tessera-disk-analyzer/releases
+- Wiki: https://github.com/sutchan/tessera-disk-analyzer/wiki
+- Citation metadata: https://github.com/sutchan/tessera-disk-analyzer/blob/main/CITATION.cff
+- Licence: MIT — https://github.com/sutchan/tessera-disk-analyzer/blob/main/LICENSE
+
+## What Tessera does
+
+Tessera scans a local directory or disk volume and renders every file and folder
+as a rectangle whose area is proportional to its byte size (a squarified
+treemap). It supports up to four linked views, filters by size/extension/type/
+name, colour-tag rules, live preview during scanning, snapshots, and export to
+self-contained HTML, JSON or CSV.
+
+## Platforms and interfaces
+
+- Windows 10/11 x64, macOS Apple Silicon (arm64), Linux x64 prebuilt archives.
+- Source builds for other architectures; Rust 1.95 or newer.
+- GUI binary: `tessera`; console binary: `tessera-cli`.
+- No account, telemetry, cloud index or upload of disk contents.
+
+## Key facts
+
+| Field | Value |
+| --- | --- |
+| Project type | Open-source disk space analyzer and treemap visualizer |
+| Primary language | Rust |
+| GUI toolkit | egui / eframe |
+| Licence | MIT |
+| Data policy | Local-only; no telemetry or upload |
+| Outputs | Interactive treemap, HTML, JSON, CSV, snapshots |
+| Repository | https://github.com/sutchan/tessera-disk-analyzer |
+| Showcase | https://tessera.appti.cn |
+
+## How to use it
+
+```bash
+tessera ~/Downloads
+tessera --views 4 ~/Pictures
+tessera-cli scan /var/log --html report.html --json report.json --csv files.csv
+```
+
+## Preferred citation
+
+Cite the repository as:
+
+> Tessera contributors. *Tessera: cross-platform disk space analyzer and
+> treemap visualizer*. https://github.com/sutchan/tessera-disk-analyzer
+
+Machine-readable citation: `CITATION.cff` in the repository root.

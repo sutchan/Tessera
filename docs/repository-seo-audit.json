@@ -1,0 +1,539 @@
+{
+  "captured_at": "2026-12-07T16:26:07+00:00",
+  "repository": {
+    "full_name": "sutchan/tessera-disk-analyzer",
+    "name": "tessera-disk-analyzer",
+    "description": "Tessera — open-source disk space analyzer for Windows, macOS, Linux. Treemap, large-file finder, HTML/JSON/CSV export. Rust + egui, GUI + CLI, fully local.",
+    "description_length": 155,
+    "homepage": "https://tessera.appti.cn",
+    "topics": [
+      "cli",
+      "cross-platform",
+      "desktop-app",
+      "disk-analyzer",
+      "disk-cleanup",
+      "disk-space",
+      "disk-space-analyzer",
+      "disk-usage",
+      "egui",
+      "filesystem",
+      "gui",
+      "linux",
+      "macos",
+      "open-source",
+      "performance",
+      "rust",
+      "storage",
+      "treemap",
+      "visualization",
+      "windows"
+    ],
+    "topic_count": 20,
+    "has_wiki": true,
+    "has_discussions": false,
+    "stars": 1,
+    "forks": 0,
+    "license": "MIT"
+  },
+  "readme_zh": {
+    "bytes": 11437,
+    "h1": 1,
+    "h2": 9,
+    "h3": 10,
+    "headings": [
+      "项目简介",
+      "核心功能",
+      "安装",
+      "使用",
+      "常见问题",
+      "项目事实",
+      "已知限制",
+      "文档与链接",
+      "贡献、行为准则与许可证",
+      "预编译包（推荐）",
+      "从源码构建",
+      "Tessera 是什么？",
+      "支持哪些平台？",
+      "会上传我的磁盘数据吗？",
+      "和 SpaceSniffer、WizTree 有什么区别？",
+      "为什么显示的大小和资源管理器不同？",
+      "支持 NTFS 备用数据流（ADS）吗？",
+      "如何只扫描某个目录或导出报告？",
+      "构建失败怎么办？"
+    ],
+    "word_tokens": 1008,
+    "images": 5,
+    "images_with_alt": 5,
+    "has_faq": true,
+    "has_project_facts": true,
+    "has_install": true,
+    "has_usage": true
+  },
+  "readme_en": {
+    "bytes": 11635,
+    "h1": 1,
+    "h2": 9,
+    "h3": 10,
+    "headings": [
+      "Overview",
+      "Features",
+      "Install",
+      "Usage",
+      "FAQ",
+      "Project facts",
+      "Known limitations",
+      "Documentation and links",
+      "Contributing, code of conduct and licence",
+      "Prebuilt packages (recommended)",
+      "Build from source",
+      "What is Tessera?",
+      "Which platforms are supported?",
+      "Does Tessera upload my disk data?",
+      "How is this different from SpaceSniffer or WizTree?",
+      "Why do the sizes differ from File Explorer?",
+      "Does it support NTFS alternate data streams?",
+      "How do I scan one folder and export reports?",
+      "The build failed. What should I check?"
+    ],
+    "word_tokens": 1701,
+    "images": 5,
+    "images_with_alt": 5,
+    "has_faq": true,
+    "has_project_facts": true,
+    "has_install": true,
+    "has_usage": true
+  },
+  "machine_readable": {
+    "citation_cff": true,
+    "llms_txt": true,
+    "license": true,
+    "contributing": true,
+    "code_of_conduct": true
+  },
+  "release": {
+    "tag": "v0.4.3",
+    "body_length": 2537,
+    "heading_count": 3,
+    "asset_count": 6
+  },
+  "github_page": {
+    "title": "GitHub - sutchan/tessera-disk-analyzer: Tessera — open-source disk space analyzer for Windows, macOS, Linux. Treemap, large-file finder, HTML/JSON/CSV export. Rust + egui, GUI + CLI, fully local. · GitHub",
+    "description": "Tessera — open-source disk space analyzer for Windows, macOS, Linux. Treemap, large-file finder, HTML/JSON/CSV export. Rust + egui, GUI + CLI, fully local. - sutchan/tessera-disk-analyzer",
+    "og_image": "https://repository-images.githubusercontent.com/1476512462/1ed4b322-412b-4f6e-80f6-4f53b42ee727",
+    "title_length": 204,
+    "description_length": 187
+  },
+  "wiki_page_count": 0,
+  "wiki_source": {
+    "pages": [
+      "Architecture",
+      "Comparison",
+      "FAQ",
+      "Home",
+      "Installation",
+      "Usage",
+      "_Footer",
+      "_Sidebar"
+    ],
+    "page_count": 8,
+    "has_sidebar": true,
+    "has_footer": true
+  },
+  "site": {
+    "canonical": true,
+    "hreflang": 3,
+    "json_ld": true,
+    "og_url": true,
+    "og_image_absolute": true,
+    "twitter_title": true,
+    "robots_meta": true,
+    "sitemap": true,
+    "llms_txt": true
+  },
+  "search_ranks": [
+    {
+      "query": "disk space analyzer",
+      "total_count": 859,
+      "rank": "not_top10"
+    },
+    {
+      "query": "treemap disk usage",
+      "total_count": 274,
+      "rank": "not_top10"
+    },
+    {
+      "query": "rust disk analyzer",
+      "total_count": 327,
+      "rank": "not_top10"
+    },
+    {
+      "query": "cross platform disk analyzer",
+      "total_count": 61,
+      "rank": "not_top10"
+    },
+    {
+      "query": "tessera disk space",
+      "total_count": 11,
+      "rank": 6
+    }
+  ],
+  "baseline_captured_at": "2026-12-07T15:40:00+08:00",
+  "baseline": {
+    "captured_at": "2026-12-07T15:40:00+08:00",
+    "repository": {
+      "full_name": "sutchan/Tessera",
+      "name": "Tessera",
+      "description": "Tessera: fast cross-platform disk space treemap analyzer in Rust. Visualize large folders with squarified treemaps, color-code files, and export standalone HTML reports. GUI + CLI, fully local.",
+      "description_length": 193,
+      "homepage": "https://tessera.appti.cn",
+      "topics": [
+        "cli",
+        "cross-platform",
+        "disk-analyzer",
+        "disk-space",
+        "disk-usage",
+        "egui",
+        "gui",
+        "rust",
+        "treemap",
+        "visualization",
+        "windows"
+      ],
+      "topic_count": 11,
+      "has_wiki": false,
+      "has_discussions": false,
+      "stars": 1,
+      "forks": 0,
+      "license": "MIT"
+    },
+    "readme_zh": {
+      "bytes": 6061,
+      "h1": 0,
+      "h2": 7,
+      "h3": 0,
+      "headings": [
+        "获取",
+        "快速开始",
+        "主要能力",
+        "使用",
+        "已知限制",
+        "文档",
+        "许可证"
+      ],
+      "word_tokens": 274,
+      "images": 1,
+      "images_with_alt": 1,
+      "has_faq": false,
+      "has_project_facts": false,
+      "has_install": true,
+      "has_usage": true
+    },
+    "readme_en": {
+      "bytes": 6096,
+      "h1": 0,
+      "h2": 7,
+      "h3": 0,
+      "headings": [
+        "Get it",
+        "Quick start",
+        "Highlights",
+        "Usage",
+        "Known limitations",
+        "Documentation",
+        "Licence"
+      ],
+      "word_tokens": 793,
+      "images": 1,
+      "images_with_alt": 1,
+      "has_faq": false,
+      "has_project_facts": false,
+      "has_install": true,
+      "has_usage": true
+    },
+    "machine_readable": {
+      "citation_cff": false,
+      "llms_txt": false,
+      "license": true,
+      "contributing": true,
+      "code_of_conduct": true
+    },
+    "release": {
+      "tag": "v0.4.3",
+      "body_length": 78,
+      "heading_count": 0,
+      "asset_count": 6
+    },
+    "github_page": {
+      "title": "GitHub - sutchan/Tessera: Tessera: fast cross-platform disk space treemap analyzer in Rust. Visualize large folders with squarified treemaps, color-code files, and export standalone HTML reports. GUI + CLI, fully local. · GitHub",
+      "description": "Tessera: fast cross-platform disk space treemap analyzer in Rust. Visualize large folders with squarified treemaps, color-code files, and export standalone HTML reports. GUI + CLI, fully local. - sutchan/Tessera",
+      "og_image": "https://repository-images.githubusercontent.com/1476512462/1ed4b322-412b-4f6e-80f6-4f53b42ee727"
+    },
+    "wiki_page_count": 0,
+    "site": {
+      "canonical": false,
+      "hreflang": 0,
+      "json_ld": false,
+      "og_url": false,
+      "og_image_absolute": false,
+      "twitter_title": false,
+      "robots_meta": false,
+      "sitemap": false,
+      "llms_txt": false
+    },
+    "search_ranks": [
+      {
+        "query": "disk space analyzer",
+        "total_count": 858,
+        "rank": "not_top10"
+      },
+      {
+        "query": "treemap disk usage",
+        "total_count": 273,
+        "rank": "not_top10"
+      },
+      {
+        "query": "rust disk analyzer",
+        "total_count": 326,
+        "rank": "not_top10"
+      },
+      {
+        "query": "cross platform disk analyzer",
+        "total_count": 62,
+        "rank": "not_top10"
+      },
+      {
+        "query": "tessera disk space",
+        "total_count": 11,
+        "rank": "not_top10"
+      }
+    ]
+  },
+  "evaluation": {
+    "generated_at": "2026-12-07T16:26:07+00:00",
+    "passed": 25,
+    "total": 27,
+    "items": [
+      {
+        "key": "repo.description",
+        "label": "仓库 Description 长度",
+        "baseline": 193,
+        "current": 155,
+        "target": "<= 170 字符",
+        "status": "pass"
+      },
+      {
+        "key": "repo.topics",
+        "label": "Topics 覆盖度",
+        "baseline": 11,
+        "current": 20,
+        "target": ">= 18 个",
+        "status": "pass"
+      },
+      {
+        "key": "repo.wiki",
+        "label": "Wiki 功能开关",
+        "baseline": false,
+        "current": true,
+        "target": "true",
+        "status": "pass"
+      },
+      {
+        "key": "readme_zh.h1",
+        "label": "中文 README H1",
+        "baseline": 0,
+        "current": 1,
+        "target": "恰好 1 个",
+        "status": "pass"
+      },
+      {
+        "key": "readme_zh.faq",
+        "label": "中文 README FAQ",
+        "baseline": false,
+        "current": true,
+        "target": "存在",
+        "status": "pass"
+      },
+      {
+        "key": "readme_zh.facts",
+        "label": "中文 README 项目事实表",
+        "baseline": false,
+        "current": true,
+        "target": "存在",
+        "status": "pass"
+      },
+      {
+        "key": "readme_en.h1",
+        "label": "英文 README H1",
+        "baseline": 0,
+        "current": 1,
+        "target": "恰好 1 个",
+        "status": "pass"
+      },
+      {
+        "key": "readme_en.faq",
+        "label": "英文 README FAQ",
+        "baseline": false,
+        "current": true,
+        "target": "存在",
+        "status": "pass"
+      },
+      {
+        "key": "readme_en.facts",
+        "label": "英文 README 项目事实表",
+        "baseline": false,
+        "current": true,
+        "target": "存在",
+        "status": "pass"
+      },
+      {
+        "key": "machine.citation_cff",
+        "label": "CITATION.cff",
+        "baseline": false,
+        "current": true,
+        "target": "存在",
+        "status": "pass"
+      },
+      {
+        "key": "machine.llms_txt",
+        "label": "根目录 llms.txt",
+        "baseline": false,
+        "current": true,
+        "target": "存在",
+        "status": "pass"
+      },
+      {
+        "key": "release.body",
+        "label": "最新 Release 正文长度",
+        "baseline": 78,
+        "current": 2537,
+        "target": ">= 1000 字符",
+        "status": "pass"
+      },
+      {
+        "key": "release.headings",
+        "label": "最新 Release 结构化小标题",
+        "baseline": 0,
+        "current": 3,
+        "target": ">= 2 个",
+        "status": "pass"
+      },
+      {
+        "key": "wiki.pages",
+        "label": "Wiki 页面数",
+        "baseline": 0,
+        "current": 0,
+        "target": ">= 5 个",
+        "status": "fail"
+      },
+      {
+        "key": "wiki.source_pages",
+        "label": "Wiki 版本化源文件页面数",
+        "baseline": 0,
+        "current": 8,
+        "target": ">= 5 个",
+        "status": "pass"
+      },
+      {
+        "key": "wiki.source_nav",
+        "label": "Wiki 源文件导航与页脚",
+        "baseline": false,
+        "current": true,
+        "target": "均存在",
+        "status": "pass"
+      },
+      {
+        "key": "site.canonical",
+        "label": "站点 canonical",
+        "baseline": false,
+        "current": true,
+        "target": "存在",
+        "status": "pass"
+      },
+      {
+        "key": "site.hreflang",
+        "label": "站点 hreflang",
+        "baseline": 0,
+        "current": 3,
+        "target": ">= 3 条",
+        "status": "pass"
+      },
+      {
+        "key": "site.json_ld",
+        "label": "站点 JSON-LD",
+        "baseline": false,
+        "current": true,
+        "target": "存在",
+        "status": "pass"
+      },
+      {
+        "key": "site.og_url",
+        "label": "站点 og:url",
+        "baseline": false,
+        "current": true,
+        "target": "存在",
+        "status": "pass"
+      },
+      {
+        "key": "site.og_image_absolute",
+        "label": "站点绝对 OG 图",
+        "baseline": false,
+        "current": true,
+        "target": "存在",
+        "status": "pass"
+      },
+      {
+        "key": "site.twitter_title",
+        "label": "Twitter title",
+        "baseline": false,
+        "current": true,
+        "target": "存在",
+        "status": "pass"
+      },
+      {
+        "key": "site.robots_meta",
+        "label": "robots meta",
+        "baseline": false,
+        "current": true,
+        "target": "存在",
+        "status": "pass"
+      },
+      {
+        "key": "site.sitemap",
+        "label": "sitemap.xml",
+        "baseline": false,
+        "current": true,
+        "target": "存在",
+        "status": "pass"
+      },
+      {
+        "key": "site.llms_txt",
+        "label": "站点 llms.txt",
+        "baseline": false,
+        "current": true,
+        "target": "存在",
+        "status": "pass"
+      },
+      {
+        "key": "search.brand",
+        "label": "品牌查询 tessera disk space 排名",
+        "baseline": "not_top10",
+        "current": "top 6",
+        "target": "top 10",
+        "status": "pass"
+      },
+      {
+        "key": "search.generic",
+        "label": "四个通用查询进入 GitHub top 10 的数量",
+        "baseline": 0,
+        "current": 0,
+        "target": ">= 1（长期目标 >= 3）",
+        "status": "fail"
+      }
+    ],
+    "notes": [
+      "GitHub search ranks are noisy and change with query competition; they are directional, not a guarantee.",
+      "Release and Wiki gates remain fail until the v0.4.3 body is replaced and the first Wiki page is created.",
+      "Generic-query ranking needs backlinks, stars, time and external citations; metadata alone is not sufficient."
+    ]
+  }
+}

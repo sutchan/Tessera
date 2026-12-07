@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use Tessera in a paper, report, dataset description or software comparison, cite this repository."
+title: "Tessera: cross-platform disk space analyzer and treemap visualizer"
+abstract: >-
+  Tessera is an open-source disk space analyzer and treemap visualizer for
+  Windows, macOS and Linux. It scans local directories, draws files and folders
+  as byte-proportional rectangles, and provides a Rust + egui GUI and a CLI for
+  filtering, colour tagging, snapshots and HTML/JSON/CSV export. All processing
+  is local; there is no telemetry, account or cloud index.
+authors:
+  - name: "Tessera contributors"
+repository-code: "https://github.com/sutchan/tessera-disk-analyzer"
+url: "https://tessera.appti.cn"
+license: "MIT"
+keywords:
+  - disk space analyzer
+  - disk usage analyzer
+  - treemap
+  - disk cleanup
+  - Rust
+  - egui
+  - cross-platform
+  - CLI
+  - desktop application

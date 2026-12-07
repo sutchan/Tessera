@@ -8,6 +8,11 @@ All notable changes to Tessera are recorded here. The format follows
 
 ### Added
 
+- Repository SEO/GEO layer: descriptive repository slug and 20 topics, a
+  structured Chinese/English README with FAQ and project facts, `CITATION.cff`,
+  root and site `llms.txt`, a versioned Wiki source pack, richer release notes,
+  canonical/JSON-LD site metadata, an XML sitemap, a documented policy and a
+  reproducible audit script with baseline comparison.
 - Brand identity: a three-tile “T” mark (blue, teal, amber on ink), horizontal
   wordmarks for light/dark backgrounds, a brand board, SVG/PNG marks and a
   multi-size Windows icon. The app now sets a real window/taskbar icon and shows

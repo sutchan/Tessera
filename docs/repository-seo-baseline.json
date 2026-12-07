@@ -1,0 +1,110 @@
+{
+  "captured_at": "2026-12-07T15:40:00+08:00",
+  "repository": {
+    "full_name": "sutchan/Tessera",
+    "name": "Tessera",
+    "description": "Tessera: fast cross-platform disk space treemap analyzer in Rust. Visualize large folders with squarified treemaps, color-code files, and export standalone HTML reports. GUI + CLI, fully local.",
+    "description_length": 193,
+    "homepage": "https://tessera.appti.cn",
+    "topics": [
+      "cli",
+      "cross-platform",
+      "disk-analyzer",
+      "disk-space",
+      "disk-usage",
+      "egui",
+      "gui",
+      "rust",
+      "treemap",
+      "visualization",
+      "windows"
+    ],
+    "topic_count": 11,
+    "has_wiki": false,
+    "has_discussions": false,
+    "stars": 1,
+    "forks": 0,
+    "license": "MIT"
+  },
+  "readme_zh": {
+    "bytes": 6061,
+    "h1": 0,
+    "h2": 7,
+    "h3": 0,
+    "headings": [
+      "获取",
+      "快速开始",
+      "主要能力",
+      "使用",
+      "已知限制",
+      "文档",
+      "许可证"
+    ],
+    "word_tokens": 274,
+    "images": 1,
+    "images_with_alt": 1,
+    "has_faq": false,
+    "has_project_facts": false,
+    "has_install": true,
+    "has_usage": true
+  },
+  "readme_en": {
+    "bytes": 6096,
+    "h1": 0,
+    "h2": 7,
+    "h3": 0,
+    "headings": [
+      "Get it",
+      "Quick start",
+      "Highlights",
+      "Usage",
+      "Known limitations",
+      "Documentation",
+      "Licence"
+    ],
+    "word_tokens": 793,
+    "images": 1,
+    "images_with_alt": 1,
+    "has_faq": false,
+    "has_project_facts": false,
+    "has_install": true,
+    "has_usage": true
+  },
+  "machine_readable": {
+    "citation_cff": false,
+    "llms_txt": false,
+    "license": true,
+    "contributing": true,
+    "code_of_conduct": true
+  },
+  "release": {
+    "tag": "v0.4.3",
+    "body_length": 78,
+    "heading_count": 0,
+    "asset_count": 6
+  },
+  "github_page": {
+    "title": "GitHub - sutchan/Tessera: Tessera: fast cross-platform disk space treemap analyzer in Rust. Visualize large folders with squarified treemaps, color-code files, and export standalone HTML reports. GUI + CLI, fully local. · GitHub",
+    "description": "Tessera: fast cross-platform disk space treemap analyzer in Rust. Visualize large folders with squarified treemaps, color-code files, and export standalone HTML reports. GUI + CLI, fully local. - sutchan/Tessera",
+    "og_image": "https://repository-images.githubusercontent.com/1476512462/1ed4b322-412b-4f6e-80f6-4f53b42ee727"
+  },
+  "wiki_page_count": 0,
+  "site": {
+    "canonical": false,
+    "hreflang": 0,
+    "json_ld": false,
+    "og_url": false,
+    "og_image_absolute": false,
+    "twitter_title": false,
+    "robots_meta": false,
+    "sitemap": false,
+    "llms_txt": false
+  },
+  "search_ranks": [
+    {"query": "disk space analyzer", "total_count": 858, "rank": "not_top10"},
+    {"query": "treemap disk usage", "total_count": 273, "rank": "not_top10"},
+    {"query": "rust disk analyzer", "total_count": 326, "rank": "not_top10"},
+    {"query": "cross platform disk analyzer", "total_count": 62, "rank": "not_top10"},
+    {"query": "tessera disk space", "total_count": 11, "rank": "not_top10"}
+  ]
+}

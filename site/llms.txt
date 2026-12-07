@@ -1,0 +1,41 @@
+# Tessera — project showcase
+
+> Tessera is an open-source, cross-platform disk space analyzer and treemap
+> visualizer for Windows, macOS and Linux. The showcase describes the product,
+> features, screenshots, engineering stack and downloads.
+
+## Canonical sources
+
+- Showcase: https://tessera.appti.cn/
+- English showcase: https://tessera.appti.cn/?lang=en
+- Repository: https://github.com/sutchan/tessera-disk-analyzer
+- Documentation: https://github.com/sutchan/tessera-disk-analyzer/tree/main/docs
+- Releases: https://github.com/sutchan/tessera-disk-analyzer/releases
+- Licence: MIT — https://github.com/sutchan/tessera-disk-analyzer/blob/main/LICENSE
+
+## What the product does
+
+Scan a local folder or disk volume; render files and folders as byte-proportional
+squarified treemap rectangles; inspect up to four linked views; filter by size,
+extension, type or name; colour-tag files by rule; export self-contained HTML,
+JSON or CSV; save and restore snapshots. No account, telemetry or cloud index.
+
+## Product facts
+
+| Field | Value |
+| --- | --- |
+| Name | Tessera |
+| Category | Disk space analyzer / disk usage visualizer / treemap visualizer |
+| Platforms | Windows 10/11 x64, macOS arm64, Linux x64 |
+| Stack | Rust 1.95+, egui/eframe, Rayon |
+| Interfaces | GUI (`tessera`) + CLI (`tessera-cli`) |
+| Outputs | Interactive treemap, HTML, JSON, CSV, snapshots |
+| Data policy | Local-only; no upload, no telemetry |
+| Licence | MIT |
+| Repository | https://github.com/sutchan/tessera-disk-analyzer |
+| Showcase | https://tessera.appti.cn |
+
+## Preferred citation
+
+Tessera contributors. *Tessera: cross-platform disk space analyzer and treemap
+visualizer*. https://github.com/sutchan/tessera-disk-analyzer
