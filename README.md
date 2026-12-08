@@ -57,7 +57,7 @@ Tessera 的交互思路受 [SpaceSniffer](https://www.uderzo.it/main_products/sp
 | macOS Apple Silicon (arm64) | `-macos-arm64.tar.gz` | 含 `tessera` 与 `tessera-cli` |
 | Linux x64 | `-linux-x64.tar.gz` | 含 `tessera` 与 `tessera-cli` |
 
-下载入口：[Tessera 0.4.4](https://github.com/sutchan/tessera-disk-analyzer/releases/tag/v0.4.4)。每个包都附带同名 `.sha256` 文件；下载后可用 `sha256sum -c`（Linux）、`shasum -a 256 -c`（macOS）或 `Get-FileHash`（Windows）核对。
+下载入口：[Tessera 0.4.3](https://github.com/sutchan/tessera-disk-analyzer/releases/tag/v0.4.3)。每个包都附带同名 `.sha256` 文件；下载后可用 `sha256sum -c`（Linux）、`shasum -a 256 -c`（macOS）或 `Get-FileHash`（Windows）核对。
 
 ### 从源码构建
 

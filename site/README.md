@@ -41,4 +41,4 @@ python -m http.server 8080
 - `assets/social-preview.png`：1280×640 社交分享图，GitHub 与站点的 Open Graph / Twitter 共用
 - `sitemap.xml`、`robots.txt`、`llms.txt`：搜索引擎与生成式引擎入口
 
-截图由 `tessera --shot` 与当前 HTML 报告实拍生成；UI 大版本变化后应重新生成并覆盖。当前发布目标为 `0.4.4`，Release 发布后同步下载面板的 SHA256。
+截图由 `tessera --shot` 与当前 HTML 报告实拍生成；UI 大版本变化后应重新生成并覆盖。当前发布版本为 `0.4.3`，下载面板与其 SHA256 已同步；`0.4.4` 为待发布修复版本。
