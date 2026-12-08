@@ -1,9 +1,13 @@
 # Tessera 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)，不在两处重复保留。
-> 最后更新：2026-12-08 00:18（Asia/Shanghai）
+> 最后更新：2026-12-08 12:00（Asia/Shanghai）
 
 ## 进行中
+
+- [ ] **代码审查、修复与规范对齐**：修复扫描边界、扫描重启、快照路径、标签校验、缓存顺序、详情/树图越界与布局性能问题；补齐工具栏、浮层、空状态与设置页语义化 ID；拆分工具栏导出模块，保持所有 Rust 文件 ≤200 行；同步文档与回归测试。
+  - 已完成（2026-12-08）：13 个源码修复点落地；新增 `tree.contains` 边界守卫、快照空 parent 测试、标签非法规则测试与 `NodeId` 越界测试；工具栏导出拆到 `toolbar_export.rs`；`cargo fmt`、严格 Clippy、87 项测试全部通过；所有 Rust 文件 ≤200 行。
+  - 待收口：更新 CHANGELOG/任务归档，提交并推送，等待 CI 全绿；三平台 CI 结果以推送后的 run 为准。
 
 - [ ] **GitHub 仓库 SEO / GEO**：优化仓库 slug、Description、Topics、README 中英文结构、Wiki、Release 说明、社交预览、About 区域与站点元信息；新增 `CITATION.cff`、`llms.txt`、`docs/repository-seo.md`、Wiki 版本化源文件与可复现审计脚本；记录优化前后指标与评估方法。
   - 已完成（2026-12-08）：仓库改名为 `sutchan/tessera-disk-analyzer`，Description 155 字符、Topics 20 个、Wiki 开关开启；中英文 README 重写；`CITATION.cff`、根目录与站点 `llms.txt`、站点 canonical/hreflang/JSON-LD/sitemap、Release 说明模板与 SEO 审计脚本已落地；v0.4.3 Release 正文已替换；审计通过 25/27 项，品牌查询 `tessera disk space` 进入 GitHub top 6。

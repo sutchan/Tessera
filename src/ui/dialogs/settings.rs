@@ -66,7 +66,9 @@ pub fn settings(app: &mut App, ctx: &egui::Context) {
         .show(ctx, |ui| {
             ui.horizontal_wrapped(|ui| {
                 for choice in SettingsTab::ALL {
-                    ui.selectable_value(&mut tab, choice, choice.label(lang));
+                    ui.push_id(("settings-tab", choice.index()), |ui| {
+                        ui.selectable_value(&mut tab, choice, choice.label(lang));
+                    });
                 }
             });
             ui.separator();

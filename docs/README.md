@@ -16,6 +16,7 @@
 - [技术架构](architecture.md)：模块边界、arena 数据模型、扫描与预览、GUI 状态、数据格式、平台差异。
 - [功能规格](functional-spec.md)：功能需求、CLI 契约、非功能需求、验收清单。
 - [项目规范](project-standard.md)：文档 SSOT、任务流转、代码/测试/CI/发布/安全/跨平台规则。
+- [项目记忆](project-memory.md)：当前状态、常用命令、近期决策与已知限制的快速恢复快照。
 - [版本号管理](versioning.md)：唯一版本源、派生面、更新流程、异常处理与一致性校验。
 
 ## 任务与变更

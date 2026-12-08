@@ -80,7 +80,10 @@ pub(super) fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16,
                     continue;
                 }
             }
-            if ctx.opts.one_file_system && depth > 0 && !same_device(&entry, ctx.root_dev) {
+            // Check every directory, including the root's direct children:
+            // `depth == 0` is the root itself, and mounting another filesystem
+            // directly below it must still stop the walk.
+            if ctx.opts.one_file_system && !same_device(&entry, ctx.root_dev) {
                 continue;
             }
             subdirs.push((name, entry.path()));

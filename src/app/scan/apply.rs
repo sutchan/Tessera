@@ -107,10 +107,8 @@ impl App {
             return;
         }
         self.cache.retain(|(path, _)| path != &tree.root_path);
-        self.cache.push((tree.root_path.clone(), tree));
-        if self.cache.len() > 4 {
-            self.cache.remove(0);
-        }
+        self.cache.insert(0, (tree.root_path.clone(), tree));
+        self.cache.truncate(4);
     }
 
     pub(crate) fn install_tree(&mut self, tree: Tree) {

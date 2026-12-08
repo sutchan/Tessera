@@ -4,7 +4,7 @@ All notable changes to Tessera are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.4] - 2026-12-08
 
 ### Added
 
@@ -51,8 +51,31 @@ All notable changes to Tessera are recorded here. The format follows
   match `VERSION`, and release archives now include the `VERSION` file. The
   policy is documented in `docs/versioning.md`.
 
+### Fixed
+
+- `one-file-system` now checks the scan root's direct children too, so a mount
+  directly below the root can no longer be traversed.
+- Starting a new scan no longer cancels the previous one until the new worker
+  has actually started; a failed start keeps the old scan reachable and leaves
+  the path field untouched.
+- Snapshot saves with a bare filename no longer fail trying to create an empty
+  parent directory.
+- Hand-edited tag files now go through the same delimiter/length checks as
+  in-app edits instead of bypassing validation.
+- The recent-scan list is genuinely newest-first, matching its documentation.
+- Details, frame cache, panes and treemap layout now tolerate stale or
+  out-of-range node IDs instead of indexing them directly; filtered weights
+  also reflect the current filter in the same frame.
+- Squarified layout keeps its row sum/max/min incrementally instead of cloning
+  and rescanning the row for every candidate, removing the quadratic path on
+  very wide folders.
+
 ### Changed
 
+- The toolbar's export drop-down now lives in its own module, and every Rust
+  source file stays at or below 200 lines. New stable IDs cover the brand mark,
+  volume chip, Settings/Help buttons, scan-overlay Stop, empty-state actions and
+  Settings controls, so localized labels no longer change widget identity.
 - Release profile now uses fat LTO, one codegen unit, `panic = "abort"` and
   symbol stripping; the GUI build no longer compiles `sysinfo`'s component, GPU,
   network, system and user collectors. Locally this cut `tessera.exe` from

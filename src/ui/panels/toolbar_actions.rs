@@ -1,20 +1,37 @@
 //! Toolbar-only controls: the volume switch chip and the large settings button.
 
+use std::path::PathBuf;
+
 use eframe::egui::{self, RichText, Stroke};
 
 use crate::app::App;
+
+pub(super) fn submit_path(app: &mut App) {
+    let text = app.path_input.trim().to_string();
+    if text.is_empty() {
+        app.set_status(app.lang.t(
+            "Type a folder or a file to scan first.",
+            "请先输入要扫描的文件夹或文件。",
+        ));
+        return;
+    }
+    app.request_scan(PathBuf::from(text));
+}
 
 pub(super) fn volume_switch(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
     let lang = app.lang;
     let label = format!("{}  ▼", app.current_volume_label());
     let response = ui
-        .add_sized(
-            [86.0, 26.0],
-            egui::Button::new(RichText::new(label).size(12.5).strong())
-                .fill(palette.panel_alt)
-                .stroke(Stroke::new(1.0, palette.border)),
-        )
+        .push_id("toolbar-volume", |ui| {
+            ui.add_sized(
+                [86.0, 26.0],
+                egui::Button::new(RichText::new(label).size(12.5).strong())
+                    .fill(palette.panel_alt)
+                    .stroke(Stroke::new(1.0, palette.border)),
+            )
+        })
+        .inner
         .on_hover_text(lang.t(
             "Click: choose a volume · Double-click: scan the next volume",
             "单击：选择磁盘卷 · 双击：扫描下一个磁盘卷",
@@ -94,17 +111,20 @@ pub(super) fn settings_button(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
     let lang = app.lang;
     let response = ui
-        .add_sized(
-            [92.0, 28.0],
-            egui::Button::new(
-                RichText::new(lang.t("Settings", "设置"))
-                    .size(13.5)
-                    .strong()
-                    .color(palette.text),
+        .push_id("toolbar-settings", |ui| {
+            ui.add_sized(
+                [92.0, 28.0],
+                egui::Button::new(
+                    RichText::new(lang.t("Settings", "设置"))
+                        .size(13.5)
+                        .strong()
+                        .color(palette.text),
+                )
+                .fill(palette.accent_soft)
+                .stroke(Stroke::new(1.0, palette.accent)),
             )
-            .fill(palette.accent_soft)
-            .stroke(Stroke::new(1.0, palette.accent)),
-        )
+        })
+        .inner
         .on_hover_text(lang.t(
             "Language, scanning, panels and About",
             "语言、扫描、界面面板与关于",
@@ -117,12 +137,15 @@ pub(super) fn settings_button(app: &mut App, ui: &mut egui::Ui) {
 pub(super) fn help_icon(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
     let response = ui
-        .add_sized(
-            [28.0, 28.0],
-            egui::Button::new(RichText::new("?").size(13.0).strong().color(palette.dim))
-                .fill(palette.panel_alt)
-                .stroke(Stroke::new(1.0, palette.border)),
-        )
+        .push_id("toolbar-help", |ui| {
+            ui.add_sized(
+                [28.0, 28.0],
+                egui::Button::new(RichText::new("?").size(13.0).strong().color(palette.dim))
+                    .fill(palette.panel_alt)
+                    .stroke(Stroke::new(1.0, palette.border)),
+            )
+        })
+        .inner
         .on_hover_text(app.lang.t("Keyboard shortcuts", "快捷键帮助"));
     if response.clicked() {
         app.help_open = true;

@@ -40,6 +40,12 @@ fn pane_inner(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
     let tag_hits = &app.tag_hits;
     let generation = app.generation;
     let view = &mut app.views[index];
+    if !tree.contains(view.focus) {
+        view.focus = tree.root;
+        view.selected = None;
+        view.hovered = None;
+        view.history.clear();
+    }
 
     draw_header(&painter, &palette, header, active, index, tree, view, lang);
     painter.line_segment(

@@ -1,9 +1,8 @@
 //! Treemap painting. Responsibilities stop at pixels: layout comes from
 //! `tessera::treemap`, interaction is handled by the app.
 //!
-//! Layout and painting are separate so the window can keep the previous frame's
-//! rectangles while only hover/selection changes: repositioning thousands of
-//! tiles is what used to happen on every pointer move.
+//! Layout and painting are separate so the window keeps the previous frame's
+//! rectangles while only hover/selection changes instead of repainting all tiles.
 
 use eframe::egui::{self, Rect};
 use tessera::model::{NodeId, Tree};
@@ -47,6 +46,9 @@ pub struct Input<'a> {
 /// depth limit, generation or area actually changed.
 pub fn layout(area: Rect, input: &Input<'_>, tiles: &mut Vec<DrawnTile>) -> LayoutStats {
     tiles.clear();
+    if !input.tree.contains(input.focus) {
+        return LayoutStats::default();
+    }
     let mut ctx = LayoutCtx {
         tree: input.tree,
         filtered: input.filtered,
@@ -88,11 +90,11 @@ impl LayoutCtx<'_> {
     }
 
     fn weight(&self, id: NodeId) -> u64 {
-        if self.filter_active {
-            self.filtered[id as usize]
-        } else {
-            self.tree.node(id).size
+        let size = self.tree.nodes.get(id as usize).map_or(0, |node| node.size);
+        if self.filter_active && self.filtered.get(id as usize).copied().unwrap_or(0) == 0 {
+            return 0;
         }
+        size
     }
 
     fn draw_children(&mut self, parent: NodeId, area: Rect, depth: u8) {

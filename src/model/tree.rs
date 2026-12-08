@@ -25,6 +25,11 @@ impl Tree {
         &self.nodes[id as usize]
     }
 
+    /// Whether `id` addresses a node in this tree.
+    pub fn contains(&self, id: NodeId) -> bool {
+        (id as usize) < self.nodes.len()
+    }
+
     pub fn children(&self, id: NodeId) -> &[NodeId] {
         &self.nodes[id as usize].children
     }

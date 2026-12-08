@@ -50,6 +50,9 @@ impl FrameCache {
         view: &View,
         generation: u64,
     ) -> (&[ChildRow], usize) {
+        if !tree.contains(view.focus) {
+            return (&[], 0);
+        }
         let key = (generation, view.focus, view.filter_text.clone());
         if !matches!(&self.children, Some(cache) if cache.key == key) {
             // 缓存只放结构和权重；颜色留给调用方逐帧叠加，标签编辑才能即时生效。

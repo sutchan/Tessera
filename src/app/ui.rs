@@ -62,14 +62,20 @@ impl App {
                 ui.horizontal(|ui| {
                     ui.add_space(ui.available_width() / 2.0 - 150.0);
                     if ui
-                        .button(self.lang.t("Scan home folder", "扫描主目录"))
+                        .push_id("empty-scan-home", |ui| {
+                            ui.button(self.lang.t("Scan home folder", "扫描主目录"))
+                        })
+                        .inner
                         .clicked()
                     {
                         self.path_input = home_dir().display().to_string();
                         self.request_scan(home_dir());
                     }
                     if ui
-                        .button(self.lang.t("Choose folder…", "选择文件夹…"))
+                        .push_id("empty-choose-folder", |ui| {
+                            ui.button(self.lang.t("Choose folder…", "选择文件夹…"))
+                        })
+                        .inner
                         .clicked()
                     {
                         self.open_picker();
@@ -111,7 +117,13 @@ impl App {
                             ui.with_layout(
                                 egui::Layout::right_to_left(egui::Align::Center),
                                 |ui| {
-                                    if ui.button(self.lang.t("Stop", "停止")).clicked() {
+                                    if ui
+                                        .push_id("scan-overlay-stop", |ui| {
+                                            ui.button(self.lang.t("Stop", "停止"))
+                                        })
+                                        .inner
+                                        .clicked()
+                                    {
                                         self.stop_scan();
                                     }
                                 },

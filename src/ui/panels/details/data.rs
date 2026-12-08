@@ -13,7 +13,10 @@ pub(super) fn build(app: &mut App) -> Option<DetailsData> {
     let tree = app.tree.as_ref()?;
     let palette = app.palette;
     let active = app.active;
-    let focus = app.views[active].focus;
+    let focus = app.views.get(active)?.focus;
+    if !tree.contains(focus) {
+        return None;
+    }
     let selected = app.views[active].selected;
     let filter_active = app.views[active].filter_active();
     let focus_tags = app.tag_hits.get(focus as usize).copied().unwrap_or(0);
@@ -54,6 +57,9 @@ pub(super) fn build(app: &mut App) -> Option<DetailsData> {
         .top_files
         .iter()
         .filter_map(|id| {
+            if !tree.contains(*id) {
+                return None;
+            }
             let file = tree.node(*id);
             let weight = if filter_active {
                 filtered.get(*id as usize).copied().unwrap_or(0)

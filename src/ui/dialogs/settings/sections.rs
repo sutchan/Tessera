@@ -52,42 +52,52 @@ pub(super) fn general(ui: &mut egui::Ui, draft: &mut Settings, lang: Lang, palet
     ui.separator();
     ui.add_space(6.0);
     title(ui, lang.t("Startup", "启动"));
-    ui.checkbox(
-        &mut draft.restore_last,
-        lang.t("Restore the last scan on launch", "启动时恢复上次扫描"),
-    )
-    .on_hover_text(lang.t(
-        "Uses the local snapshot when no folder was passed on the command line.",
-        "命令行未指定路径时，读取本地快照恢复上次扫描。",
-    ));
+    // Explicit IDs keep the settings controls addressable even when their
+    // localized labels change between languages.
+    ui.push_id("settings-restore-last", |ui| {
+        ui.checkbox(
+            &mut draft.restore_last,
+            lang.t("Restore the last scan on launch", "启动时恢复上次扫描"),
+        )
+        .on_hover_text(lang.t(
+            "Uses the local snapshot when no folder was passed on the command line.",
+            "命令行未指定路径时，读取本地快照恢复上次扫描。",
+        ));
+    });
 }
 
 pub(super) fn scan(ui: &mut egui::Ui, draft: &mut Settings, lang: Lang, palette: Palette) {
     title(ui, lang.t("Scan behavior", "扫描行为"));
     #[cfg(windows)]
-    ui.checkbox(
-        &mut draft.streams,
-        lang.t("Count NTFS alternate data streams", "统计 NTFS 备用数据流"),
-    )
-    .on_hover_text(lang.t(
-        "Slower: reads every file's named streams as well as its size.",
-        "较慢：除文件大小外还会读取每个文件的命名数据流。",
-    ));
-    ui.checkbox(
-        &mut draft.skip_hidden,
-        lang.t("Skip dot-prefixed entries", "跳过以点开头的项目"),
-    )
-    .on_hover_text(lang.t(
-        "Only names starting with a dot; this is not the Windows hidden attribute.",
-        "仅指名称以点开头的条目，不是 Windows 的隐藏属性。",
-    ));
+    ui.push_id("settings-streams", |ui| {
+        ui.checkbox(
+            &mut draft.streams,
+            lang.t("Count NTFS alternate data streams", "统计 NTFS 备用数据流"),
+        )
+        .on_hover_text(lang.t(
+            "Slower: reads every file's named streams as well as its size.",
+            "较慢：除文件大小外还会读取每个文件的命名数据流。",
+        ));
+    });
+    ui.push_id("settings-skip-hidden", |ui| {
+        ui.checkbox(
+            &mut draft.skip_hidden,
+            lang.t("Skip dot-prefixed entries", "跳过以点开头的项目"),
+        )
+        .on_hover_text(lang.t(
+            "Only names starting with a dot; this is not the Windows hidden attribute.",
+            "仅指名称以点开头的条目，不是 Windows 的隐藏属性。",
+        ));
+    });
     ui.horizontal(|ui| {
         ui.label(lang.t("Scanner threads", "扫描线程"));
-        ui.add(
-            egui::DragValue::new(&mut draft.threads)
-                .range(0..=64)
-                .speed(1.0),
-        );
+        ui.push_id("settings-threads", |ui| {
+            ui.add(
+                egui::DragValue::new(&mut draft.threads)
+                    .range(0..=64)
+                    .speed(1.0),
+            );
+        });
         if draft.threads == 0 {
             ui.label(
                 RichText::new(lang.t("Auto (logical CPUs)", "自动（逻辑 CPU 数）"))

@@ -71,22 +71,31 @@ pub fn squarify(items: &[(NodeId, u64)], x: f32, y: f32, w: f32, h: f32, out: &m
     let mut index = 0usize;
     while index < sorted.len() && box_w > 0.0 && box_h > 0.0 {
         let side = box_w.min(box_h);
-        let mut row: Vec<f64> = vec![sorted[index].1 as f64 * scale];
+        let first = sorted[index].1 as f64 * scale;
+        let mut row: Vec<f64> = vec![first];
+        let mut row_sum = first;
+        let mut row_max = first;
+        let mut row_min = first;
         index += 1;
 
         while index < sorted.len() {
             let candidate = sorted[index].1 as f64 * scale;
-            let mut extended = row.clone();
-            extended.push(candidate);
-            if worst(&extended, side) <= worst(&row, side) {
+            let extended_sum = row_sum + candidate;
+            let extended_max = row_max.max(candidate);
+            let extended_min = row_min.min(candidate);
+            if worst_stats(extended_sum, extended_max, extended_min, side)
+                <= worst_stats(row_sum, row_max, row_min, side)
+            {
                 row.push(candidate);
+                row_sum = extended_sum;
+                row_max = extended_max;
+                row_min = extended_min;
                 index += 1;
             } else {
                 break;
             }
         }
 
-        let row_sum: f64 = row.iter().sum();
         let row_len = row.len();
         let first_id_index = index - row_len;
 
@@ -144,7 +153,7 @@ pub fn layout(items: &[(NodeId, u64)], x: f32, y: f32, w: f32, h: f32) -> Vec<Ti
 }
 
 mod geometry;
-use geometry::{push_tile, worst};
+use geometry::{push_tile, worst_stats};
 
 #[cfg(test)]
 mod tests;

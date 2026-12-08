@@ -11,29 +11,35 @@ use super::title;
 
 pub(crate) fn interface(ui: &mut egui::Ui, draft: &mut Settings, lang: Lang, palette: Palette) {
     title(ui, lang.t("Panels", "面板"));
-    ui.checkbox(
-        &mut draft.show_sidebar,
-        lang.t("Show the disk-volume sidebar", "显示左侧磁盘卷栏"),
-    )
-    .on_hover_text(lang.t(
-        "The top-left volume chip stays available when the sidebar is hidden.",
-        "隐藏侧栏后，左上角的磁盘卷按钮仍然可用。",
-    ));
-    ui.checkbox(
-        &mut draft.show_details,
-        lang.t("Show the details panel", "显示右侧详情面板"),
-    );
+    ui.push_id("settings-show-sidebar", |ui| {
+        ui.checkbox(
+            &mut draft.show_sidebar,
+            lang.t("Show the disk-volume sidebar", "显示左侧磁盘卷栏"),
+        )
+        .on_hover_text(lang.t(
+            "The top-left volume chip stays available when the sidebar is hidden.",
+            "隐藏侧栏后，左上角的磁盘卷按钮仍然可用。",
+        ));
+    });
+    ui.push_id("settings-show-details", |ui| {
+        ui.checkbox(
+            &mut draft.show_details,
+            lang.t("Show the details panel", "显示右侧详情面板"),
+        );
+    });
 
     ui.add_space(10.0);
     ui.separator();
     ui.add_space(6.0);
     title(ui, lang.t("Default zoom depth", "默认缩放深度"));
     ui.horizontal(|ui| {
-        ui.add(
-            egui::DragValue::new(&mut draft.default_depth)
-                .range(1..=9)
-                .speed(1.0),
-        );
+        ui.push_id("settings-default-depth", |ui| {
+            ui.add(
+                egui::DragValue::new(&mut draft.default_depth)
+                    .range(1..=9)
+                    .speed(1.0),
+            );
+        });
         ui.label(lang.t("levels", "层"));
     });
     ui.label(

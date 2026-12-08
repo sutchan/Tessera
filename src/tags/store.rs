@@ -3,11 +3,11 @@
 use std::io;
 
 use super::config::parse_color;
-use super::{Tag, TagSet, COLORS, MAX_TAGS};
+use super::{Tag, TagSet, COLORS};
 
 impl TagSet {
     pub fn parse(text: &str) -> Self {
-        let mut tags = Vec::new();
+        let mut set = Self::default();
         for line in text.lines() {
             let line = line.trim();
             if line.is_empty() || line.starts_with('#') {
@@ -20,13 +20,17 @@ impl TagSet {
             if label.is_empty() || rule.is_empty() {
                 continue;
             }
-            let color = parse_color(color).unwrap_or(COLORS[tags.len() % COLORS.len()]);
-            tags.push(Tag::new(label, color, rule));
-            if tags.len() == MAX_TAGS {
+            let color = parse_color(color).unwrap_or(COLORS[set.tags.len() % COLORS.len()]);
+            // Reuse `add` so hand-edited files cannot bypass the delimiter
+            // checks and later corrupt the serialized format.
+            if !set.add(Tag::new(label, color, rule)) {
+                continue;
+            }
+            if set.full() {
                 break;
             }
         }
-        Self { tags }
+        set
     }
 
     pub fn to_text(&self) -> String {

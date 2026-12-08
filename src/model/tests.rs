@@ -44,6 +44,15 @@ fn children_are_sorted_by_size() {
 }
 
 #[test]
+fn contains_rejects_out_of_range_ids() {
+    let tree = sample();
+    assert!(tree.contains(0));
+    assert!(tree.contains(4));
+    assert!(!tree.contains(5));
+    assert!(!tree.contains(u32::MAX));
+}
+
+#[test]
 fn path_is_reconstructed() {
     let tree = sample();
     assert_eq!(tree.path_of(3), PathBuf::from("/tmp/root/docs/b.png"));

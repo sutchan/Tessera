@@ -31,11 +31,18 @@ pub(super) struct DetailsData {
 }
 
 pub fn details(app: &mut App, ui: &mut egui::Ui) {
+    // The details panel is painted before the center panes this frame. Refresh
+    // the active filter here so its byte weights cannot lag one frame behind.
+    app.ensure_filtered(app.active);
     let Some(data) = data::build(app) else {
         return;
     };
     let palette = data.palette;
-    let focus = app.views[app.active].focus;
+    let focus = app
+        .views
+        .get(app.active)
+        .map(|view| view.focus)
+        .unwrap_or(0);
 
     let mut header_action = None;
     let mut child_action = None;

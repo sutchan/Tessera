@@ -1,11 +1,8 @@
-use std::path::PathBuf;
-
 use eframe::egui::{self, RichText};
 
 use crate::app::{App, ViewLayout};
-use crate::ui::dialogs::{ExportDialog, ExportKind};
 
-use super::toolbar_actions;
+use super::{toolbar_actions, toolbar_export};
 
 pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
@@ -24,7 +21,11 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
         .show(ui, |ui| {
             ui.horizontal(|ui| {
                 if ui.available_width() >= 1040.0 {
-                    let mark = crate::ui::brand::app_icon(ui, 20.0);
+                    let mark = ui
+                        .push_id("toolbar-brand-mark", |ui| {
+                            crate::ui::brand::app_icon(ui, 20.0)
+                        })
+                        .inner;
                     if mark
                         .on_hover_text(app.lang.t(
                             "Tessera — double-click to scan the next disk volume",
@@ -37,15 +38,18 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                     ui.add_space(5.0);
                 }
                 let brand = ui
-                    .add(
-                        egui::Label::new(
-                            RichText::new(tessera::APP_NAME)
-                                .size(19.0)
-                                .strong()
-                                .color(palette.accent),
+                    .push_id("toolbar-brand", |ui| {
+                        ui.add(
+                            egui::Label::new(
+                                RichText::new(tessera::APP_NAME)
+                                    .size(19.0)
+                                    .strong()
+                                    .color(palette.accent),
+                            )
+                            .sense(egui::Sense::click()),
                         )
-                        .sense(egui::Sense::click()),
-                    )
+                    })
+                    .inner
                     .on_hover_text(app.lang.t(
                         "Double-click to scan the next disk volume",
                         "双击扫描下一个磁盘卷",
@@ -99,12 +103,12 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                     .on_hover_text(app.lang.t("Scan the path on the left", "扫描左侧路径"))
                 };
                 if enter {
-                    submit_path(app);
+                    toolbar_actions::submit_path(app);
                 } else if primary.clicked() {
                     if scanning {
                         app.stop_scan();
                     } else {
-                        submit_path(app);
+                        toolbar_actions::submit_path(app);
                     }
                 }
 
@@ -116,60 +120,7 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                     app.open_picker();
                 }
 
-                let mut export = None;
-                let has_tree = app.tree.is_some();
-                ui.add_enabled_ui(has_tree, |ui| {
-                    let menu = ui
-                        .push_id("toolbar-export-menu", |ui| {
-                            ui.menu_button(
-                                RichText::new(app.lang.t("Export ▼", "导出 ▼")).size(12.5),
-                                |ui| {
-                                    ui.set_min_width(216.0);
-                                    for (kind, description) in [
-                                        (
-                                            ExportKind::Json,
-                                            app.lang.t("full tree data", "完整树数据"),
-                                        ),
-                                        (ExportKind::Csv, app.lang.t("file list", "文件清单")),
-                                        (
-                                            ExportKind::Html,
-                                            app.lang.t("visual report", "可视化报告"),
-                                        ),
-                                    ] {
-                                        let label = format!("{}  ·  {}", kind.label(), description);
-                                        let id = match kind {
-                                            ExportKind::Json => "toolbar-export-json",
-                                            ExportKind::Csv => "toolbar-export-csv",
-                                            ExportKind::Html => "toolbar-export-html",
-                                        };
-                                        if ui
-                                            .push_id(id, |ui| {
-                                                ui.add_sized(
-                                                    [216.0, 24.0],
-                                                    egui::Button::new(
-                                                        RichText::new(label).size(12.0),
-                                                    ),
-                                                )
-                                            })
-                                            .inner
-                                            .clicked()
-                                        {
-                                            export = Some(kind);
-                                            ui.close();
-                                        }
-                                    }
-                                },
-                            )
-                        })
-                        .inner;
-                    menu.response.on_hover_text(app.lang.t(
-                        "Export the current scan as JSON, CSV or HTML",
-                        "把当前扫描导出为 JSON、CSV 或 HTML",
-                    ));
-                });
-                if let Some(kind) = export {
-                    app.export = Some(ExportDialog::new(kind));
-                }
+                toolbar_export::export_menu(app, ui);
 
                 ui.separator();
                 ui.scope(|ui| {
@@ -197,16 +148,4 @@ pub fn toolbar(app: &mut App, ui: &mut egui::Ui) {
                 });
             });
         });
-}
-
-fn submit_path(app: &mut App) {
-    let text = app.path_input.trim().to_string();
-    if text.is_empty() {
-        app.set_status(app.lang.t(
-            "Type a folder or a file to scan first.",
-            "请先输入要扫描的文件夹或文件。",
-        ));
-        return;
-    }
-    app.request_scan(PathBuf::from(text));
 }

@@ -26,10 +26,7 @@ impl App {
             self.status = Some((format!("{message} {}", path.display()), Instant::now()));
             return;
         }
-        self.path_input = path.display().to_string();
-        if let Some(scanner) = self.scanner.take() {
-            scanner.cancel();
-        }
+        let previous_scanner = self.scanner.take();
 
         let mut options = ScanOptions::new(path.clone());
         options.streams = self.settings.streams;
@@ -37,8 +34,12 @@ impl App {
         options.threads = (self.settings.threads > 0).then_some(self.settings.threads);
         match Scanner::start(options) {
             Ok(scanner) => {
-                // Only discard the current view after the worker actually
-                // starts; a failed start must not blank the window.
+                // Cancel the previous worker only after the new one has
+                // started: a failed start must leave the old scan intact.
+                if let Some(previous) = previous_scanner {
+                    previous.cancel();
+                }
+                self.path_input = path.display().to_string();
                 self.remember_current();
                 self.tree = None;
                 self.tree_is_preview = true;
@@ -52,6 +53,9 @@ impl App {
                 ctx.request_repaint();
             }
             Err(err) => {
+                // Keep the previous scanner running so its preview/result is
+                // still reachable; only the new request failed.
+                self.scanner = previous_scanner;
                 let message = self.lang.t("Cannot scan", "无法扫描");
                 self.status = Some((
                     format!("{message} {}: {err}", path.display()),

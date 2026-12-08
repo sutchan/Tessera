@@ -59,3 +59,11 @@ fn empty_rules_are_rejected() {
     assert!(set.add(Tag::new("Video", 0xffffff, "type:video")));
     assert!(set.tags[0].matches(&Node::file("a.mp4", None, 1, 10, Category::Video)));
 }
+
+#[test]
+fn parse_rejects_rules_that_would_corrupt_the_file() {
+    let text = "Bad | 8b6cf0 | name:a|b\nGood | 8b6cf0 | name:ok\n";
+    let set = TagSet::parse(text);
+    assert_eq!(set.tags.len(), 1);
+    assert_eq!(set.tags[0].label, "Good");
+}

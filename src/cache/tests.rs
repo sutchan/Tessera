@@ -164,3 +164,10 @@ fn a_single_root_snapshot_is_valid() {
     assert_eq!(loaded.root, 0);
     std::fs::remove_file(&path).ok();
 }
+
+#[test]
+fn a_bare_filename_needs_no_parent_directory() {
+    use super::write::ensure_parent;
+
+    assert!(ensure_parent(Path::new("snapshot.shc")).is_ok());
+}

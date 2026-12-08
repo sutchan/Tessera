@@ -12,9 +12,7 @@ use super::{category_index, write_string, write_u32, write_u64, MAGIC, VERSION};
 /// Writes through a sibling temp file and renames it into place, so a crash
 /// cannot truncate the previous snapshot mid-stream.
 pub fn save(tree: &Tree, path: &Path) -> io::Result<u64> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
+    ensure_parent(path)?;
     let tmp = path.with_extension("shc.tmp");
     let bytes = save_to(tree, &tmp)?;
     if let Err(err) = std::fs::rename(&tmp, path) {
@@ -28,6 +26,16 @@ pub fn save(tree: &Tree, path: &Path) -> io::Result<u64> {
         }
     }
     Ok(bytes)
+}
+
+/// Creates the snapshot's parent directory when it has a real path component.
+/// `Path::parent` returns `Some("")` for a bare file name, and creating an
+/// empty path would fail on every platform.
+pub(super) fn ensure_parent(path: &Path) -> io::Result<()> {
+    match path.parent() {
+        Some(parent) if !parent.as_os_str().is_empty() => std::fs::create_dir_all(parent),
+        _ => Ok(()),
+    }
 }
 
 fn save_to(tree: &Tree, path: &Path) -> io::Result<u64> {
