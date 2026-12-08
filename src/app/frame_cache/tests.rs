@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use tessera::model::{Category, Node, Tree};
+use tessera::model::{Category, Node, NodeId, Tree};
 
 use super::FrameCache;
 use crate::app::View;
@@ -98,4 +98,30 @@ fn children_are_sorted_and_truncated() {
     assert_eq!(total, 250);
     assert_eq!(rows.len(), 200);
     assert_eq!(rows[0].weight, 254);
+}
+
+#[test]
+fn zero_weight_children_are_hidden_only_when_filtering() {
+    let mut tree = tree();
+    let empty_id = tree.nodes.len() as NodeId;
+    tree.nodes.push(Node::dir("empty", Some(0), 1));
+    tree.nodes[0].children.push(empty_id);
+    tree.finalize();
+
+    let mut cache = FrameCache::default();
+    let view = View::new(0);
+    let (rows, total) = cache.children(&tree, &view, 7);
+    assert_eq!(total, 3);
+    assert!(
+        rows.iter().any(|row| row.id == empty_id && row.weight == 0),
+        "an empty directory is real content when no filter is active"
+    );
+
+    let mut filtered_view = View::new(0);
+    filtered_view.filter_text = "x".into();
+    filtered_view.filter = tessera::filter::Filter::parse("x");
+    filtered_view.filtered = vec![0; tree.nodes.len()];
+    let (rows, total) = cache.children(&tree, &filtered_view, 7);
+    assert_eq!(total, 0);
+    assert!(rows.is_empty(), "a filter must hide zero-weight entries");
 }

@@ -46,6 +46,24 @@ fn scans_nested_directories() {
 }
 
 #[test]
+fn live_progress_counts_each_directory_once() {
+    let dir = unique_temp_dir("progress");
+    write(&dir.join("sub/deep/a.txt"), b"x");
+    let last_dirs = std::cell::Cell::new(0u64);
+    let result = scan_blocking(ScanOptions::new(&dir), |progress| {
+        last_dirs.set(progress.dirs);
+    })
+    .unwrap();
+    assert_eq!(result.tree.total_dirs(), 3); // root + sub + deep
+    assert_eq!(
+        last_dirs.get(),
+        result.tree.total_dirs(),
+        "the live count must match the final tree"
+    );
+    fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
 fn single_file_scan_is_supported() {
     let dir = unique_temp_dir("single");
     let file = dir.join("one.bin");

@@ -19,9 +19,9 @@ SCAN OPTIONS (tessera-cli):
     --top <N>            Entries shown in the terminal report (default 20)
     --min-size <SIZE>    Ignore entries smaller than SIZE (e.g. 1mb, 500kb)
     --depth <N>          Limit the JSON tree depth (default: unlimited)
-    --csv-limit <N>      Only export the N largest files to CSV
+    --csv-limit <N>      Only export the N largest files to CSV (0 = all)
     --threads <N>        Scanner threads (default: logical CPU count)
-    --one-file-system    Do not cross filesystem boundaries (Unix)
+    --one-file-system    Do not cross filesystem boundaries (Unix; no-op on Windows)
     --skip-hidden        Skip dot-prefixed entries
     --streams            Count NTFS alternate data streams (Windows, slower)
 

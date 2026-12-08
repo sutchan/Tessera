@@ -1,7 +1,10 @@
 use super::*;
+use eframe::egui;
 use std::path::PathBuf;
 use std::time::Instant;
 use tessera::model::{Category, Node, Tree};
+
+mod file_root;
 
 /// 50k nodes spread over 500 folders: layout must respect the tile budget
 /// and stay fast enough for interactive repainting.

@@ -1,8 +1,19 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-08 10:45（Asia/Shanghai）
+> 最后更新：2026-12-08 21:00（Asia/Shanghai）
 
 ## 2026-12-08
+
+### 功能审查后的缺陷修复
+
+- [x] **扫描进度计数**：移除 `src/scanner/run.rs` 对根目录的重复 `dirs.fetch_add`，根目录只由 `scan_dir` 计一次；实时目录数与最终摘要一致（审查样本 11 folders）。
+- [x] **零字节内容列表**：`frame_cache` 只在过滤启用时丢弃零权重项；未过滤时 0 字节文件与空目录仍进入详情“内容”，树图继续按面积跳过零权重。
+- [x] **单文件根呈现**：`treemap_view` 为文件根生成覆盖画布的 tile；`panes/pane.rs` 不再对文件根画“这里没有内容”；详情增加 `focus_is_dir`，显示“这是一个文件”而不是空目录文案。
+- [x] **JSON 根节点**：`--min-size` 只裁剪根以下节点，`tree` 根始终为对象；顶部 `total_*` 仍为整次扫描摘要；新增根节点回归测试。
+- [x] **CLI 帮助口径**：补充 `--csv-limit 0 = 全部`、`--one-file-system` 在 Windows 无效果，以及 `--min-size` 只裁剪导出树。
+- [x] **规范拆分**：`treemap_view` 的布局逻辑移至 `layout.rs`，测试按 JSON 与文件根拆为子模块；全部 Rust 源文件 ≤200 行（最长 `scanner/mod.rs` 198 行）。
+- [x] **本地验证**：`cargo test --all-targets` 91 项通过；严格 Clippy、`cargo fmt --check`、无 GUI 构建、release 双二进制构建全部通过；单文件根与空目录详情截图复核；CLI 扫描 12 files / 11 folders、空目录 `--min-size 1kb` 的 JSON 根为对象；13 个版本面一致。
+- [x] **版本边界**：保持 `0.4.4`，未提升版本、未打 tag、未发 Release；按 `docs/versioning.md`，版本提升必须与 tag/Release 同一发布窗口，待发布准备时再 bump。
 
 ### 代码审查、修复与 0.4.4 发布
 

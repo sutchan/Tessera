@@ -63,14 +63,18 @@ pub(super) fn show(ui: &mut egui::Ui, data: &DetailsData) -> Option<(NodeId, boo
         }
     }
     if data.children.is_empty() {
-        ui.label(
-            RichText::new(data.lang.t(
+        let message = if data.focus_is_dir {
+            data.lang.t(
                 "Empty, or everything is filtered out.",
                 "这里为空，或所有内容都被过滤了。",
-            ))
-            .size(11.0)
-            .color(palette.dim),
-        );
+            )
+        } else {
+            data.lang.t(
+                "This is a file, not a folder. Its size and location are shown above.",
+                "这是一个文件，不是文件夹；大小与位置见上方。",
+            )
+        };
+        ui.label(RichText::new(message).size(11.0).color(palette.dim));
     }
     action
 }

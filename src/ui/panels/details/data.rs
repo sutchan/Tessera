@@ -91,6 +91,7 @@ pub(super) fn build(app: &mut App) -> Option<DetailsData> {
         focus_streams: node.streams,
         focus_stream_bytes: node.stream_bytes,
         focus_tags,
+        focus_is_dir: node.is_dir(),
         tag_list,
         children,
         child_total,

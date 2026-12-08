@@ -4,6 +4,22 @@ All notable changes to Tessera are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Live scan progress no longer counts the scan root twice; the folder count now
+  matches the final summary.
+- The details content list keeps zero-byte files and empty folders visible when
+  no filter is active; an active filter still hides them.
+- A single file used as the scan root now gets a full-canvas treemap tile, and
+  the details panel explains that it is a file instead of an empty folder.
+- JSON exports keep the `tree` root as an object when `--min-size` is larger
+  than the root; only descendants are trimmed, while top-level totals remain
+  the full scan summary.
+- CLI help now states that `--csv-limit 0` means all files and that
+  `--one-file-system` is a no-op on Windows.
+
 ## [0.4.4] - 2026-12-08
 
 ### Added

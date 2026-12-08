@@ -24,6 +24,7 @@ pub(super) struct DetailsData {
     pub focus_streams: u32,
     pub focus_stream_bytes: u64,
     pub focus_tags: u16,
+    pub focus_is_dir: bool,
     pub tag_list: Vec<(String, u32)>,
     pub children: Vec<(NodeId, String, u64, Color32, bool)>,
     pub child_total: usize,

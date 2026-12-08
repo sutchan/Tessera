@@ -68,7 +68,11 @@ impl FrameCache {
                     } else {
                         child.size
                     };
-                    if weight == 0 {
+                    // A filter hides non-matching entries, including zero-weight
+                    // ones. Without a filter, empty folders and zero-byte files
+                    // are real contents and must remain visible in the details
+                    // list; the treemap separately skips zero-area tiles.
+                    if filter_active && weight == 0 {
                         return None;
                     }
                     Some(ChildRow {

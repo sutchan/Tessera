@@ -3,7 +3,7 @@ use eframe::egui::{self, Align2, Color32, FontId, Rect, Stroke, StrokeKind};
 use tessera::model::NodeId;
 use tessera::tags::TagSet;
 
-use super::{dir_content, DrawnTile, Input};
+use super::{DrawnTile, Input};
 use crate::ui::text::fit;
 use crate::ui::theme::Palette;
 
@@ -174,4 +174,17 @@ pub fn packed(color: u32) -> Color32 {
 /// Thin border used by the app to outline hovered/selected tiles.
 pub fn outline(painter: &egui::Painter, rect: Rect, color: Color32, width: f32) {
     painter.rect_stroke(rect, 1.0, Stroke::new(width, color), StrokeKind::Inside);
+}
+
+/// Area left for a directory's descendants after its header strip.
+pub(super) fn dir_content(rect: Rect) -> Rect {
+    let header_height = if rect.height() >= 24.0 && rect.width() >= 34.0 {
+        15.0
+    } else {
+        0.0
+    };
+    Rect::from_min_max(
+        rect.min + egui::vec2(1.0, header_height + 1.0),
+        rect.max - egui::vec2(1.0, 1.0),
+    )
 }

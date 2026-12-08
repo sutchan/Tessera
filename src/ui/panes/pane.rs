@@ -56,7 +56,7 @@ fn pane_inner(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
         Stroke::new(1.0, palette.border),
     );
 
-    if tree.children(view.focus).is_empty() {
+    if tree.node(view.focus).is_dir() && tree.children(view.focus).is_empty() {
         painter.text(
             content.center(),
             Align2::CENTER_CENTER,

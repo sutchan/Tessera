@@ -16,6 +16,7 @@
 - 派生面共 13 处，由 `scripts/version.py` 管理：`Cargo.toml`、`Cargo.lock`、中英文 README、展示页徽标/中英文版本说明/Release 按钮、`site/README.md`、项目规范、架构、功能规格。
 - 历史面（CHANGELOG 旧段落、tasks-done、可行性快照、旧 tag/Release、第三方依赖版本）不参与同步。
 - 发布顺序：功能提交 → CI 全绿 → `VERSION` 提升与派生 → 版本提交 → CI 全绿 → `vX.Y.Z` tag → Release workflow。禁止先发 tag 再改版本。
+- 2026-12-08 功能审查修复已进入 `0.4.4` 之后的待发布变更：进度目录计数、零字节详情、单文件根树图/文案、JSON 根对象、CLI 帮助与 200 行拆分；`VERSION` 仍保持 `0.4.4`，尚未打 tag 或发 Release。
 
 ## 工程约束
 

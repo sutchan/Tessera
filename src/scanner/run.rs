@@ -34,7 +34,8 @@ pub(super) fn run_scan(shared: &Shared, opts: ScanOptions, root_dev: u64) -> Sca
     let root_id: NodeId;
     if is_dir {
         root_id = push_node(shared, Node::dir(root_path.display().to_string(), None, 0));
-        shared.dirs.fetch_add(1, Ordering::Relaxed);
+        // `scan_dir` counts every visited directory, including the root. Adding
+        // the root here too made the live folder count permanently one too high.
         let ctx = Context {
             opts: opts.clone(),
             root_dev,

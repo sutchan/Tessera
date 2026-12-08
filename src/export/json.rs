@@ -31,7 +31,7 @@ pub fn write_json(tree: &Tree, path: &Path, opts: ExportOptions) -> io::Result<u
     writeln!(out, "  \"total_files\": {},", tree.total_files())?;
     writeln!(out, "  \"total_dirs\": {},", tree.total_dirs())?;
     writeln!(out, "  \"tree\":")?;
-    write_node_json(&mut out, tree, tree.root, 0, opts)?;
+    write_node_json(&mut out, tree, tree.root, 0, opts, true)?;
     writeln!(out)?;
     writeln!(out, "}}")?;
     out.flush()?;
@@ -45,9 +45,13 @@ fn write_node_json<W: Write>(
     id: NodeId,
     depth: u16,
     opts: ExportOptions,
+    is_root: bool,
 ) -> io::Result<()> {
     let node = tree.node(id);
-    if node.size < opts.min_size {
+    // `--min-size` trims the export view below the scan root. The root itself
+    // is the document's anchor, so it stays an object even when its own size is
+    // under the threshold; otherwise `tree` would become `null`.
+    if !is_root && node.size < opts.min_size {
         write!(out, "null")?;
         return Ok(());
     }
@@ -88,7 +92,7 @@ fn write_node_json<W: Write>(
                 first = false;
                 writeln!(out)?;
                 write!(out, "  ")?;
-                write_node_json(out, tree, *child, depth + 1, opts)?;
+                write_node_json(out, tree, *child, depth + 1, opts, false)?;
             }
             if !first {
                 writeln!(out)?;
