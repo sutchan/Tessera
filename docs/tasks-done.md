@@ -13,6 +13,7 @@
 - [x] **CLI 帮助口径**：补充 `--csv-limit 0 = 全部`、`--one-file-system` 在 Windows 无效果，以及 `--min-size` 只裁剪导出树。
 - [x] **规范拆分**：`treemap_view` 的布局逻辑移至 `layout.rs`，测试按 JSON 与文件根拆为子模块；全部 Rust 源文件 ≤200 行（最长 `scanner/mod.rs` 198 行）。
 - [x] **本地验证**：`cargo test --all-targets` 91 项通过；严格 Clippy、`cargo fmt --check`、无 GUI 构建、release 双二进制构建全部通过；单文件根与空目录详情截图复核；CLI 扫描 12 files / 11 folders、空目录 `--min-size 1kb` 的 JSON 根为对象；13 个版本面一致。
+- [x] **提交与 CI**：修复提交 `f6df6cd` 已推送 `main`；CI run `48066577361`（version consistency、MSRV 1.95、Ubuntu/macOS/Windows）与 CodeQL run `48066577054` 全 success。
 - [x] **版本边界**：保持 `0.4.4`，未提升版本、未打 tag、未发 Release；按 `docs/versioning.md`，版本提升必须与 tag/Release 同一发布窗口，待发布准备时再 bump。
 
 ### 代码审查、修复与 0.4.4 发布
