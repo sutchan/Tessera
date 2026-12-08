@@ -1,6 +1,19 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-06 16:45（Asia/Shanghai）
+> 最后更新：2026-12-08 10:45（Asia/Shanghai）
+
+## 2026-12-08
+
+### 代码审查、修复与 0.4.4 发布
+
+- [x] **扫描与状态修复**：`one-file-system` 覆盖根的直接子项；新扫描启动失败不再取消旧扫描、不改写路径输入；裸文件名快照不再创建空父目录；标签文件解析复用 `TagSet::add` 的字段校验；最近扫描列表改为真正 newest-first。
+- [x] **UI 边界与性能**：详情、帧缓存、分屏、树图布局对陈旧/越界 `NodeId` 增加守卫，过滤权重同帧生效；`squarify` 增量维护 row sum/max/min，去掉候选整行克隆与重复扫描；新增 `Tree::contains`。
+- [x] **语义化 ID 与拆分**：补齐工具栏品牌/磁盘卷/设置/帮助、扫描浮层 Stop、空状态操作与设置页控件 ID；导出菜单拆到 `toolbar_export.rs`，全部 Rust 源文件 ≤200 行（最长 200 行）。
+- [x] **验证**：`cargo fmt --all -- --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`cargo test --all-targets`（87 项）、`cargo check --no-default-features --all-targets`、release 双 bin 构建全部通过；CLI 冒烟扫描 + JSON 导出成功；GUI 启动后主窗口响应正常。
+- [x] **文档**：CHANGELOG 补齐 Fixed/Changed；新增 `docs/project-memory.md` 与 `docs/release-notes/v0.4.4.md`；项目规范、架构、功能规格基线、展示页说明与任务板同步。
+- [x] **CI**：修复提交 CI run `47970398765` 五作业全绿（version consistency、MSRV 1.95、Ubuntu/macOS/Windows）；版本提升提交 CI run `47971425730` 同样全绿。
+- [x] **发布 0.4.4**：`VERSION` 与 13 个受管面同步至 `0.4.4`；tag `v0.4.4` 指向 `1aab1ab`；Release workflow run `47971905634` guard + 三平台 dist + publish 全 success；GitHub Release [v0.4.4](https://github.com/sutchan/tessera-disk-analyzer/releases/tag/v0.4.4)（id `473161222`）已发布，附 Linux x64 4,121,636 B、macOS arm64 2,858,483 B、Windows x64 3,138,362 B 及各自 `.sha256`。
+- [x] **线上验收**：`https://tessera.appti.cn/` 返回 200，版本徽标与 Release 链接均为 `v0.4.4`；`langToggle`、`hreflang`、`?lang=en`、`setLanguage` 均在线可用；展示页 Windows SHA256 更新为 `350874e5ffd99d9d54c9e150ac3dc09ceaadbcfe2571229e79de839600f06673`，以 `1b5e230` 推送，等待该提交 CI 收口。
 
 ## 2026-12-06
 
