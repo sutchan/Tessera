@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-12-10T03:03:33+00:00",
+  "site_root": "E:\\Github\\Tessera\\site",
+  "pages": [
+    {
+      "url": "https://tessera.appti.cn/",
+      "path": "index.html",
+      "bytes": 94619,
+      "title": "Tessera — 跨平台磁盘空间分析器与树图可视化",
+      "description_chars": 97,
+      "h1": "每一字节都无处可藏。",
+      "h2": 8,
+      "json_ld_types": [
+        "Offer",
+        "SoftwareApplication",
+        "WebSite"
+      ],
+      "noindex": false,
+      "modified": "2026-12-10"
+    },
+    {
+      "url": "https://tessera.appti.cn/guide/",
+      "path": "guide/index.html",
+      "bytes": 34751,
+      "title": "磁盘空间分析指南：找出大文件与占用目录 — Tessera",
+      "description_chars": 79,
+      "h1": "磁盘空间去哪了：一份可执行的排查指南 Where did the disk space go?A practical investigation guide",
+      "h2": 9,
+      "json_ld_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+        "HowToStep",
+        "HowToTool",
+        "ListItem",
+        "Question"
+      ],
+      "noindex": false,
+      "modified": "2026-12-10"
+    },
+    {
+      "url": "https://tessera.appti.cn/cli/",
+      "path": "cli/index.html",
+      "bytes": 26836,
+      "title": "tessera-cli 用法：命令行扫描磁盘并导出报告 — Tessera",
+      "description_chars": 130,
+      "h1": "命令行扫描：一条命令产出一份报告 Scan from the terminal:one command, one report",
+      "h2": 7,
+      "json_ld_types": [
+        "Answer",
+        "BreadcrumbList",
+        "FAQPage",
+        "ListItem",
+        "Organization",
+        "Question",
+        "SoftwareApplication",
+        "TechArticle"
+      ],
+      "noindex": false,
+      "modified": "2026-12-10"
+    },
+    {
+      "url": "https://tessera.appti.cn/404.html",
+      "path": "404.html",
+      "bytes": 3438,
+      "title": "页面不存在（404） — Tessera",
+      "description_chars": 78,
+      "h1": "这个扇区没有数据。",
+      "h2": 0,
+      "json_ld_types": [],
+      "noindex": true,
+      "modified": "2026-12-10"
+    }
+  ],
+  "summary": {
+    "pages": 4,
+    "errors": 0,
+    "warnings": 0,
+    "checked_on": "2026-12-10"
+  },
+  "issues": []
+}

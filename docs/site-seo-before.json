@@ -1,0 +1,240 @@
+{
+  "generated_at": "2026-12-10T03:04:50+00:00",
+  "site_root": "D:\\Temp\\tessera-site-before\\site",
+  "pages": [
+    {
+      "url": "https://tessera.appti.cn/",
+      "path": "index.html",
+      "bytes": 93518,
+      "title": "Tessera — 跨平台磁盘空间分析器与树图可视化",
+      "description_chars": 97,
+      "h1": "每一字节都无处可藏。",
+      "h2": 8,
+      "json_ld_types": [
+        "Offer",
+        "SoftwareApplication",
+        "WebSite"
+      ],
+      "noindex": false,
+      "modified": "2026-12-08"
+    },
+    {
+      "url": "https://tessera.appti.cn/guide/",
+      "path": "guide/index.html",
+      "bytes": 0,
+      "title": "",
+      "description_chars": 0,
+      "h1": "",
+      "h2": 0,
+      "json_ld_types": [],
+      "noindex": false,
+      "modified": null
+    },
+    {
+      "url": "https://tessera.appti.cn/cli/",
+      "path": "cli/index.html",
+      "bytes": 0,
+      "title": "",
+      "description_chars": 0,
+      "h1": "",
+      "h2": 0,
+      "json_ld_types": [],
+      "noindex": false,
+      "modified": null
+    },
+    {
+      "url": "https://tessera.appti.cn/404.html",
+      "path": "404.html",
+      "bytes": 1997,
+      "title": "404 — Tessera",
+      "description_chars": 0,
+      "h1": "这个扇区没有数据。",
+      "h2": 0,
+      "json_ld_types": [],
+      "noindex": true,
+      "modified": "2026-12-08"
+    }
+  ],
+  "summary": {
+    "pages": 4,
+    "errors": 15,
+    "warnings": 14,
+    "checked_on": "2026-12-10"
+  },
+  "issues": [
+    {
+      "code": "link.inlinks",
+      "severity": "error",
+      "page": "/cli/",
+      "message": "only 0 inlink(s); aim for 2+"
+    },
+    {
+      "code": "link.inlinks",
+      "severity": "error",
+      "page": "/guide/",
+      "message": "only 0 inlink(s); aim for 2+"
+    },
+    {
+      "code": "heading.jump",
+      "severity": "error",
+      "page": "https://tessera.appti.cn/",
+      "message": "heading level jumps: [(2, 4), (2, 4), (2, 4)]"
+    },
+    {
+      "code": "og.image.type",
+      "severity": "error",
+      "page": "https://tessera.appti.cn/",
+      "message": "og:image:type missing or wrong"
+    },
+    {
+      "code": "twitter.image.alt",
+      "severity": "error",
+      "page": "https://tessera.appti.cn/",
+      "message": "twitter:image:alt missing"
+    },
+    {
+      "code": "description.length",
+      "severity": "error",
+      "page": "https://tessera.appti.cn/404.html",
+      "message": "description is 0 chars, aim for 60-220"
+    },
+    {
+      "code": "description.missing",
+      "severity": "error",
+      "page": "https://tessera.appti.cn/404.html",
+      "message": "no meta description"
+    },
+    {
+      "code": "robots.noindex",
+      "severity": "error",
+      "page": "https://tessera.appti.cn/404.html",
+      "message": "expected noindex on this page"
+    },
+    {
+      "code": "sitemap.extra-url",
+      "severity": "error",
+      "page": "https://tessera.appti.cn/?lang=en",
+      "message": "sitemap lists a URL that is not an indexable page"
+    },
+    {
+      "code": "sitemap.hreflang",
+      "severity": "error",
+      "page": "https://tessera.appti.cn/?lang=en",
+      "message": "alternates are []"
+    },
+    {
+      "code": "heading.duplicate",
+      "severity": "error",
+      "page": "https://tessera.appti.cn/cli/",
+      "message": "same h1 as https://tessera.appti.cn/guide/"
+    },
+    {
+      "code": "page.missing",
+      "severity": "error",
+      "page": "https://tessera.appti.cn/cli/",
+      "message": "cli/index.html not found"
+    },
+    {
+      "code": "sitemap.missing-url",
+      "severity": "error",
+      "page": "https://tessera.appti.cn/cli/",
+      "message": "indexable page missing from sitemap"
+    },
+    {
+      "code": "page.missing",
+      "severity": "error",
+      "page": "https://tessera.appti.cn/guide/",
+      "message": "guide/index.html not found"
+    },
+    {
+      "code": "sitemap.missing-url",
+      "severity": "error",
+      "page": "https://tessera.appti.cn/guide/",
+      "message": "indexable page missing from sitemap"
+    },
+    {
+      "code": "robots.ai-agent",
+      "severity": "warn",
+      "page": "/robots.txt",
+      "message": "GPTBot is not explicitly allowed"
+    },
+    {
+      "code": "robots.ai-agent",
+      "severity": "warn",
+      "page": "/robots.txt",
+      "message": "ClaudeBot is not explicitly allowed"
+    },
+    {
+      "code": "robots.ai-agent",
+      "severity": "warn",
+      "page": "/robots.txt",
+      "message": "PerplexityBot is not explicitly allowed"
+    },
+    {
+      "code": "robots.ai-agent",
+      "severity": "warn",
+      "page": "/robots.txt",
+      "message": "Google-Extended is not explicitly allowed"
+    },
+    {
+      "code": "a11y.skip",
+      "severity": "warn",
+      "page": "https://tessera.appti.cn/",
+      "message": "no skip link to #main"
+    },
+    {
+      "code": "link.hub",
+      "severity": "warn",
+      "page": "https://tessera.appti.cn/",
+      "message": "no link to /guide/"
+    },
+    {
+      "code": "link.hub",
+      "severity": "warn",
+      "page": "https://tessera.appti.cn/",
+      "message": "no link to /cli/"
+    },
+    {
+      "code": "a11y.skip",
+      "severity": "warn",
+      "page": "https://tessera.appti.cn/404.html",
+      "message": "no skip link to #main"
+    },
+    {
+      "code": "link.hub",
+      "severity": "warn",
+      "page": "https://tessera.appti.cn/cli/",
+      "message": "no link to /guide/"
+    },
+    {
+      "code": "link.hub",
+      "severity": "warn",
+      "page": "https://tessera.appti.cn/cli/",
+      "message": "no link to /cli/"
+    },
+    {
+      "code": "llms.page",
+      "severity": "warn",
+      "page": "https://tessera.appti.cn/cli/",
+      "message": "page is not listed in llms.txt"
+    },
+    {
+      "code": "link.hub",
+      "severity": "warn",
+      "page": "https://tessera.appti.cn/guide/",
+      "message": "no link to /guide/"
+    },
+    {
+      "code": "link.hub",
+      "severity": "warn",
+      "page": "https://tessera.appti.cn/guide/",
+      "message": "no link to /cli/"
+    },
+    {
+      "code": "llms.page",
+      "severity": "warn",
+      "page": "https://tessera.appti.cn/guide/",
+      "message": "page is not listed in llms.txt"
+    }
+  ]
+}

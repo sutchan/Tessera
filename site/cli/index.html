@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tessera-cli 用法：命令行扫描磁盘并导出报告 — Tessera</title>
+  <meta name="description" content="tessera-cli 命令参考：scan 子命令、--json/--csv/--html/--snapshot 导出、--min-size、--depth、--threads、--streams、--csv-limit 参数、退出码与 SSH 定时任务示例。">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <meta name="theme-color" content="#080b0a">
+  <link rel="canonical" href="https://tessera.appti.cn/cli/">
+  <link rel="alternate" hreflang="zh-CN" href="https://tessera.appti.cn/cli/">
+  <link rel="alternate" hreflang="en" href="https://tessera.appti.cn/cli/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://tessera.appti.cn/cli/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tessera">
+  <meta property="og:url" content="https://tessera.appti.cn/cli/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="tessera-cli 用法：命令行扫描磁盘并导出报告 — Tessera">
+  <meta property="og:description" content="无窗口扫描、导出 JSON/CSV/HTML 与快照，适合 SSH、定时任务和流水线。含全部参数、退出码与示例。">
+  <meta property="og:image" content="https://tessera.appti.cn/assets/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Tessera command line disk scan producing a JSON report">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="tessera-cli 命令参考 — Tessera">
+  <meta name="twitter:description" content="无窗口扫描磁盘，导出 JSON、CSV、HTML 或快照；适合 SSH 与定时任务。">
+  <meta name="twitter:image" content="https://tessera.appti.cn/assets/social-preview.png">
+  <meta name="twitter:image:alt" content="Tessera command line disk scan producing a JSON report">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/pages.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Tessera", "item": "https://tessera.appti.cn/" },
+          { "@type": "ListItem", "position": 2, "name": "CLI 用法", "item": "https://tessera.appti.cn/cli/" }
+        ]
+      },
+      {
+        "@type": "TechArticle",
+        "headline": "tessera-cli 用法：命令行扫描磁盘并导出报告",
+        "description": "tessera-cli 的 scan 子命令、导出参数、退出码与脚本示例。",
+        "inLanguage": "zh-CN",
+        "dateModified": "2026-12-10",
+        "datePublished": "2026-12-10",
+        "author": { "@type": "Organization", "name": "Tessera contributors" },
+        "publisher": { "@type": "Organization", "name": "Tessera" },
+        "mainEntityOfPage": "https://tessera.appti.cn/cli/",
+        "about": { "@type": "SoftwareApplication", "name": "Tessera", "applicationCategory": "UtilitiesApplication" },
+        "proficiencyLevel": "Beginner"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "tessera 和 tessera-cli 有什么区别？",
+            "acceptedAnswer": { "@type": "Answer", "text": "tessera 是 GUI 子系统程序，双击打开窗口；tessera-cli 是控制台程序，scan 子命令在终端输出报告并写导出文件。自动化请始终使用 tessera-cli。" }
+          },
+          {
+            "@type": "Question",
+            "name": "退出码分别代表什么？",
+            "acceptedAnswer": { "@type": "Answer", "text": "0 表示成功；1 表示路径、扫描或写文件错误；2 表示参数解析错误，例如未知选项或缺值。" }
+          },
+          {
+            "@type": "Question",
+            "name": "输出接到 head 或管道里会崩溃吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "不会。stdout 和 stderr 的 BrokenPipe 已被容忍，下游提前关闭管道时进程安静退出，不会 panic。" }
+          },
+          {
+            "@type": "Question",
+            "name": "--min-size 和 --depth 会改变顶部摘要吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "不会。两者只裁剪 JSON 的 tree 内容，根节点始终保留为对象；total_files、total_dirs、total_bytes 仍是整次扫描的结果。" }
+          },
+          {
+            "@type": "Question",
+            "name": "可以在 cron 或计划任务里运行吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "可以。tessera-cli 无窗口、无交互，退出码可用于判断成功与否；建议显式指定 --threads 以避免与在线业务争抢 IO。" }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+<a class="skip" href="#main"><span class="zh">跳到正文</span><span class="en">Skip to content</span></a>
+
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="Tessera 首页">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="8" y="8" width="23" height="18" rx="4.2" fill="#4f8cff"/>
+        <rect x="35" y="8" width="21" height="18" rx="4.2" fill="#2fb3a6"/>
+        <rect x="18" y="30" width="28" height="26" rx="4.2" fill="#ffc24b"/>
+      </svg>
+      <span>Tess<em>era</em></span>
+    </a>
+    <nav aria-label="站点导航">
+      <a href="/"><span class="zh">首页</span><span class="en">Home</span></a>
+      <a href="/guide/"><span class="zh">指南</span><span class="en">Guide</span></a>
+      <a href="/cli/" aria-current="page">CLI</a>
+      <a href="/#download"><span class="zh">下载</span><span class="en">Download</span></a>
+    </nav>
+    <button class="toggle" id="langToggle" type="button" aria-label="Switch to English">EN</button>
+    <button class="toggle" id="themeToggle" type="button" aria-label="切换深浅色">◐</button>
+  </div>
+</header>
+
+<main id="main">
+  <nav class="crumbs" aria-label="面包屑">
+    <ol>
+      <li><a href="/">Tessera</a></li>
+      <li aria-current="page"><span class="zh">CLI 用法</span><span class="en">CLI reference</span></li>
+    </ol>
+  </nav>
+
+  <article>
+    <h1>
+      <span class="zh">命令行扫描：<br>一条命令产出一份报告</span>
+      <span class="en">Scan from the terminal:<br>one command, one report</span>
+    </h1>
+    <p class="lede">
+      <span class="zh"><code>tessera-cli</code> 是无窗口入口：适合 SSH、定时任务和流水线。扫描本地目录，把结果写成文本、JSON、CSV、单文件 HTML 或快照，不需要图形环境。</span>
+      <span class="en"><code>tessera-cli</code> is the headless entry point for SSH, scheduled jobs and pipelines. Scan a local folder and write text, JSON, CSV, self-contained HTML or a snapshot — no graphical environment required.</span>
+    </p>
+    <p class="meta-line"><span class="zh">更新于 2026-12-10 · 适用 0.4.4</span><span class="en">Updated 2026-12-10 · applies to 0.4.4</span></p>
+
+    <nav class="toc" aria-label="本页目录">
+      <b><span class="zh">本页目录</span><span class="en">On this page</span></b>
+      <ol>
+        <li><a href="#quick"><span class="zh">最快的一次扫描</span><span class="en">The shortest scan</span></a></li>
+        <li><a href="#options"><span class="zh">参数与默认值</span><span class="en">Options and defaults</span></a></li>
+        <li><a href="#export"><span class="zh">导出格式与口径</span><span class="en">Formats and scope</span></a></li>
+        <li><a href="#exit"><span class="zh">退出码与管道</span><span class="en">Exit codes and pipes</span></a></li>
+        <li><a href="#recipes"><span class="zh">脚本示例</span><span class="en">Recipes</span></a></li>
+        <li><a href="#faq"><span class="zh">常见问题</span><span class="en">FAQ</span></a></li>
+      </ol>
+    </nav>
+
+    <section id="quick">
+      <h2><span class="zh">最快的一次扫描</span><span class="en">The shortest scan</span></h2>
+      <pre><code># scan a folder and print a Top-N report
+tessera-cli scan /var/log
+
+# also write a full JSON tree and a single-file HTML report
+tessera-cli scan /var/log --json report.json --html report.html</code></pre>
+      <p><span class="zh">进度写到 stderr，报告写到 stdout，因此可以直接把 stdout 重定向或接管道，而不污染导出内容。</span><span class="en">Progress goes to stderr and the report to stdout, so stdout can be redirected or piped without polluting the report.</span></p>
+      <div class="note">
+        <span class="zh">Windows 上请用 <code>tessera-cli.exe</code>。GUI 版 <code>tessera.exe</code> 是窗口子系统程序，它的 <code>scan</code> 子命令不会向终端输出可用内容。</span>
+        <span class="en">On Windows use <code>tessera-cli.exe</code>. The GUI binary <code>tessera.exe</code> is a window-subsystem program; its <code>scan</code> subcommand prints nothing useful to a terminal.</span>
+      </div>
+    </section>
+
+    <section id="options">
+      <h2><span class="zh">参数与默认值</span><span class="en">Options and defaults</span></h2>
+      <table>
+        <caption><span class="zh">以 <code>tessera-cli --help</code> 输出为准；未知选项或缺值以退出码 2 失败。</span><span class="en">Matches <code>tessera-cli --help</code>; unknown options or missing values exit with code 2.</span></caption>
+        <thead>
+          <tr><th><span class="zh">参数</span><span class="en">Option</span></th><th><span class="zh">作用</span><span class="en">Effect</span></th><th><span class="zh">默认</span><span class="en">Default</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>scan &lt;PATH&gt;</code></td><td><span class="zh">无窗口扫描目录或单个文件</span><span class="en">Headless scan of a folder or a single file</span></td><td><span class="zh">必填</span><span class="en">required</span></td></tr>
+          <tr><td><code>--json &lt;FILE&gt;</code></td><td><span class="zh">写出完整树 JSON</span><span class="en">Write the full tree as JSON</span></td><td><span class="zh">不写</span><span class="en">off</span></td></tr>
+          <tr><td><code>--csv &lt;FILE&gt;</code></td><td><span class="zh">一行一个文件，最大优先</span><span class="en">One file per row, largest first</span></td><td><span class="zh">不写</span><span class="en">off</span></td></tr>
+          <tr><td><code>--html &lt;FILE&gt;</code></td><td><span class="zh">单文件 HTML 树图报告</span><span class="en">Self-contained HTML treemap report</span></td><td><span class="zh">不写</span><span class="en">off</span></td></tr>
+          <tr><td><code>--snapshot &lt;FILE&gt;</code></td><td><span class="zh">保存快照，供 GUI 直接打开</span><span class="en">Save a snapshot for the GUI</span></td><td><span class="zh">不写</span><span class="en">off</span></td></tr>
+          <tr><td><code>--top &lt;N&gt;</code></td><td><span class="zh">终端报告条数</span><span class="en">Entries in the terminal report</span></td><td><code>20</code></td></tr>
+          <tr><td><code>--min-size &lt;SIZE&gt;</code></td><td><span class="zh">裁剪 JSON 树，例如 <code>1mb</code></span><span class="en">Trim the JSON tree, e.g. <code>1mb</code></span></td><td><span class="zh">不裁剪</span><span class="en">off</span></td></tr>
+          <tr><td><code>--depth &lt;N&gt;</code></td><td><span class="zh">限制 JSON 树深度</span><span class="en">Limit JSON tree depth</span></td><td><span class="zh">不限</span><span class="en">unlimited</span></td></tr>
+          <tr><td><code>--csv-limit &lt;N&gt;</code></td><td><span class="zh">只导出最大 N 个文件，<code>0</code> 为全部</span><span class="en">Export only the N largest files; <code>0</code> means all</span></td><td><span class="zh">全部</span><span class="en">all</span></td></tr>
+          <tr><td><code>--threads &lt;N&gt;</code></td><td><span class="zh">扫描线程数，<code>0</code> 为逻辑 CPU 数（封顶 64）</span><span class="en">Scanner threads; <code>0</code> uses logical CPUs, capped at 64</span></td><td><code>0</code></td></tr>
+          <tr><td><code>--skip-hidden</code></td><td><span class="zh">跳过点开头条目</span><span class="en">Skip dot-prefixed entries</span></td><td><span class="zh">关闭</span><span class="en">off</span></td></tr>
+          <tr><td><code>--streams</code></td><td><span class="zh">统计 NTFS 备用数据流（更慢）</span><span class="en">Count NTFS alternate data streams (slower)</span></td><td><span class="zh">关闭</span><span class="en">off</span></td></tr>
+          <tr><td><code>--one-file-system</code></td><td><span class="zh">不跨文件系统；Windows 上无效果</span><span class="en">Do not cross filesystems; no-op on Windows</span></td><td><span class="zh">关闭</span><span class="en">off</span></td></tr>
+        </tbody>
+      </table>
+      <p><span class="zh">GUI 的 <code>--views N</code> 与 <code>--shot FILE</code> 不属于 CLI 扫描参数：前者控制打开几个视图，后者只用于生成截图。</span><span class="en">The GUI flags <code>--views N</code> and <code>--shot FILE</code> are not scan options: the first sets the pane count, the second only renders a screenshot.</span></p>
+    </section>
+
+    <section id="export">
+      <h2><span class="zh">导出格式与口径</span><span class="en">Formats and scope</span></h2>
+      <div class="grid">
+        <div class="card">
+          <h3>JSON</h3>
+          <p><span class="zh">含 <code>tool</code>、<code>version</code>、<code>root</code>、<code>scanned_at</code>、<code>elapsed_ms</code>、<code>cancelled</code>、<code>permission_errors</code>、<code>skipped_symlinks</code>、<code>ads_*</code> 与 <code>total_*</code> 摘要，以及节点树。严格可被 JSON 解析器读取。</span><span class="en">Includes <code>tool</code>, <code>version</code>, <code>root</code>, <code>scanned_at</code>, <code>elapsed_ms</code>, <code>cancelled</code>, <code>permission_errors</code>, <code>skipped_symlinks</code>, <code>ads_*</code> and <code>total_*</code> plus the node tree. Always valid for a strict JSON parser.</span></p>
+        </div>
+        <div class="card">
+          <h3>CSV</h3>
+          <p><span class="zh">一行一个文件，9 列；对以 <code>= + - @</code> 开头的名称做公式注入转义，Excel 打开不会执行公式。</span><span class="en">One row per file, nine columns; names starting with <code>= + - @</code> are escaped against spreadsheet formula injection.</span></p>
+        </div>
+        <div class="card">
+          <h3>HTML</h3>
+          <p><span class="zh">单文件、内嵌 CSS 与 SVG，无脚本、无外链；最多 3,500 个矩形，名称已转义。报告语言固定为中文。</span><span class="en">Single file with inline CSS and SVG, no scripts or external links, up to 3,500 rectangles, escaped names. The report text is Chinese.</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="zh">快照</span><span class="en">Snapshot</span></h3>
+          <p><span class="zh">魔数 <code>TSC1</code>，保存树结构与摘要；只存数据，不存标签和界面状态。GUI 打开后需重新扫描才能拿到最新数据。</span><span class="en">Magic <code>TSC1</code>, storing tree and summary only — no tags or UI state. Rescan in the GUI for fresh numbers.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="exit">
+      <h2><span class="zh">退出码与管道</span><span class="en">Exit codes and pipes</span></h2>
+      <table>
+        <thead>
+          <tr><th><span class="zh">退出码</span><span class="en">Code</span></th><th><span class="zh">含义</span><span class="en">Meaning</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>0</code></td><td><span class="zh">扫描与导出成功</span><span class="en">Scan and exports succeeded</span></td></tr>
+          <tr><td><code>1</code></td><td><span class="zh">路径不存在、扫描失败或写文件失败</span><span class="en">Missing path, scan failure or write failure</span></td></tr>
+          <tr><td><code>2</code></td><td><span class="zh">参数错误：未知选项、缺值、非数字</span><span class="en">Argument error: unknown option, missing value, not a number</span></td></tr>
+        </tbody>
+      </table>
+      <p><span class="zh">把输出接给 <code>head</code> 等提前关闭管道的命令不会 panic：BrokenPipe 被容忍，进程按正常路径退出。当前没有 Ctrl-C 优雅取消，终端中断按系统默认终止。</span><span class="en">Piping into <code>head</code> or another early-closing consumer does not panic: BrokenPipe is tolerated and the process exits cleanly. There is no graceful Ctrl-C handler yet; an interrupt terminates at the OS level.</span></p>
+    </section>
+
+    <section id="recipes">
+      <h2><span class="zh">脚本示例</span><span class="en">Recipes</span></h2>
+      <h3><span class="zh">每日巡检并保留 JSON</span><span class="en">Daily audit with a JSON archive</span></h3>
+      <pre><code>#!/bin/sh
+set -eu
+STAMP=$(date +%Y%m%d)
+tessera-cli scan /srv \
+  --json "/var/log/tessera-$STAMP.json" \
+  --top 10 --threads 4 &gt; "/var/log/tessera-$STAMP.txt"</code></pre>
+      <h3><span class="zh">只看大于 1 GB 的文件清单</span><span class="en">List files above 1 GB</span></h3>
+      <pre><code>tessera-cli scan /data --csv big.csv --csv-limit 200 --min-size 1gb</code></pre>
+      <h3><span class="zh">Windows 计划任务</span><span class="en">Windows Task Scheduler</span></h3>
+      <pre><code>tessera-cli.exe scan "D:\" --json "D:\reports\disk.json" --threads 2</code></pre>
+      <p><span class="zh">大目录上建议显式设置 <code>--threads</code>，避免与在线业务争抢 IO；<code>--streams</code> 会额外枚举每个文件的命名流，只在需要时开启。</span><span class="en">On busy servers set <code>--threads</code> explicitly to avoid IO contention; <code>--streams</code> enumerates named streams per file and should stay off unless needed.</span></p>
+    </section>
+
+    <section id="faq">
+      <h2><span class="zh">常见问题</span><span class="en">Frequently asked questions</span></h2>
+      <div class="faq">
+        <details>
+          <summary><span class="zh">tessera 和 tessera-cli 有什么区别？</span><span class="en">What is the difference between tessera and tessera-cli?</span></summary>
+          <p><span class="zh">tessera 是 GUI 子系统程序，双击打开窗口；tessera-cli 是控制台程序，scan 子命令输出报告并写文件。自动化请始终用 tessera-cli。</span><span class="en">tessera is a window-subsystem GUI; tessera-cli is the console program whose scan subcommand prints a report and writes files. Always automate with tessera-cli.</span></p>
+        </details>
+        <details>
+          <summary><span class="zh">退出码分别代表什么？</span><span class="en">What do the exit codes mean?</span></summary>
+          <p><span class="zh">0 成功；1 路径、扫描或写文件错误；2 参数错误，例如未知选项或缺值。</span><span class="en">0 success; 1 path, scan or write failure; 2 argument error such as an unknown option or missing value.</span></p>
+        </details>
+        <details>
+          <summary><span class="zh">输出接到 head 会崩溃吗？</span><span class="en">Does piping to head crash it?</span></summary>
+          <p><span class="zh">不会。BrokenPipe 已容忍，下游提前关闭时安静退出，不 panic。</span><span class="en">No. BrokenPipe is tolerated and the process exits quietly without panicking.</span></p>
+        </details>
+        <details>
+          <summary><span class="zh">--min-size 会改变顶部摘要吗？</span><span class="en">Does --min-size change the summary?</span></summary>
+          <p><span class="zh">不会。它只裁剪 JSON 的 tree，根节点始终是对象；total_* 仍是整次扫描结果。</span><span class="en">No. It only trims the JSON tree while the root stays an object; total_* still describe the full scan.</span></p>
+        </details>
+        <details>
+          <summary><span class="zh">可以在 cron 或计划任务里运行吗？</span><span class="en">Can it run under cron?</span></summary>
+          <p><span class="zh">可以。无窗口、无交互，退出码可用于判断成败；建议显式指定 --threads。</span><span class="en">Yes. It is headless and non-interactive, and exit codes signal success; pass --threads explicitly.</span></p>
+        </details>
+      </div>
+    </section>
+
+    <div class="next">
+      <h2><span class="zh">下一步</span><span class="en">Next steps</span></h2>
+      <p><span class="zh">需要理解树图与过滤的含义，读使用指南；想直接下载，回首页。</span><span class="en">To understand treemap area and filters, read the guide; to download, head back to the overview.</span></p>
+      <div class="next-links">
+        <a class="btn btn-primary" href="/#download"><span class="zh">下载 Tessera</span><span class="en">Download Tessera</span></a>
+        <a class="btn" href="/guide/"><span class="zh">使用指南</span><span class="en">Usage guide</span></a>
+        <a class="btn" href="https://github.com/sutchan/tessera-disk-analyzer" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </article>
+</main>
+
+<footer>
+  <div class="foot">
+    <span>© 2026 Tessera · MIT</span>
+    <nav aria-label="页脚导航">
+      <a href="/"><span class="zh">首页</span><span class="en">Home</span></a>
+      <a href="/guide/"><span class="zh">指南</span><span class="en">Guide</span></a>
+      <a href="/cli/">CLI</a>
+      <a href="/llms.txt">llms.txt</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var LANG_KEY = 'tessera-lang';
+    var THEME_KEY = 'tessera-theme';
+    var langToggle = document.getElementById('langToggle');
+    var themeToggle = document.getElementById('themeToggle');
+
+    var META = {
+      zh: {
+        title: 'tessera-cli 用法：命令行扫描磁盘并导出报告 — Tessera',
+        description: 'tessera-cli 命令参考：scan 子命令、--json/--csv/--html/--snapshot 导出、--min-size、--depth、--threads、--streams、--csv-limit 参数、退出码与 SSH 定时任务示例。',
+        ogTitle: 'tessera-cli 用法：命令行扫描磁盘并导出报告 — Tessera',
+        ogDescription: '无窗口扫描、导出 JSON/CSV/HTML 与快照，适合 SSH、定时任务和流水线。含全部参数、退出码与示例。'
+      },
+      en: {
+        title: 'tessera-cli reference: scan disks and export reports — Tessera',
+        description: 'Command line reference for tessera-cli: the scan subcommand, --json/--csv/--html/--snapshot exports, --min-size, --depth, --threads, --streams, --csv-limit, exit codes and cron examples.',
+        ogTitle: 'tessera-cli reference: scan disks and export reports — Tessera',
+        ogDescription: 'Headless scans that write JSON, CSV, HTML or snapshots for SSH, scheduled jobs and pipelines.'
+      }
+    };
+
+    function stored(key) {
+      try { return localStorage.getItem(key); } catch (err) { return null; }
+    }
+
+    function metaEl(selector) { return document.querySelector(selector); }
+
+    function applyMeta(lang) {
+      var pack = META[lang] || META.zh;
+      document.title = pack.title;
+      var desc = metaEl('meta[name="description"]');
+      if (desc) desc.setAttribute('content', pack.description);
+      var ogTitle = metaEl('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute('content', pack.ogTitle);
+      var ogDesc = metaEl('meta[property="og:description"]');
+      if (ogDesc) ogDesc.setAttribute('content', pack.ogDescription);
+      var twTitle = metaEl('meta[name="twitter:title"]');
+      if (twTitle) twTitle.setAttribute('content', pack.ogTitle);
+      var twDesc = metaEl('meta[name="twitter:description"]');
+      if (twDesc) twDesc.setAttribute('content', pack.ogDescription);
+    }
+
+    function setLang(lang, persist) {
+      lang = lang === 'en' ? 'en' : 'zh';
+      root.lang = lang === 'en' ? 'en' : 'zh-CN';
+      root.dataset.lang = lang;
+      applyMeta(lang);
+      langToggle.textContent = lang === 'en' ? '中文' : 'EN';
+      langToggle.setAttribute('aria-label', lang === 'en' ? 'Switch to Chinese' : 'Switch to English');
+      if (persist) {
+        try { localStorage.setItem(LANG_KEY, lang); } catch (err) { /* private mode */ }
+        try {
+          var url = new URL(window.location.href);
+          if (lang === 'en') url.searchParams.set('lang', 'en');
+          else url.searchParams.delete('lang');
+          history.replaceState(null, '', url.pathname + url.search + url.hash);
+        } catch (err) { /* file:// */ }
+      }
+    }
+
+    function setTheme(theme, persist) {
+      root.dataset.theme = theme === 'light' ? 'light' : 'dark';
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'light' ? '#f5f7f1' : '#080b0a');
+      themeToggle.setAttribute('aria-label', theme === 'light' ? '切换到深色' : '切换到浅色');
+      if (persist) {
+        try { localStorage.setItem(THEME_KEY, theme); } catch (err) { /* private mode */ }
+      }
+    }
+
+    var params = new URLSearchParams(window.location.search);
+    var langParam = params.get('lang');
+    var lang = langParam === 'en' || langParam === 'zh' ? langParam : (stored(LANG_KEY) || ((navigator.language || 'zh').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en'));
+    setLang(lang, false);
+
+    var theme = stored(THEME_KEY) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    setTheme(theme, false);
+
+    langToggle.addEventListener('click', function () {
+      setLang(root.dataset.lang === 'en' ? 'zh' : 'en', true);
+    });
+    themeToggle.addEventListener('click', function () {
+      setTheme(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+    });
+  })();
+</script>
+</body>
+</html>

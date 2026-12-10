@@ -1,6 +1,6 @@
 # Tessera 文档索引
 
-> 中文文档为主；英文产品说明见 [README.en.md](README.en.md)。最后更新：2026-12-08。
+> 中文文档为主；英文产品说明见 [README.en.md](README.en.md)。最后更新：2026-12-10。
 
 ## 产品与决策
 
@@ -8,6 +8,7 @@
 - [English README](README.en.md)：英文产品说明与构建/使用入口。
 - [品牌资产](brand.md)：标志概念、色板、图标尺寸、文件清单与使用规则。
 - [仓库 SEO / GEO](repository-seo.md)：GitHub 页面元数据、README/Wiki/Release 规范、优化前后指标与评估方法。
+- [展示站 SEO / GEO](site-seo-geo.md)：逐页元数据矩阵、URL 与标题层级、内链图、结构化数据、关键词地图、性能/可访问性预算与审计校验。
 - [Wiki 源文件](wiki/README.md)：GitHub Wiki 页面源文件、首帖发布流程与维护规则。
 - [可行性分析](feasibility.md)：技术/功能/性能/跨平台判断、基准数据、风险登记、投产门槛。
 
@@ -24,7 +25,7 @@
 - [任务清单](tasks.md)：唯一未完成任务来源。
 - [已完成任务](tasks-done.md)：历史交付、验证与提交记录。
 - [CHANGELOG](../CHANGELOG.md)：版本变更记录。
-- [展示页说明](../site/README.md)：`site/` 静态页的构建、部署与中英文切换。
+- [展示页说明](../site/README.md)：`site/` 四份静态页的构建、部署、中英文切换与 SEO 入口。
 
 ## 阅读建议
 

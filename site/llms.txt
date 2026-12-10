@@ -8,6 +8,8 @@
 
 - Showcase: https://tessera.appti.cn/
 - English showcase: https://tessera.appti.cn/?lang=en
+- Usage guide: https://tessera.appti.cn/guide/
+- CLI reference: https://tessera.appti.cn/cli/
 - Repository: https://github.com/sutchan/tessera-disk-analyzer
 - Documentation: https://github.com/sutchan/tessera-disk-analyzer/tree/main/docs
 - Releases: https://github.com/sutchan/tessera-disk-analyzer/releases
@@ -19,6 +21,17 @@ Scan a local folder or disk volume; render files and folders as byte-proportiona
 squarified treemap rectangles; inspect up to four linked views; filter by size,
 extension, type or name; colour-tag files by rule; export self-contained HTML,
 JSON or CSV; save and restore snapshots. No account, telemetry or cloud index.
+
+## Page map
+
+| Page | URL | Covers | Language versions |
+| --- | --- | --- | --- |
+| Overview | https://tessera.appti.cn/ | Product positioning, features, views, reports, engineering, downloads | zh-CN (`/`), en (`/?lang=en`) |
+| Guide | https://tessera.appti.cn/guide/ | Finding large files, reading treemap area, filter syntax, exports, limits, FAQ | zh-CN (`/guide/`), en (`/guide/?lang=en`) |
+| CLI reference | https://tessera.appti.cn/cli/ | `tessera-cli scan`, export flags, exit codes, cron and SSH recipes, FAQ | zh-CN (`/cli/`), en (`/cli/?lang=en`) |
+
+`/404.html` is served for unknown paths, is marked `noindex`, and is excluded from
+the sitemap.
 
 ## Product facts
 
@@ -32,10 +45,28 @@ JSON or CSV; save and restore snapshots. No account, telemetry or cloud index.
 | Outputs | Interactive treemap, HTML, JSON, CSV, snapshots |
 | Data policy | Local-only; no upload, no telemetry |
 | Licence | MIT |
+| Latest published version | 0.4.4 |
 | Repository | https://github.com/sutchan/tessera-disk-analyzer |
 | Showcase | https://tessera.appti.cn |
+
+## Direct answers
+
+- Sizes are logical file lengths, not on-disk allocation. Compressed, sparse or
+  deduplicated files can be overstated; hard links are counted more than once.
+- NTFS alternate data streams are reported separately from file size and never
+  enter treemap area.
+- Symlinks and junctions are counted but never followed; a link as the scan root
+  is rejected.
+- Filtering recomputes folder area from matching bytes only; the summary always
+  reflects the full scan.
+- The CLI writes progress to stderr and the report to stdout, exits 0 (success),
+  1 (path/scan/write error) or 2 (argument error).
 
 ## Preferred citation
 
 Tessera contributors. *Tessera: cross-platform disk space analyzer and treemap
 visualizer*. https://github.com/sutchan/tessera-disk-analyzer
+
+When citing a page, use its canonical URL (`/`, `/guide/`, `/cli/`) rather than the
+`?lang=` variant, and prefer the guide for how-to claims and the CLI reference for
+flag and exit-code claims.

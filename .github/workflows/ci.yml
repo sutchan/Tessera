@@ -70,6 +70,26 @@ jobs:
       - name: Release build
         run: cargo build --release
 
+  site:
+    name: site seo/geo
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Audit page metadata and crawl surfaces
+        run: python3 scripts/site_seo_audit.py --json site-seo-report.json --strict
+
+      - name: Compare with the stored baseline
+        if: always()
+        run: python3 scripts/site_seo_audit.py --json site-seo-report.json --baseline docs/site-seo-baseline.json
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: site-seo-report
+          path: site-seo-report.json
+
   msrv:
     name: msrv (Rust 1.95)
     runs-on: ubuntu-latest

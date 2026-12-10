@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>磁盘空间分析指南：找出大文件与占用目录 — Tessera</title>
+  <meta name="description" content="Tessera 使用指南：用树图找出占满磁盘的大文件与目录，读懂面积、颜色与深度，写过滤表达式，导出 HTML/JSON/CSV 报告，并避开常见的容量误判。">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <meta name="theme-color" content="#080b0a">
+  <link rel="canonical" href="https://tessera.appti.cn/guide/">
+  <link rel="alternate" hreflang="zh-CN" href="https://tessera.appti.cn/guide/">
+  <link rel="alternate" hreflang="en" href="https://tessera.appti.cn/guide/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://tessera.appti.cn/guide/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tessera">
+  <meta property="og:url" content="https://tessera.appti.cn/guide/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="磁盘空间分析指南：找出大文件与占用目录 — Tessera">
+  <meta property="og:description" content="从一次扫描到一份可转发的报告：读懂树图面积、写过滤表达式、导出 HTML/JSON/CSV，并知道数字的边界。">
+  <meta property="og:image" content="https://tessera.appti.cn/assets/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Tessera treemap interface showing disk usage by folder">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="磁盘空间分析指南 — Tessera">
+  <meta name="twitter:description" content="用树图找出占满磁盘的大文件与目录，写过滤表达式，导出可直接发送的报告。">
+  <meta name="twitter:image" content="https://tessera.appti.cn/assets/social-preview.png">
+  <meta name="twitter:image:alt" content="Tessera treemap interface showing disk usage by folder">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/pages.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Tessera", "item": "https://tessera.appti.cn/" },
+          { "@type": "ListItem", "position": 2, "name": "磁盘空间分析指南", "item": "https://tessera.appti.cn/guide/" }
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "name": "如何用 Tessera 找出占满磁盘的文件和目录",
+        "description": "扫描一个目录或磁盘卷，在树图中按面积判断占用，使用过滤与最大文件列表定位目标，并导出可转发的报告。",
+        "totalTime": "PT5M",
+        "tool": [{ "@type": "HowToTool", "name": "Tessera (Windows, macOS, Linux)" }],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "选择目标",
+            "text": "启动 Tessera，选择磁盘卷或把文件夹拖进窗口；也可以直接 tessera <路径>。"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "等待扫描完成",
+            "text": "扫描只读取目录项和元数据，不读取文件内容；完成后状态栏给出总大小、文件数与文件夹数。"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "按面积定位",
+            "text": "矩形面积与真实字节成正比。双击放大的目录继续下钻，或点击右侧内容列表中的子项。"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 4,
+            "name": "过滤与核对",
+            "text": "用 >10mb、*.mp4、type:video、name:cache 等条件收窄视图；过滤后面积按命中字节重新计算。"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 5,
+            "name": "导出报告",
+            "text": "在导出菜单选择 HTML、JSON、CSV 或快照；HTML 报告是单文件，双击即可查看。"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Tessera 会把文件上传到云端吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "不会。Tessera 只在本机读取目录项和元数据，没有账号、遥测或云端索引；导出的报告也只写到本地路径。" }
+          },
+          {
+            "@type": "Question",
+            "name": "为什么 Tessera 显示的大小和资源管理器不完全一样？",
+            "acceptedAnswer": { "@type": "Answer", "text": "Tessera 统计的是文件逻辑长度。压缩、稀疏、去重文件可能小于实际占用，硬链接会重复计入；NTFS 备用数据流单独统计，不计入文件本体大小。" }
+          },
+          {
+            "@type": "Question",
+            "name": "扫描一个很大的磁盘要多久？",
+            "acceptedAnswer": { "@type": "Answer", "text": "取决于文件数量和磁盘速度。本机基线是约 40 万文件、146 秒；SSD 上通常更快。扫描期间界面保持可操作，可随时停止并保留部分结果。" }
+          },
+          {
+            "@type": "Question",
+            "name": "可以直接在服务器上用吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "可以。tessera-cli 是无窗口入口，通过 SSH 运行并输出文本、JSON、CSV 或 HTML 报告，不需要图形环境。" }
+          },
+          {
+            "@type": "Question",
+            "name": "过滤会改变统计结果吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "过滤只改变显示口径：树图面积按命中字节重算，顶部摘要仍是完整扫描结果；导出的 HTML 应用当前过滤，JSON 只继承大小下限，CSV 始终导出完整文件列表。" }
+          },
+          {
+            "@type": "Question",
+            "name": "支持哪些平台和安装方式？",
+            "acceptedAnswer": { "@type": "Answer", "text": "提供 Windows x64、macOS arm64 与 Linux x64 的免安装压缩包；也可以从源码用 Rust 1.95 及以上构建。当前不提供 MSI、DMG 或 DEB 安装包。" }
+          },
+          {
+            "@type": "Question",
+            "name": "会跟随符号链接吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "不会。符号链接和 Windows junction 只计数、不跟随，避免环和重复统计；扫描根本身是链接时会拒绝启动。" }
+          },
+          {
+            "@type": "Question",
+            "name": "Tessera 是免费的吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "是。Tessera 使用 MIT 许可证开源，可免费用于个人和商业场景，没有付费版或功能锁。" }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+<a class="skip" href="#main"><span class="zh">跳到正文</span><span class="en">Skip to content</span></a>
+
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="Tessera 首页">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="8" y="8" width="23" height="18" rx="4.2" fill="#4f8cff"/>
+        <rect x="35" y="8" width="21" height="18" rx="4.2" fill="#2fb3a6"/>
+        <rect x="18" y="30" width="28" height="26" rx="4.2" fill="#ffc24b"/>
+      </svg>
+      <span>Tess<em>era</em></span>
+    </a>
+    <nav aria-label="站点导航">
+      <a href="/"><span class="zh">首页</span><span class="en">Home</span></a>
+      <a href="/guide/" aria-current="page"><span class="zh">指南</span><span class="en">Guide</span></a>
+      <a href="/cli/">CLI</a>
+      <a href="/#download"><span class="zh">下载</span><span class="en">Download</span></a>
+    </nav>
+    <button class="toggle" id="langToggle" type="button" aria-label="Switch to English">EN</button>
+    <button class="toggle" id="themeToggle" type="button" aria-label="切换深浅色">◐</button>
+  </div>
+</header>
+
+<main id="main">
+  <nav class="crumbs" aria-label="面包屑">
+    <ol>
+      <li><a href="/">Tessera</a></li>
+      <li aria-current="page"><span class="zh">磁盘空间分析指南</span><span class="en">Disk space analysis guide</span></li>
+    </ol>
+  </nav>
+
+  <article>
+    <h1>
+      <span class="zh">磁盘空间去哪了：<br>一份可执行的排查指南</span>
+      <span class="en">Where did the disk space go?<br>A practical investigation guide</span>
+    </h1>
+    <p class="lede">
+      <span class="zh">从一次扫描开始，把“空间不够”拆成可以验证的问题：谁占得多、增长在哪、哪些能删。下面是用 Tessera 完成这件事的完整路径，以及数字本身的边界。</span>
+      <span class="en">Start with one scan and turn “the disk is full” into verifiable questions: what is large, where it grew, and what is safe to remove. This is the full path with Tessera, including the limits of the numbers.</span>
+    </p>
+    <p class="meta-line"><span class="zh">更新于 2026-12-10 · 适用 0.4.4</span><span class="en">Updated 2026-12-10 · applies to 0.4.4</span></p>
+
+    <nav class="toc" aria-label="本页目录">
+      <b><span class="zh">本页目录</span><span class="en">On this page</span></b>
+      <ol>
+        <li><a href="#answer"><span class="zh">先给结论</span><span class="en">The short answer</span></a></li>
+        <li><a href="#quickstart"><span class="zh">五分钟上手</span><span class="en">Five-minute setup</span></a></li>
+        <li><a href="#read"><span class="zh">怎么读一张树图</span><span class="en">Reading the treemap</span></a></li>
+        <li><a href="#find"><span class="zh">找大文件的四种方法</span><span class="en">Four ways to find large files</span></a></li>
+        <li><a href="#filter"><span class="zh">过滤表达式速查</span><span class="en">Filter cheat sheet</span></a></li>
+        <li><a href="#export"><span class="zh">把结果发给别人</span><span class="en">Share the result</span></a></li>
+        <li><a href="#limits"><span class="zh">数字的边界</span><span class="en">Where the numbers stop</span></a></li>
+        <li><a href="#faq"><span class="zh">常见问题</span><span class="en">FAQ</span></a></li>
+      </ol>
+    </nav>
+
+    <section id="answer">
+      <h2><span class="zh">先给结论</span><span class="en">The short answer</span></h2>
+      <div class="grid">
+        <div class="card">
+          <h3><span class="zh">C 盘突然满了</span><span class="en">The system drive filled up</span></h3>
+          <p><span class="zh">先扫系统盘根目录，看面积最大的三个目录；再逐个下钻到 <code>Windows</code>、用户目录与缓存目录。优先处理可重建的缓存，而不是系统文件。</span><span class="en">Scan the system drive root, read the three largest tiles, then drill into <code>Windows</code>, your user folder and caches. Remove rebuildable caches first, never system files.</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="zh">只想找最大的文件</span><span class="en">Just find the biggest files</span></h3>
+          <p><span class="zh">扫描后用右侧“最大文件”列表，或过滤 <code>&gt;500mb</code>。列表按字节排序，不依赖树图面积，适合快速清理。</span><span class="en">After a scan use the largest-files list, or filter <code>&gt;500mb</code>. It is sorted by bytes, not by tile area, which makes cleanup fast.</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="zh">要把现场发给同事</span><span class="en">Hand the evidence to a colleague</span></h3>
+          <p><span class="zh">导出单文件 HTML 报告：内嵌树图、图例和最大文件表，双击即可查看，不需要装 Tessera，也不会加载外部资源。</span><span class="en">Export the single-file HTML report: embedded treemap, legend and largest-file table. It opens offline, needs no install and loads no external assets.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <h2><span class="zh">五分钟上手</span><span class="en">Five-minute setup</span></h2>
+      <div class="step">
+        <b>STEP 01</b>
+        <h3><span class="zh">拿到程序</span><span class="en">Get the binary</span></h3>
+        <p><span class="zh">从 <a href="/#download">下载区</a> 取对应平台的免安装包：Windows x64、macOS arm64 或 Linux x64。解压后直接运行，不写注册表、不需要管理员权限。</span><span class="en">Grab the portable archive for your platform from the <a href="/#download">download section</a>: Windows x64, macOS arm64 or Linux x64. Unzip and run; no registry writes and no admin rights.</span></p>
+      </div>
+      <div class="step">
+        <b>STEP 02</b>
+        <h3><span class="zh">选定一个范围</span><span class="en">Pick a scope</span></h3>
+        <p><span class="zh">点左上角的卷按钮切换磁盘，或把文件夹拖进窗口。范围越小，扫描越快；不确定时先扫整个卷，再逐层下钻。</span><span class="en">Use the volume chip to switch drives, or drag a folder into the window. Smaller scopes scan faster; when unsure, scan the whole volume and drill down.</span></p>
+        <pre><code>tessera "D:\Projects"        # open a specific folder
+tessera                       # no argument: open the home folder</code></pre>
+      </div>
+      <div class="step">
+        <b>STEP 03</b>
+        <h3><span class="zh">等状态栏给出总数</span><span class="en">Wait for the totals</span></h3>
+        <p><span class="zh">扫描只读目录项与元数据，不读文件内容。完成后状态栏显示总大小、文件数、文件夹数、耗时与无法读取的条目数；这些数字就是后续判断的基准。</span><span class="en">Scanning reads directory entries and metadata only, never file contents. The status bar then shows total size, file and folder counts, elapsed time and unreadable entries — the baseline for every later decision.</span></p>
+      </div>
+    </section>
+
+    <section id="read">
+      <h2><span class="zh">怎么读一张树图</span><span class="en">How to read the treemap</span></h2>
+      <p><span class="zh">Tessera 用 squarified treemap 把目录铺成矩形：<strong>面积严格等于字节数</strong>，不是按文件个数。颜色来自类别或你定义的标签规则，只影响识别，不影响面积。</span><span class="en">Tessera lays folders out with a squarified treemap: <strong>area is exactly proportional to bytes</strong>, not to file count. Colours come from file category or your tag rules; they aid recognition and never change area.</span></p>
+      <ul>
+        <li><span class="zh"><strong>大块优先：</strong>先看最大的一块，再看它内部最大的子块；绝大多数“空间去哪了”在前三层就能回答。</span><span class="en"><strong>Largest first:</strong> read the biggest tile, then its biggest child. Most “where did it go” questions are answered within three levels.</span></span></li>
+        <li><span class="zh"><strong>双击下钻：</strong>把某个目录放大为根，面包屑与 Back/Up 随时回到上层；F5 重新扫描当前范围。</span><span class="en"><strong>Drill with double-click:</strong> the folder becomes the root; breadcrumbs and Back/Up return, F5 rescans the current scope.</span></span></li>
+        <li><span class="zh"><strong>多视图对照：</strong>1 / 2 / 4 视图共享同一份扫描结果，可以一边看全盘、一边过滤某个扩展名。</span><span class="en"><strong>Compare views:</strong> 1 / 2 / 4 panes share one scan, so you can watch the whole volume while filtering an extension in another pane.</span></span></li>
+        <li><span class="zh"><strong>深度控制：</strong>层级太深会让小方块难以点击，适度降低深度更容易看清主要占用。</span><span class="en"><strong>Control depth:</strong> deep nesting produces tiny tiles; a lower depth keeps the main consumers readable and clickable.</span></span></li>
+      </ul>
+      <div class="note">
+        <span class="zh">面积为 0 的条目（空目录、0 字节文件）不会出现在树图里，但仍会出现在详情的内容列表中。这是刻意的：没有面积的东西不该占据视觉注意力。</span>
+        <span class="en">Zero-byte entries (empty folders, empty files) never appear as tiles but do appear in the details list. That is deliberate: things without area should not take visual attention.</span>
+      </div>
+    </section>
+
+    <section id="find">
+      <h2><span class="zh">找大文件的四种方法</span><span class="en">Four ways to find large files</span></h2>
+      <div class="grid">
+        <div class="card">
+          <h3><span class="zh">1. 树图下钻</span><span class="en">1. Drill the treemap</span></h3>
+          <p><span class="zh">适合“不知道在哪”的情况。每一层的最大块就是下一层要看的目录，直到文件成为矩形。</span><span class="en">Best when you do not know where to look. The largest tile at each level is the folder to open next, until files become the tiles.</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="zh">2. 内容列表</span><span class="en">2. Details list</span></h3>
+          <p><span class="zh">右侧按大小列出当前目录的直接子项，带占比；点击即选中，双击进入目录。空目录也会列出。</span><span class="en">The right panel lists direct children by size with percentages; click to select, double-click to enter. Empty folders are listed too.</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="zh">3. 最大文件列表</span><span class="en">3. Largest-files list</span></h3>
+          <p><span class="zh">跨整棵树取 Top-N，不受当前焦点限制。清理视频、安装包、镜像时最直接。</span><span class="en">Top-N across the whole tree, independent of the current focus. The fastest route for videos, installers and disk images.</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="zh">4. 过滤表达式</span><span class="en">4. Filter expressions</span></h3>
+          <p><span class="zh">把范围收窄到“大于 500 MB 的视频”或“名字含 cache 的目录”，面积随之重算。</span><span class="en">Narrow to “videos over 500 MB” or “folders named cache”; the treemap recomputes area from matches only.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="filter">
+      <h2><span class="zh">过滤表达式速查</span><span class="en">Filter syntax cheat sheet</span></h2>
+      <table>
+        <caption><span class="zh">多个条件按“与”组合；裸词等价于 name:词；大小写不敏感。</span><span class="en">Conditions combine with AND; a bare word means name:word; matching is case-insensitive.</span></caption>
+        <thead>
+          <tr><th><span class="zh">写法</span><span class="en">Expression</span></th><th><span class="zh">含义</span><span class="en">Meaning</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>&gt;10mb</code> / <code>&lt;1kb</code> / <code>&gt;=2mb</code></td><td><span class="zh">按大小筛选</span><span class="en">Filter by size</span></td></tr>
+          <tr><td><code>*.mp4</code> / <code>ext:png,jpg</code></td><td><span class="zh">按扩展名筛选</span><span class="en">Filter by extension</span></td></tr>
+          <tr><td><code>type:video,audio</code></td><td><span class="zh">按文件类别筛选</span><span class="en">Filter by file category</span></td></tr>
+          <tr><td><code>name:cache</code> / <code>"my folder"</code></td><td><span class="zh">按名称或引号短语筛选</span><span class="en">Filter by name or quoted phrase</span></td></tr>
+          <tr><td><code>dir</code> / <code>file</code></td><td><span class="zh">只看目录或只看文件</span><span class="en">Only directories or only files</span></td></tr>
+        </tbody>
+      </table>
+      <p><span class="zh">过滤后，目录面积只累计仍然命中的文件字节，所以不会出现“看起来很大、实际没有命中”的虚胖块。顶部摘要仍显示完整扫描结果，两者不一致是有意的。</span><span class="en">After filtering, a folder’s area only sums matching file bytes, so nothing looks large without matching content. The summary still shows the full scan; the difference is intentional.</span></p>
+    </section>
+
+    <section id="export">
+      <h2><span class="zh">把结果发给别人</span><span class="en">Share the result</span></h2>
+      <table>
+        <thead>
+          <tr><th><span class="zh">格式</span><span class="en">Format</span></th><th><span class="zh">适合</span><span class="en">Best for</span></th><th><span class="zh">口径</span><span class="en">Scope</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>HTML</td><td><span class="zh">发给同事、留档、贴进工单</span><span class="en">Colleagues, archives, tickets</span></td><td><span class="zh">单文件、内嵌 SVG，无脚本与外链</span><span class="en">Single file, inline SVG, no scripts or external links</span></td></tr>
+          <tr><td>JSON</td><td><span class="zh">二次分析、接监控或报表</span><span class="en">Further analysis, monitoring, reporting</span></td><td><span class="zh">完整树，可裁剪深度与最小大小</span><span class="en">Full tree, trimmable by depth and minimum size</span></td></tr>
+          <tr><td>CSV</td><td><span class="zh">Excel / 表格工具</span><span class="en">Excel and spreadsheets</span></td><td><span class="zh">一行一个文件，最大优先</span><span class="en">One file per row, largest first</span></td></tr>
+          <tr><td><span class="zh">快照</span><span class="en">Snapshot</span></td><td><span class="zh">下次直接打开，不必重扫</span><span class="en">Reopen later without rescanning</span></td><td><span class="zh">只保存树数据，不含标签与界面状态</span><span class="en">Tree data only, no tags or UI state</span></td></tr>
+        </tbody>
+      </table>
+      <p><span class="zh">需要脚本化时，用 <code>tessera-cli scan</code>：无窗口、可写 JSON/CSV/HTML/快照，适合 SSH 和定时任务。参数与退出码见 <a href="/cli/">CLI 用法</a>。</span><span class="en">For scripting use <code>tessera-cli scan</code>: headless, writes JSON/CSV/HTML/snapshots, fits SSH and scheduled jobs. See the <a href="/cli/">CLI reference</a> for options and exit codes.</span></p>
+    </section>
+
+    <section id="limits">
+      <h2><span class="zh">数字的边界</span><span class="en">Where the numbers stop</span></h2>
+      <p><span class="zh">一个可信的工具应该说明自己什么时候不准。以下限制是已知且刻意保留的：</span><span class="en">A trustworthy tool says when it is imprecise. These limits are known and intentional:</span></p>
+      <ul>
+        <li><span class="zh">大小是逻辑长度：压缩、稀疏、去重文件可能被高估；硬链接会重复计入。</span><span class="en">Sizes are logical lengths: compressed, sparse or deduplicated files may be overstated; hard links are counted more than once.</span></span></li>
+        <li><span class="zh">NTFS 备用数据流单独统计，不计入文件本体大小，也不进入树图面积。</span><span class="en">NTFS alternate data streams are reported separately and excluded from file size and tile area.</span></span></li>
+        <li><span class="zh">符号链接永不跟随，只计数；权限不足的目录计入错误数，不中断扫描。</span><span class="en">Symlinks are never followed, only counted; unreadable folders increment the error count without aborting.</span></span></li>
+        <li><span class="zh">非 UTF-8 文件名会被跳过并计错，因此总数可能略小于系统报告。</span><span class="en">Non-UTF-8 names are skipped and counted as errors, so totals can be slightly below system reports.</span></span></li>
+      </ul>
+    </section>
+
+    <section id="faq">
+      <h2><span class="zh">常见问题</span><span class="en">Frequently asked questions</span></h2>
+      <div class="faq">
+        <details>
+          <summary><span class="zh">Tessera 会把文件上传到云端吗？</span><span class="en">Does Tessera upload my files?</span></summary>
+          <p><span class="zh">不会。只在本机读取目录项和元数据，没有账号、遥测或云端索引；导出报告也只写到本地路径。</span><span class="en">No. It reads directory entries and metadata locally, with no account, telemetry or cloud index. Exports are written to local paths only.</span></p>
+        </details>
+        <details>
+          <summary><span class="zh">为什么和资源管理器显示的大小不一样？</span><span class="en">Why does the size differ from Explorer?</span></summary>
+          <p><span class="zh">Tessera 统计逻辑长度。压缩、稀疏、去重文件可能小于实际占用，硬链接会重复计入；ADS 单独统计。</span><span class="en">Tessera reports logical length. Compressed, sparse or deduplicated files can be smaller on disk, hard links are double counted, and ADS are separate.</span></p>
+        </details>
+        <details>
+          <summary><span class="zh">扫描一个很大的磁盘要多久？</span><span class="en">How long does a large disk take?</span></summary>
+          <p><span class="zh">取决于文件数量和磁盘速度。本机基线约 40 万文件、146 秒；SSD 通常更快。扫描期间界面可操作，可随时停止并保留部分结果。</span><span class="en">It depends on file count and disk speed. Our baseline is about 400k files in 146 seconds; SSDs are usually faster. The UI stays responsive and a stop keeps partial results.</span></p>
+        </details>
+        <details>
+          <summary><span class="zh">可以直接在服务器上用吗？</span><span class="en">Can I run it on a server?</span></summary>
+          <p><span class="zh">可以。tessera-cli 是无窗口入口，通过 SSH 运行，输出文本、JSON、CSV 或 HTML，不需要图形环境。</span><span class="en">Yes. tessera-cli is headless, runs over SSH, and writes text, JSON, CSV or HTML without a graphical environment.</span></p>
+        </details>
+        <details>
+          <summary><span class="zh">过滤会改变统计结果吗？</span><span class="en">Does filtering change the totals?</span></summary>
+          <p><span class="zh">过滤只改变显示口径：面积按命中字节重算，顶部摘要仍是完整扫描；HTML 应用当前过滤，JSON 只继承大小下限，CSV 导出完整列表。</span><span class="en">Filtering changes the view only: area recomputes from matches while the summary stays complete; HTML applies the filter, JSON inherits the size floor, CSV always exports everything.</span></p>
+        </details>
+        <details>
+          <summary><span class="zh">支持哪些平台和安装方式？</span><span class="en">Which platforms are supported?</span></summary>
+          <p><span class="zh">Windows x64、macOS arm64、Linux x64 的免安装压缩包，或从源码用 Rust 1.95+ 构建。当前不提供 MSI、DMG 或 DEB。</span><span class="en">Portable archives for Windows x64, macOS arm64 and Linux x64, or build from source with Rust 1.95+. No MSI, DMG or DEB yet.</span></p>
+        </details>
+        <details>
+          <summary><span class="zh">会跟随符号链接吗？</span><span class="en">Does it follow symlinks?</span></summary>
+          <p><span class="zh">不会。符号链接与 junction 只计数不跟随；扫描根本身是链接时拒绝启动。</span><span class="en">No. Symlinks and junctions are counted, never followed; a link as the scan root is rejected.</span></p>
+        </details>
+        <details>
+          <summary><span class="zh">Tessera 是免费的吗？</span><span class="en">Is Tessera free?</span></summary>
+          <p><span class="zh">是。MIT 许可证开源，个人与商业场景都可免费使用，没有付费版或功能锁。</span><span class="en">Yes. MIT licensed and free for personal and commercial use, with no paid tier or feature locks.</span></p>
+        </details>
+      </div>
+    </section>
+
+    <div class="next">
+      <h2><span class="zh">下一步</span><span class="en">Next steps</span></h2>
+      <p><span class="zh">想先看界面和真实数据，回首页；要接脚本或定时任务，直接看 CLI 参考。</span><span class="en">Want the interface and real numbers first? Go back to the overview. Automating a scan? Read the CLI reference.</span></p>
+      <div class="next-links">
+        <a class="btn btn-primary" href="/#download"><span class="zh">下载 Tessera</span><span class="en">Download Tessera</span></a>
+        <a class="btn" href="/cli/"><span class="zh">CLI 用法</span><span class="en">CLI reference</span></a>
+        <a class="btn" href="https://github.com/sutchan/tessera-disk-analyzer" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </article>
+</main>
+
+<footer>
+  <div class="foot">
+    <span>© 2026 Tessera · MIT</span>
+    <nav aria-label="页脚导航">
+      <a href="/"><span class="zh">首页</span><span class="en">Home</span></a>
+      <a href="/guide/"><span class="zh">指南</span><span class="en">Guide</span></a>
+      <a href="/cli/">CLI</a>
+      <a href="/llms.txt">llms.txt</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var LANG_KEY = 'tessera-lang';
+    var THEME_KEY = 'tessera-theme';
+    var langToggle = document.getElementById('langToggle');
+    var themeToggle = document.getElementById('themeToggle');
+
+    var META = {
+      zh: {
+        title: '磁盘空间分析指南：找出大文件与占用目录 — Tessera',
+        description: 'Tessera 使用指南：用树图找出占满磁盘的大文件与目录，读懂面积、颜色与深度，写过滤表达式，导出 HTML/JSON/CSV 报告，并避开常见的容量误判。',
+        ogTitle: '磁盘空间分析指南：找出大文件与占用目录 — Tessera',
+        ogDescription: '从一次扫描到一份可转发的报告：读懂树图面积、写过滤表达式、导出 HTML/JSON/CSV，并知道数字的边界。'
+      },
+      en: {
+        title: 'Disk space analysis guide: find large files and folders — Tessera',
+        description: 'A practical Tessera guide: read treemap area, colours and depth, filter by size or extension, export HTML/JSON/CSV reports, and understand the limits of disk usage numbers.',
+        ogTitle: 'Disk space analysis guide: find large files and folders — Tessera',
+        ogDescription: 'From one scan to a report you can send: read tile area, write filter expressions, export HTML/JSON/CSV, and know where the numbers stop.'
+      }
+    };
+
+    function stored(key) {
+      try { return localStorage.getItem(key); } catch (err) { return null; }
+    }
+
+    function metaEl(selector) { return document.querySelector(selector); }
+
+    function applyMeta(lang) {
+      var pack = META[lang] || META.zh;
+      document.title = pack.title;
+      var desc = metaEl('meta[name="description"]');
+      if (desc) desc.setAttribute('content', pack.description);
+      var ogTitle = metaEl('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute('content', pack.ogTitle);
+      var ogDesc = metaEl('meta[property="og:description"]');
+      if (ogDesc) ogDesc.setAttribute('content', pack.ogDescription);
+      var twTitle = metaEl('meta[name="twitter:title"]');
+      if (twTitle) twTitle.setAttribute('content', pack.ogTitle);
+      var twDesc = metaEl('meta[name="twitter:description"]');
+      if (twDesc) twDesc.setAttribute('content', pack.ogDescription);
+    }
+
+    function setLang(lang, persist) {
+      lang = lang === 'en' ? 'en' : 'zh';
+      root.lang = lang === 'en' ? 'en' : 'zh-CN';
+      root.dataset.lang = lang;
+      applyMeta(lang);
+      langToggle.textContent = lang === 'en' ? '中文' : 'EN';
+      langToggle.setAttribute('aria-label', lang === 'en' ? 'Switch to Chinese' : 'Switch to English');
+      if (persist) {
+        try { localStorage.setItem(LANG_KEY, lang); } catch (err) { /* private mode */ }
+        try {
+          var url = new URL(window.location.href);
+          if (lang === 'en') url.searchParams.set('lang', 'en');
+          else url.searchParams.delete('lang');
+          history.replaceState(null, '', url.pathname + url.search + url.hash);
+        } catch (err) { /* file:// */ }
+      }
+    }
+
+    function setTheme(theme, persist) {
+      root.dataset.theme = theme === 'light' ? 'light' : 'dark';
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'light' ? '#f5f7f1' : '#080b0a');
+      themeToggle.setAttribute('aria-label', theme === 'light' ? '切换到深色' : '切换到浅色');
+      if (persist) {
+        try { localStorage.setItem(THEME_KEY, theme); } catch (err) { /* private mode */ }
+      }
+    }
+
+    var params = new URLSearchParams(window.location.search);
+    var langParam = params.get('lang');
+    var lang = langParam === 'en' || langParam === 'zh' ? langParam : (stored(LANG_KEY) || ((navigator.language || 'zh').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en'));
+    setLang(lang, false);
+
+    var theme = stored(THEME_KEY) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    setTheme(theme, false);
+
+    langToggle.addEventListener('click', function () {
+      setLang(root.dataset.lang === 'en' ? 'zh' : 'en', true);
+    });
+    themeToggle.addEventListener('click', function () {
+      setTheme(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+    });
+  })();
+</script>
+</body>
+</html>

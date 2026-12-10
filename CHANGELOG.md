@@ -6,6 +6,29 @@ All notable changes to Tessera are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Two bilingual long-form pages on the showcase: `/guide/` covers disk-space
+  triage (reading treemap area, finding large files four ways, filter syntax,
+  export formats, known limits, FAQ) and `/cli/` documents every `scan` option,
+  exit code and cron recipe. Both ship breadcrumb, how-to/article and FAQ
+  structured data and share `site/assets/pages.css`.
+- `scripts/site_seo_audit.py` with `scripts/site_seo_checks.py`: a read-only,
+  standard-library audit of every page plus sitemap, robots and `llms.txt`, with
+  baseline comparison, a `site seo/geo` CI job, `docs/site-seo-geo.md`, and
+  before/after reports (`docs/site-seo-before.json`, `docs/site-seo-baseline.json`).
+
+### Changed
+
+- Showcase crawl surfaces: `robots.txt` explicitly allows ten AI crawlers and
+  declares the sitemap; `sitemap.xml` lists only canonical URLs with full
+  hreflang alternates; `404.html` is `noindex,follow` with its own description
+  and links back into the site; `llms.txt` gains a per-page map, direct answers
+  and citation guidance.
+- Home page head and structure: `og:image:type`, `twitter:image:alt`, an
+  `llms.txt` alternate link, a skip link, `h4`-under-`h2` heading jumps fixed to
+  `h3`, and navigation/footer links to the two new pages.
+
 ### Fixed
 
 - Live scan progress no longer counts the scan root twice; the folder count now

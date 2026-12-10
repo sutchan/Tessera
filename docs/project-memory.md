@@ -1,6 +1,6 @@
 # Tessera 项目记忆
 
-> 面向后续接手者的当前状态快照。最后更新：2026-12-08，对应 `0.4.4`。
+> 面向后续接手者的当前状态快照。最后更新：2026-12-10，对应 `0.4.4`（含展示站 SEO/GEO 改造）。
 > 规范以[项目规范](project-standard.md)为准，结构以[技术架构](architecture.md)为准，任务以[任务清单](tasks.md)为准；本文件只记录跨会话需要快速恢复的上下文。
 
 ## 身份与入口
@@ -42,6 +42,10 @@ Windows 本机若默认 PATH 没有 Rust，可使用已安装的 stable MSVC 工
 ## 近期关键决策
 
 - 展示页双语采用单文件内联实现：`?lang=en|zh` 优先，其次 `localStorage` 的 `tessera-lang`，最后跟随浏览器语言；切换同步 `<html lang>`、标题、描述、Open Graph、图片 alt 与 aria 标签。
+- 展示站从 2 份 HTML 扩为 4 份：新增 `/guide/`（排查指南）与 `/cli/`（CLI 参考），共用 `site/assets/pages.css`；两页把中英文同时写入 DOM，用 `html[data-lang]` 切显隐，避免复制首页 93 KB 的 `data-i18n` 字典。
+- 站点 SEO 的规范地址只取中文路径（`/`、`/guide/`、`/cli/`），英文由 `?lang=en` 作 hreflang 替代、canonical 不回指英文；这是避免同一文档两份竞争规范的取舍，英文若要独立收录需迁移到 `/en/` 物理目录。
+- 站点质量由 `scripts/site_seo_audit.py`（+ `site_seo_checks.py`）静态审计，CI 的 `site seo/geo` 作业以 `--strict` 运行；页面清单写在 `site_seo_checks.PAGES`，新增页面必须同步注册、sitemap 与 `llms.txt`。
+- 站点规范集中在 `docs/site-seo-geo.md`（逐页元数据矩阵、标题层级、内链图、关键词地图、预算、校验与前后对比），与仓库级 `docs/repository-seo.md` 分工不重叠。
 - 版本管理采用“单一可编辑值 + 自动派生 + CI/Release 双重校验”，不维护第二份版本号。
 - 扫描不做逐目录增量重扫：目录 mtime 不能反映已有文件内容变化，使用快照或显式 Rescan。
 - 代码审查修复遵循“先保证旧状态可达，再替换新状态”：扫描重启失败不取消旧扫描，UI 对陈旧 `NodeId` 不再直接索引。
@@ -57,6 +61,7 @@ Windows 本机若默认 PATH 没有 Rust，可使用已安装的 stable MSVC 工
 - 非 UTF-8 文件名会被跳过并计错；GUI 的 CJK 字体依赖系统字体。
 - 100 万节点、慢盘与四视图过滤尚未压测；当前公开基线为 40 万文件 / 146 秒 / 162 MB。
 - GitHub Wiki 首帖与社交预览上传仍待网页操作收口。
+- 展示站英文没有独立 URL；`/guide/`、`/cli/` 的 H1 纯文本同时包含中英文（DOM 双写），适合人类与检索，不适合逐字引用锚点。
 
 ## 维护约定
 

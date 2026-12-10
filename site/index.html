@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-i18n="meta.title">Tessera — 跨平台磁盘空间分析器与树图可视化</title>
   <meta name="description" content="Tessera 是开源、跨平台的磁盘空间分析器与树图可视化工具。一次扫描，最多四个联动视图，颜色标签、HTML/JSON/CSV 导出，Rust + egui，GUI 与 CLI，全程本地运行。" data-i18n-content="meta.description">
-  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <meta name="theme-color" content="#080b0a">
   <link rel="canonical" href="https://tessera.appti.cn/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-readable index">
   <link rel="alternate" hreflang="zh-CN" href="https://tessera.appti.cn/">
   <link rel="alternate" hreflang="en" href="https://tessera.appti.cn/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://tessera.appti.cn/">
@@ -19,6 +20,7 @@
   <meta property="og:title" content="Tessera — 跨平台磁盘空间分析器与树图可视化" data-i18n-content="meta.ogTitle">
   <meta property="og:description" content="把文件和目录铺成按真实字节计算的矩形。Rust + egui，跨平台，本地运行，零上传。" data-i18n-content="meta.ogDescription">
   <meta property="og:image" content="https://tessera.appti.cn/assets/social-preview.png">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="Tessera — cross-platform disk space analyzer and treemap visualizer">
@@ -26,6 +28,7 @@
   <meta name="twitter:title" content="Tessera — 跨平台磁盘空间分析器与树图可视化" data-i18n-content="meta.twitterTitle">
   <meta name="twitter:description" content="开源、跨平台的磁盘空间分析器与树图可视化工具，Rust + egui，GUI 与 CLI，全程本地运行。" data-i18n-content="meta.twitterDescription">
   <meta name="twitter:image" content="https://tessera.appti.cn/assets/social-preview.png">
+  <meta name="twitter:image:alt" content="Tessera treemap interface showing disk usage by folder">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -130,6 +133,12 @@
 
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; overflow-x: clip; }
+    .skip-link {
+      position: absolute; left: 12px; top: -64px; z-index: 200;
+      padding: 10px 16px; border-radius: 8px; background: var(--lime, #c5ff6a); color: #0d140e;
+      font-size: 13px; font-weight: 650; text-decoration: none; transition: top .18s ease;
+    }
+    .skip-link:focus-visible { top: 12px; outline: 2px solid var(--mint, #63dfc2); outline-offset: 3px; }
     body {
       margin: 0;
       color: var(--text);
@@ -460,7 +469,7 @@
     .flow { display: grid; grid-template-columns: 1fr 24px 1fr 24px 1fr 24px 1fr; align-items: center; gap: 8px; }
     .flow-node { padding: 20px 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel-2); min-height: 118px; }
     .flow-node .tag { color: var(--mint); font: 9px/1 var(--mono); letter-spacing: .14em; }
-    .flow-node h4 { margin: 9px 0 5px; font-size: 14px; }
+    .flow-node h3 { margin: 9px 0 5px; font-size: 14px; }
     .flow-node p { margin: 0; color: var(--dim); font-size: 11.5px; line-height: 1.55; }
     .flow-arrow { color: #3d5a47; text-align: center; }
     .flow-arrow svg { width: 18px; height: 18px; }
@@ -492,7 +501,7 @@
     .side-notes { display: grid; gap: 12px; }
     .side-note { padding: 19px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel-2); }
     .side-note .num { color: var(--lime); font: 600 25px/1 var(--mono); }
-    .side-note h4 { margin: 10px 0 6px; font-size: 14px; }
+    .side-note h3 { margin: 10px 0 6px; font-size: 14px; }
     .side-note p { margin: 0; color: var(--dim); font-size: 12px; line-height: 1.65; }
 
     /* ---------- download ---------- */
@@ -544,7 +553,7 @@
     .boundary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .b-card { padding: 23px 21px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .018); }
     .b-card .b-tag { color: var(--amber); font: 9px/1 var(--mono); letter-spacing: .15em; }
-    .b-card h4 { margin: 11px 0 8px; font-size: 15px; }
+    .b-card h3 { margin: 11px 0 8px; font-size: 15px; }
     .b-card p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
 
     /* ---------- footer ---------- */
@@ -848,6 +857,7 @@
   </style>
 </head>
 <body id="top">
+<a class="skip-link" href="#main">跳到正文</a>
 
 <!-- icon sprite -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -929,6 +939,8 @@
       <a id="navViews" href="#views" data-i18n="nav.views">多视图</a>
       <a id="navReport" href="#report" data-i18n="nav.report">报告</a>
       <a id="navEngineering" href="#engineering" data-i18n="nav.engineering">工程</a>
+      <a id="navGuide" href="/guide/" data-i18n="nav.guide">指南</a>
+      <a id="navCli" href="/cli/" data-i18n="nav.cli">CLI</a>
       <a id="navDownloadLink" href="#download" data-i18n="nav.get">获取</a>
     </nav>
     <button class="lang-toggle" id="langToggle" type="button" aria-label="切换到英文" title="切换到英文">
@@ -942,7 +954,7 @@
   </div>
 </header>
 
-<main>
+<main id="main">
   <section class="hero wrap" aria-labelledby="hero-title">
     <div class="hero-grid">
       <div>
@@ -1153,13 +1165,13 @@
     </div>
 
     <div class="flow reveal" aria-label="数据流：扫描器 → 内存树 → 树图布局 → 导出与界面" data-i18n-aria-label="arch.flowLabel">
-      <div class="flow-node"><span class="tag">01 / READ</span><h4 data-i18n="arch.readTitle">并行扫描</h4><p data-i18n="arch.readBody">rayon 递归二分，实时进度、取消、权限错误计数。</p></div>
+      <div class="flow-node"><span class="tag">01 / READ</span><h3 data-i18n="arch.readTitle">并行扫描</h3><p data-i18n="arch.readBody">rayon 递归二分，实时进度、取消、权限错误计数。</p></div>
       <div class="flow-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
-      <div class="flow-node"><span class="tag">02 / HOLD</span><h4 data-i18n="arch.holdTitle">扁平 arena 树</h4><p data-i18n-html="arch.holdBody"><span class="mono">Vec&lt;Node&gt;</span> + <span class="mono">u32</span> id，自底向上聚合；40 万节点实测峰值 162 MB，百万节点按线性估算、尚待压测。</p></div>
+      <div class="flow-node"><span class="tag">02 / HOLD</span><h3 data-i18n="arch.holdTitle">扁平 arena 树</h3><p data-i18n-html="arch.holdBody"><span class="mono">Vec&lt;Node&gt;</span> + <span class="mono">u32</span> id，自底向上聚合；40 万节点实测峰值 162 MB，百万节点按线性估算、尚待压测。</p></div>
       <div class="flow-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
-      <div class="flow-node"><span class="tag">03 / PLACE</span><h4 data-i18n="arch.placeTitle">squarified 布局</h4><p data-i18n="arch.placeBody">纯几何输出，面积与字节成正比，悬停不重排。</p></div>
+      <div class="flow-node"><span class="tag">03 / PLACE</span><h3 data-i18n="arch.placeTitle">squarified 布局</h3><p data-i18n="arch.placeBody">纯几何输出，面积与字节成正比，悬停不重排。</p></div>
       <div class="flow-arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div>
-      <div class="flow-node"><span class="tag">04 / SHOW</span><h4 data-i18n="arch.showTitle">egui / 导出</h4><p data-i18n="arch.showBody">多视图绘制，或流式输出 HTML、JSON、CSV、快照。</p></div>
+      <div class="flow-node"><span class="tag">04 / SHOW</span><h3 data-i18n="arch.showTitle">egui / 导出</h3><p data-i18n="arch.showBody">多视图绘制，或流式输出 HTML、JSON、CSV、快照。</p></div>
     </div>
 
     <div class="module-grid reveal" aria-label="模块拆分" data-i18n-aria-label="arch.modulesLabel">
@@ -1197,9 +1209,9 @@
         </div>
       </div>
       <div class="side-notes">
-        <div class="side-note"><div class="num">1.95</div><h4 data-i18n="rigor.msrvTitle">最低 Rust 版本</h4><p data-i18n="rigor.msrvBody">与 egui 0.37 的实际要求一致；CI 单独跑 MSRV job，不靠“本机能编译”。</p></div>
-        <div class="side-note"><div class="num">01</div><h4 data-i18n="rigor.unsafeTitle">唯一的 unsafe 面</h4><p data-i18n-html="rigor.unsafeBody">只出现在 <span class="mono">ads.rs</span> 的 Windows NTFS FFI：句柄在 <span class="mono">INVALID_HANDLE_VALUE</span> 时提前返回，正常路径必定 <span class="mono">FindClose</span>。</p></div>
-        <div class="side-note"><div class="num">0</div><h4 data-i18n="rigor.panicTitle">生产代码 panic 宏</h4><p data-i18n-html="rigor.panicBody">没有 <span class="mono">todo!/unimplemented!/panic!</span>；扫描线程用 <span class="mono">catch_unwind</span> 兜底，panic 也不会让界面永久卡住。</p></div>
+        <div class="side-note"><div class="num">1.95</div><h3 data-i18n="rigor.msrvTitle">最低 Rust 版本</h3><p data-i18n="rigor.msrvBody">与 egui 0.37 的实际要求一致；CI 单独跑 MSRV job，不靠“本机能编译”。</p></div>
+        <div class="side-note"><div class="num">01</div><h3 data-i18n="rigor.unsafeTitle">唯一的 unsafe 面</h3><p data-i18n-html="rigor.unsafeBody">只出现在 <span class="mono">ads.rs</span> 的 Windows NTFS FFI：句柄在 <span class="mono">INVALID_HANDLE_VALUE</span> 时提前返回，正常路径必定 <span class="mono">FindClose</span>。</p></div>
+        <div class="side-note"><div class="num">0</div><h3 data-i18n="rigor.panicTitle">生产代码 panic 宏</h3><p data-i18n-html="rigor.panicBody">没有 <span class="mono">todo!/unimplemented!/panic!</span>；扫描线程用 <span class="mono">catch_unwind</span> 兜底，panic 也不会让界面永久卡住。</p></div>
       </div>
     </div>
   </section>
@@ -1256,9 +1268,9 @@ cargo build <span class="v">--release --no-default-features</span></pre>
       <p data-i18n="bound.lead">这些不是待修 Bug，而是明确的设计取舍；写进 README，也写进任务板。</p>
     </div>
     <div class="boundary reveal">
-      <div class="b-card"><span class="b-tag">ROADMAP / P2</span><h4 data-i18n="bound.installTitle">安装包仍在路上</h4><p data-i18n="bound.installBody">MSI / DMG / DEB 依赖 Windows 代码签名、macOS 公证与 Linux 打包链，当前以 Windows zip + 源码构建承接。</p></div>
-      <div class="b-card"><span class="b-tag">BY DESIGN</span><h4 data-i18n="bound.incTitle">不做“假增量”</h4><p data-i18n="bound.incBody">目录 mtime 不能反映文件内容修改，直接复用子树会让尺寸失真；当前用快照 + 显式重扫替代逐目录增量。</p></div>
-      <div class="b-card"><span class="b-tag">BEST EFFORT</span><h4 data-i18n="bound.adsTitle">ADS 与权限错误</h4><p data-i18n="bound.adsBody">ADS 枚举按尽力而为，读不到命名流按 0 条处理；权限不足只计数不中断。符号链接永不跟随。</p></div>
+      <div class="b-card"><span class="b-tag">ROADMAP / P2</span><h3 data-i18n="bound.installTitle">安装包仍在路上</h3><p data-i18n="bound.installBody">MSI / DMG / DEB 依赖 Windows 代码签名、macOS 公证与 Linux 打包链，当前以 Windows zip + 源码构建承接。</p></div>
+      <div class="b-card"><span class="b-tag">BY DESIGN</span><h3 data-i18n="bound.incTitle">不做“假增量”</h3><p data-i18n="bound.incBody">目录 mtime 不能反映文件内容修改，直接复用子树会让尺寸失真；当前用快照 + 显式重扫替代逐目录增量。</p></div>
+      <div class="b-card"><span class="b-tag">BEST EFFORT</span><h3 data-i18n="bound.adsTitle">ADS 与权限错误</h3><p data-i18n="bound.adsBody">ADS 枚举按尽力而为，读不到命名流按 0 条处理；权限不足只计数不中断。符号链接永不跟随。</p></div>
     </div>
   </section>
 </main>
@@ -1275,6 +1287,9 @@ cargo build <span class="v">--release --no-default-features</span></pre>
       <div><b>Tessera</b><span>SEE WHERE YOUR DISK SPACE WENT</span></div>
     </div>
     <div class="footer-links">
+      <a href="/guide/" data-i18n="footer.guide">指南</a>
+      <a href="/cli/" data-i18n="footer.cli">CLI</a>
+      <a href="/llms.txt">llms.txt</a>
       <a href="https://github.com/sutchan/tessera-disk-analyzer" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/sutchan/tessera-disk-analyzer/blob/main/README.md" target="_blank" rel="noopener">README</a>
       <a href="https://github.com/sutchan/tessera-disk-analyzer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>
@@ -1311,6 +1326,10 @@ cargo build <span class="v">--release --no-default-features</span></pre>
       'nav.report': 'Reports',
       'nav.engineering': 'Engineering',
       'nav.get': 'Get',
+      'nav.guide': 'Guide',
+      'nav.cli': 'CLI',
+      'footer.guide': 'Guide',
+      'footer.cli': 'CLI reference',
       'nav.cta': 'Get latest',
       'theme.label': 'Dark mode',
       'hero.title': 'Every byte<br><em>has nowhere to hide.</em>',
