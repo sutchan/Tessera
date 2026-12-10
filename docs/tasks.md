@@ -1,14 +1,9 @@
 # Tessera 任务清单
 
 > 唯一任务来源（SSOT）。新任务只写这里；完成后移入 [tasks-done.md](tasks-done.md)，不在两处重复保留。
-> 最后更新：2026-12-10 10:40（Asia/Shanghai）
+> 最后更新：2026-12-10 11:20（Asia/Shanghai）
 
 ## 进行中
-
-- [ ] **展示站 SEO / GEO 全页方案**：为 `https://tessera.appti.cn/` 四份 HTML 制定并落地逐页元数据、URL 与标题层级、内链、sitemap/robots/结构化数据、GEO 内容结构、性能与可访问性预算、关键词地图与防冲突规则。
-  - 已落地（2026-12-10）：新增 `/guide/`（磁盘空间排查指南）与 `/cli/`（CLI 参考）两页双语长文与 `site/assets/pages.css`；首页补 `og:image:type`、`twitter:image:alt`、`llms.txt` 声明、跳转链接，三处 `h2→h4` 跳级改为 `h3`，导航与页脚加内链；404 改为 `noindex,follow` 并补描述与返回入口；`robots.txt` 显式放行 10 个 AI 爬虫；`sitemap.xml` 收敛为三条规范地址 + hreflang；`llms.txt` 增 page map、直接回答与引用说明。
-  - 已落地（2026-12-10）：`scripts/site_seo_audit.py` + `scripts/site_seo_checks.py` 逐页审计（元数据长度与唯一性、canonical/hreflang、OG/Twitter 图、标题层级、alt 与尺寸、JSON-LD 类型、内链可达与入链数、sitemap/robots/llms 一致性），支持 `--baseline` 对比与 `--strict`；CI 新增 `site seo/geo` 作业；新增 `docs/site-seo-geo.md` 与前后对比报告 `docs/site-seo-before.json`（15 error / 14 warning）、`docs/site-seo-baseline.json`（0 / 0）。
-  - 待收口（2026-12-10）：提交推送并确认线上 `/guide/`、`/cli/` 可访问、`site seo/geo` 作业全绿。
 
 - [ ] **GitHub 仓库 SEO / GEO**：优化仓库 slug、Description、Topics、README 中英文结构、Wiki、Release 说明、社交预览、About 区域与站点元信息；新增 `CITATION.cff`、`llms.txt`、`docs/repository-seo.md`、Wiki 版本化源文件与可复现审计脚本；记录优化前后指标与评估方法。
   - 已完成（2026-12-08）：仓库改名为 `sutchan/tessera-disk-analyzer`，Description 155 字符、Topics 20 个、Wiki 开关开启；中英文 README 重写；`CITATION.cff`、根目录与站点 `llms.txt`、站点 canonical/hreflang/JSON-LD/sitemap、Release 说明模板与 SEO 审计脚本已落地；v0.4.3 Release 正文已替换；审计通过 25/27 项，品牌查询 `tessera disk space` 进入 GitHub top 6。
@@ -26,7 +21,7 @@
 
 ## 已完成
 
-全部已完成条目与发布记录已按 SSOT 规则完整迁入 [tasks-done.md](tasks-done.md)（含 2026-12-08 代码审查与 0.4.4 发布、2026-12-06 统一版本号管理、2026-12-02 品牌资产与应用图标、构建瘦身、界面简化与工具栏收敛、GUI 卷切换与设置改进、仓库公开与 GitHub 设置优化、`0.4.3` 全量代码审查归档摘要），本清单不再重复保留。
+全部已完成条目与发布记录已按 SSOT 规则完整迁入 [tasks-done.md](tasks-done.md)（含 2026-12-10 展示站 SEO / GEO 全页方案、2026-12-08 代码审查与 0.4.4 发布、2026-12-06 统一版本号管理、2026-12-02 品牌资产与应用图标、构建瘦身、界面简化与工具栏收敛、GUI 卷切换与设置改进、仓库公开与 GitHub 设置优化、`0.4.3` 全量代码审查归档摘要），本清单不再重复保留。
 
 ## 已知限制
 

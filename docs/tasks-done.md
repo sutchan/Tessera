@@ -1,6 +1,21 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-08 21:00（Asia/Shanghai）
+> 最后更新：2026-12-10 11:20（Asia/Shanghai）
+
+## 2026-12-10
+
+### 展示站 SEO / GEO 全页方案
+
+- [x] **页面扩展**：新增 `/guide/`（磁盘空间排查指南：结论卡片、五分钟上手、读图、四种找大文件方法、过滤语法、导出格式、数字边界、8 条 FAQ）与 `/cli/`（scan 参数表、导出格式、退出码、脚本示例、5 条 FAQ），两页中英文同 DOM、`html[data-lang]` 切显隐，共用新建 `site/assets/pages.css`（7.5 KB）；站点共 4 份 HTML（首页 94,619 B、指南 34,751 B、CLI 26,836 B、404 3,438 B）。
+- [x] **逐页元数据**：四页各自唯一 title（26 / 29 / 37 / 20 字）与 description（97 / 79 / 130 / 78 字）；可索引页均含 canonical 与 zh-CN / en(`?lang=en`) / x-default 三条 hreflang；OG/Twitter 图四件套补齐（`og:image:type`、`og:image:alt`、`twitter:image:alt`，1280×640）。
+- [x] **标题层级与可访问性**：首页三处 `h2→h4` 跳级改为 `h3` 并同步 `.flow-node/.side-note/.b-card` 选择器；首页与 404 补“跳到正文”跳转链接与 `#main`；每页唯一 H1、地标齐全、图片 alt 完整。
+- [x] **结构化数据**：首页 `SoftwareApplication` + `WebSite`；指南 `BreadcrumbList` + `HowTo`（5 步）+ `FAQPage`（8 问）；CLI `BreadcrumbList` + `TechArticle` + `FAQPage`（5 问）；全部只描述页面可见内容，JSON 逐块可解析。
+- [x] **抓取与 GEO**：`robots.txt` 放行通配与 GPTBot、OAI-SearchBot、ChatGPT-User、ClaudeBot、Claude-SearchBot、PerplexityBot、Google-Extended、Applebot-Extended、CCBot、Bingbot 并声明 sitemap；`sitemap.xml` 收敛为三条规范地址（不再单列 `?lang=en`，避免与 canonical 冲突）；`404.html` 改 `noindex,follow` 并补描述与返回入口；`llms.txt` 增逐页 page map、直接回答与引用建议。
+- [x] **审计与门禁**：新增 `scripts/site_seo_audit.py` + `scripts/site_seo_checks.py`（仅标准库、只读，覆盖元数据长度与唯一性、canonical/hreflang、OG/Twitter 图、标题层级、alt 与尺寸、JSON-LD 类型、地标与跳转链接、内链可达与入链数、sitemap/robots/llms 一致性），支持 `--baseline` 对比、`--strict`、`--site`；CI 新增 `site seo/geo` 作业（`--strict` + 报告 artifact）。
+- [x] **规范与对比**：新增 `docs/site-seo-geo.md`（逐页元数据矩阵、URL 与标题层级规则、内链图、结构化数据约束、GEO 内容块写法、性能/移动端/可访问性预算、关键词地图与防冲突规则、新增页面流程、已知限制）；改造前快照 `docs/site-seo-before.json` 为 15 error / 14 warning，改造后基线 `docs/site-seo-baseline.json` 为 0 / 0。
+- [x] **视觉复核**：本地静态服务器 + Chrome 无头截图检查指南页 1440 与 600 px、CLI 页 1440 px 英文态，导航/目录/表格/代码块均正常；窄屏修正表格横向溢出与卡片单列。
+- [x] **验收**：`python scripts/site_seo_audit.py --strict` 本地 0 / 0；提交 `89a6b3f` 推送 `main`，CI run `48462274550` 八项全 success（新增 `site seo/geo`、Ubuntu/macOS/Windows、MSRV 1.95、version consistency、CodeQL）；线上 `/guide/`、`/cli/`、`robots.txt`、`sitemap.xml` 均返回 200 且内容为新版本。
+- [x] **版本边界**：站点内容与文档改动，按 `docs/versioning.md` 不 bump `VERSION`（保持 `0.4.4`），未打 tag、未发 Release；13 个版本面 `check` 通过。
 
 ## 2026-12-08
 
