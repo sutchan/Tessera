@@ -106,6 +106,11 @@ impl TagSet {
                 let node = tree.node(id);
                 let mut mask = 0u16;
                 for (index, tag) in self.tags.iter().enumerate() {
+                    // A hand-built set could exceed MAX_TAGS; ignore the extra
+                    // slots instead of shifting a u16 by 16 or more.
+                    if index >= MAX_TAGS {
+                        break;
+                    }
                     if tag.matches(node) {
                         mask |= 1 << index;
                     }

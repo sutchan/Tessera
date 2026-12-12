@@ -19,9 +19,9 @@ pub(super) fn write_summary(
                 continue;
             }
             if node.is_dir() {
-                dirs += 1;
+                dirs = dirs.saturating_add(1);
             } else {
-                files += 1;
+                files = files.saturating_add(1);
                 streams = streams.saturating_add(node.streams);
                 stream_bytes = stream_bytes.saturating_add(node.stream_bytes);
             }

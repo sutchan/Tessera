@@ -60,7 +60,7 @@ impl App {
                 );
                 ui.add_space(18.0);
                 ui.horizontal(|ui| {
-                    ui.add_space(ui.available_width() / 2.0 - 150.0);
+                    ui.add_space((ui.available_width() / 2.0 - 150.0).max(0.0));
                     if ui
                         .push_id("empty-scan-home", |ui| {
                             ui.button(self.lang.t("Scan home folder", "扫描主目录"))

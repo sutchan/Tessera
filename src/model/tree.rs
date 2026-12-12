@@ -61,7 +61,9 @@ impl Tree {
         }
         let mut names: Vec<&str> = Vec::new();
         let mut cur = id;
-        loop {
+        // A malformed tree could in theory point a parent back into its own
+        // subtree; cap the walk at the node count instead of looping forever.
+        while names.len() < self.nodes.len() {
             let node = self.node(cur);
             names.push(node.name.as_str());
             match node.parent {
@@ -85,6 +87,9 @@ impl Tree {
         let mut out = Vec::new();
         let mut cur = id;
         while let Some(parent) = self.node(cur).parent {
+            if out.len() >= self.nodes.len() {
+                break;
+            }
             out.push(parent);
             cur = parent;
         }
@@ -97,14 +102,16 @@ impl Tree {
         let mut stack: Vec<(NodeId, bool)> = vec![(self.root, false)];
         while let Some((id, visited)) = stack.pop() {
             if visited {
-                let children = self.node(id).children.clone();
                 let mut size = self.node(id).own_size;
                 let mut files: u64 = if self.node(id).is_dir() { 0 } else { 1 };
                 let mut dirs: u64 = if self.node(id).is_dir() { 1 } else { 0 };
                 let mut errors = self.node(id).errors;
                 let mut streams = self.node(id).streams;
                 let mut stream_bytes = self.node(id).stream_bytes;
-                for child in children {
+                // Every child has already been finalized by the time this
+                // marker is popped, so the list can be read in place. Cloning
+                // it here allocated once per directory at peak tree size.
+                for &child in &self.node(id).children {
                     let c = self.node(child);
                     size = size.saturating_add(c.size);
                     files = files.saturating_add(c.files);
@@ -122,8 +129,7 @@ impl Tree {
                 node.stream_bytes = stream_bytes;
             } else {
                 stack.push((id, true));
-                let children = self.node(id).children.clone();
-                for child in children {
+                for &child in &self.node(id).children {
                     stack.push((child, false));
                 }
                 if self.node(id).is_dir() {

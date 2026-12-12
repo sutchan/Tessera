@@ -5,10 +5,10 @@ use std::sync::atomic::Ordering;
 
 use crate::model::{extension_of, Category, Node, NodeId};
 
+use super::consts::{JOIN_MAX_DEPTH, JOIN_SPLIT_MIN};
 use super::platform::same_device;
 use super::state::Context;
 use super::{lock, Shared};
-use super::{JOIN_MAX_DEPTH, JOIN_SPLIT_MIN};
 
 pub(super) fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16, ctx: &Context) {
     if shared.cancelled() {
@@ -128,17 +128,19 @@ pub(super) fn scan_dir(shared: &Shared, path: &Path, dir_id: NodeId, depth: u16,
             shared.files.fetch_add(1, Ordering::Relaxed);
         }
         nodes[dir_id as usize].children = ids;
-        nodes[dir_id as usize].errors += local_errors;
+        nodes[dir_id as usize].errors = nodes[dir_id as usize].errors.saturating_add(local_errors);
     }
 
     shared.dirs.fetch_add(1, Ordering::Relaxed);
     if depth <= 3 {
-        if let Ok(mut current) = shared.current.lock() {
-            *current = path.display().to_string();
-        }
+        // Use the same poison-recovery helper as the rest of the scanner:
+        // dropping a poisoned guard here would silently freeze the progress
+        // text after an unrelated worker panic.
+        let mut current = lock(&shared.current);
+        *current = path.display().to_string();
     }
 
-    scan_children(shared, &children, depth + 1, ctx);
+    scan_children(shared, &children, depth.saturating_add(1), ctx);
 }
 
 pub(super) fn scan_children(

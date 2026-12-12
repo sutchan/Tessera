@@ -57,8 +57,13 @@ pub(super) fn row(
         palette.dim,
     );
 
+    // Both callers only navigate/select inside Tessera; neither opens the
+    // file with a system application, so do not promise "open" here.
     response.on_hover_text(format!(
         "{name}\n{}",
-        lang.t("Double-click to open", "双击打开")
+        lang.t(
+            "Click to select · double-click a folder to zoom in",
+            "单击选中 · 双击文件夹放大"
+        )
     ))
 }

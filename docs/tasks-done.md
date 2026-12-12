@@ -1,6 +1,18 @@
 # 已完成任务归档
 
-> 最后更新：2026-12-10 11:20（Asia/Shanghai）
+> 最后更新：2026-12-12（Asia/Shanghai）
+
+## 2026-12-12
+
+### 代码审查修复与规范对齐
+
+- [x] **核心库一致性修正**：`finalize` 与实时预览聚合去掉逐目录/逐节点子列表克隆，改为共享引用遍历；导出层类别映射复用模型 `category_index`；扫描策略常量（拆分数/深度/线程上限/回退并行度）提取到 `src/scanner/consts.rs`。
+- [x] **算术与边界加固**：聚合/过滤/导出计数与深度统一饱和运算；快照预分配上限按实际根路径长度扣减；快照保存拒绝超 `u32::MAX` 节点；标签位掩码忽略越界槽位；祖先/路径遍历对畸形树加节点数上限防死循环。
+- [x] **GUI 交互修正**：Esc 层级关闭设置/标签编辑器/导出对话框；过滤全隐藏时树图给出“无匹配项”提示；空状态操作行窄屏负间距钳制；三处导出失败文案收敛为共享辅助函数；详情悬停文案改为与实际选中/放大行为一致。
+- [x] **文档对齐**：功能规格补 Esc 层级与过滤全空提示；架构债务清单更新（已修正项与遗留项）；文档索引登记两份审查报告；CHANGELOG 记录本次 Added/Changed/Fixed。
+- [x] **遗留项登记**：CLI Ctrl-C 取消、原子写回滚、JSON 深度兜底、TagSet 封装、预览缓存抖动/快照写阻塞、命名与魔法数字收敛，登记为 P3 任务并附退出条件。
+- [x] **本地门禁**：`cargo check --no-default-features --all-targets` 与默认特性 `--all-targets` 通过；`cargo clippy --no-default-features --all-targets -- -D warnings` 0 警告；`cargo fmt --all --check` 通过；`cargo test --all-targets` 91 项通过（lib 59 / GUI 24 / CLI 8）；全部 Rust 源文件 ≤200 行（最长 `model/tree.rs` 198、`scanner/mod.rs` 195）。
+- [x] **版本边界**：纯重构/缺陷修正，未改变发布身份，按 `docs/versioning.md` 不 bump `VERSION`（保持 `0.4.4`），未打 tag、未发 Release；待 CI 全绿后随发布窗口处理。
 
 ## 2026-12-10
 

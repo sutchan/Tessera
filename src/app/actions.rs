@@ -7,6 +7,15 @@ use eframe::egui;
 use crate::ui::dialogs::{ExportKind, Picker};
 use tessera::format::human_size;
 
+/// Shared wording for a failed report write, so JSON, CSV and HTML cannot
+/// drift apart over time.
+fn export_write_error(path: &Path, err: &std::io::Error, lang: tessera::i18n::Lang) -> String {
+    match lang {
+        tessera::i18n::Lang::En => format!("Could not write {}: {err}", path.display()),
+        tessera::i18n::Lang::ZhCn => format!("无法写入 {}：{err}", path.display()),
+    }
+}
+
 impl App {
     // ----- egui ---------------------------------------------------------
 
@@ -54,6 +63,12 @@ impl App {
             if self.picker_open || self.help_open {
                 self.picker_open = false;
                 self.help_open = false;
+            } else if self.settings_open {
+                self.settings_open = false;
+            } else if self.tag_dialog.is_some() {
+                self.tag_dialog = None;
+            } else if self.export.is_some() {
+                self.export = None;
             } else if self.scanner.is_some() {
                 self.stop_scan();
             } else {
@@ -100,12 +115,7 @@ impl App {
                         human_size(bytes)
                     ),
                 })
-                .map_err(|err| match lang {
-                    tessera::i18n::Lang::En => {
-                        format!("Could not write {}: {err}", path.display())
-                    }
-                    tessera::i18n::Lang::ZhCn => format!("无法写入 {}：{err}", path.display()),
-                }),
+                .map_err(|err| export_write_error(path, &err, lang)),
             ExportKind::Csv => tessera::export::write_csv(tree, path, None, 0)
                 .map(|rows| match lang {
                     tessera::i18n::Lang::En => {
@@ -115,12 +125,7 @@ impl App {
                         format!("CSV 报告已写入 {}（{} 行）", path.display(), rows)
                     }
                 })
-                .map_err(|err| match lang {
-                    tessera::i18n::Lang::En => {
-                        format!("Could not write {}: {err}", path.display())
-                    }
-                    tessera::i18n::Lang::ZhCn => format!("无法写入 {}：{err}", path.display()),
-                }),
+                .map_err(|err| export_write_error(path, &err, lang)),
             ExportKind::Html => {
                 let view = self.view();
                 let filtered = view.filter_active().then(|| view.filtered.clone());
@@ -137,14 +142,7 @@ impl App {
                             human_size(bytes)
                         ),
                     })
-                    .map_err(|err| match lang {
-                        tessera::i18n::Lang::En => {
-                            format!("Could not write {}: {err}", path.display())
-                        }
-                        tessera::i18n::Lang::ZhCn => {
-                            format!("无法写入 {}：{err}", path.display())
-                        }
-                    })
+                    .map_err(|err| export_write_error(path, &err, lang))
             }
         };
         outcome

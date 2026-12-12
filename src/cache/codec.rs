@@ -1,13 +1,10 @@
 use std::io::{self, Read, Write};
 
 use super::MAX_NAME_BYTES;
-use crate::model::Category;
+use crate::model::{category_index, Category};
 
-pub(super) fn category_index(category: Category) -> u8 {
-    Category::ALL
-        .iter()
-        .position(|c| *c == category)
-        .unwrap_or(Category::ALL.len() - 1) as u8
+pub(super) fn category_index_codec(category: Category) -> u8 {
+    category_index(category) as u8
 }
 
 pub(super) fn category_from_index(index: u8) -> Category {

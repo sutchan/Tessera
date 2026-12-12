@@ -53,6 +53,23 @@ fn snapshot_roundtrip_preserves_the_tree() {
 }
 
 #[test]
+fn long_root_path_roundtrips_without_overbounding() {
+    let mut tree = sample();
+    tree.root_path = PathBuf::from("D:\\very\\long\\directory\\path\\used\\as\\the\\scan\\root");
+    let path = std::env::temp_dir().join(format!(
+        "tessera-cache-long-{}.shc",
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    save(&tree, &path).unwrap();
+    let loaded = load(&path).unwrap();
+    assert_eq!(loaded.root_path, tree.root_path);
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
 fn oversized_headers_are_rejected_without_allocating() {
     let path = std::env::temp_dir().join(format!(
         "tessera-cache-count-{}.shc",

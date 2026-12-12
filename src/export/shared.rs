@@ -1,18 +1,7 @@
+// Re-export the model's canonical category order instead of keeping a second
+// copy here; the two mappings used to be easy to let drift apart.
+pub(super) use crate::model::category_index;
 use crate::model::{Category, NodeId, Tree};
-
-pub(super) fn category_index(category: Category) -> usize {
-    match category {
-        Category::Image => 0,
-        Category::Video => 1,
-        Category::Audio => 2,
-        Category::Archive => 3,
-        Category::Code => 4,
-        Category::Document => 5,
-        Category::Data => 6,
-        Category::Executable => 7,
-        Category::Other => 8,
-    }
-}
 
 pub(super) fn category_hex(category: Category) -> &'static str {
     match category {

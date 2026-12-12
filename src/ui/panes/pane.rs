@@ -91,6 +91,15 @@ fn pane_inner(app: &mut App, ui: &mut egui::Ui, rect: Rect, index: usize) {
             view.layout_key = Some(layout_key);
         }
         treemap_view::paint(&painter, &palette, &input, &view.tiles);
+        if view.layout_stats.drawn == 0 && view.filter_active() {
+            painter.text(
+                content.center(),
+                Align2::CENTER_CENTER,
+                lang.t("No matches — clear the filter", "没有匹配项 — 试试清空过滤"),
+                FontId::proportional(11.0),
+                palette.dim,
+            );
+        }
         if view.layout_stats.omitted_nodes > 0 {
             painter.text(
                 content.right_bottom() + egui::vec2(-6.0, -4.0),

@@ -65,10 +65,13 @@ pub fn load(path: &Path) -> io::Result<Tree> {
             "snapshot must start with a single root node",
         ));
     }
-    // Header is 53 bytes before the first node (including an empty root-name
-    // string); node records are at least 60 bytes. Use a conservative bound
-    // so a corrupt count cannot reserve gigabytes before the first read.
-    let max_by_len = file_len.saturating_sub(53) / MIN_NODE_BYTES;
+    // Fixed header before the first node: magic + version + root id + scanned_at
+    // + elapsed + cancelled flag + permission_errors + skipped_links + count,
+    // plus the u32 length prefix and UTF-8 bytes of the root path. Node records
+    // are at least 60 bytes, so use a conservative bound that accounts for the
+    // actual root path length; a corrupt count must not reserve gigabytes early.
+    let header_len = 53u64.saturating_add(root_path.as_os_str().len() as u64);
+    let max_by_len = file_len.saturating_sub(header_len) / MIN_NODE_BYTES;
     if count > MAX_NODES || u64::from(count) > max_by_len {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,

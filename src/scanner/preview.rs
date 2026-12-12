@@ -122,7 +122,6 @@ fn build_from(
     // Every parent was appended before its children, so a reverse pass is a
     // valid bottom-up aggregation without recursion.
     for index in (0..out.len()).rev() {
-        let children = out[index].children.clone();
         let mut size = out[index].own_size;
         let mut files: u64 = if out[index].is_dir() {
             folded_files[index]
@@ -139,7 +138,9 @@ fn build_from(
         let mut stream_bytes = out[index]
             .stream_bytes
             .saturating_add(folded_stream_bytes[index]);
-        for child in children {
+        // Children are rebuilt from `parents` below, so the list can be read
+        // in place; cloning it here allocated once per preview node per frame.
+        for &child in &out[index].children {
             let child = &out[child as usize];
             size = size.saturating_add(child.size);
             files = files.saturating_add(child.files);

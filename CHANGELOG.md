@@ -28,6 +28,10 @@ All notable changes to Tessera are recorded here. The format follows
 - Home page head and structure: `og:image:type`, `twitter:image:alt`, an
   `llms.txt` alternate link, a skip link, `h4`-under-`h2` heading jumps fixed to
   `h3`, and navigation/footer links to the two new pages.
+- Scanner policy constants (split threshold, split depth, thread cap, fallback
+  parallelism) are named and moved to `src/scanner/consts.rs`; the snapshot
+  category mapping now reuses the model's canonical `category_index` instead of
+  keeping a second match in the cache codec.
 
 ### Fixed
 
@@ -42,6 +46,21 @@ All notable changes to Tessera are recorded here. The format follows
   the full scan summary.
 - CLI help now states that `--csv-limit 0` means all files and that
   `--one-file-system` is a no-op on Windows.
+- Directory aggregation, filtered totals, HTML report counts, scanner error
+  counts and depth arithmetic now use saturating operations consistently; the
+  snapshot pre-allocation bound accounts for the actual root path length, and
+  snapshot saving rejects trees above `u32::MAX` nodes instead of truncating the
+  count. Tag bitmasks ignore extra slots beyond `MAX_TAGS`, and ancestor/path
+  walks cap out on a malformed tree instead of looping forever.
+- Escape now closes the Settings, tag-editor and export dialogs in addition to
+  the picker and help; when an active filter hides every child, the treemap
+  shows a “no matches — clear the filter” note instead of a blank canvas. The
+  empty-state action row no longer requests a negative spacing on very narrow
+  windows. Export write-failure wording is shared across JSON, CSV and HTML so
+  the three reports cannot drift apart.
+- `finalize` and the live preview aggregate over shared child references
+  instead of cloning each directory's child list, removing one temporary
+  `Vec<NodeId>` allocation per directory per aggregation pass.
 
 ## [0.4.4] - 2026-12-08
 

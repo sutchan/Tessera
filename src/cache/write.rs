@@ -7,7 +7,7 @@ use std::path::Path;
 
 use crate::model::{NodeKind, Tree};
 
-use super::{category_index, write_string, write_u32, write_u64, MAGIC, VERSION};
+use super::{category_index_codec, write_string, write_u32, write_u64, MAGIC, VERSION};
 
 /// Writes through a sibling temp file and renames it into place, so a crash
 /// cannot truncate the previous snapshot mid-stream.
@@ -39,6 +39,12 @@ pub(super) fn ensure_parent(path: &Path) -> io::Result<()> {
 }
 
 fn save_to(tree: &Tree, path: &Path) -> io::Result<u64> {
+    if tree.nodes.len() > u32::MAX as usize {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "snapshot has more than u32::MAX nodes",
+        ));
+    }
     let mut out = BufWriter::new(File::create(path)?);
     out.write_all(MAGIC)?;
     write_u32(&mut out, VERSION)?;
@@ -55,7 +61,7 @@ fn save_to(tree: &Tree, path: &Path) -> io::Result<u64> {
         let parent = node.parent.map(|id| id as i32).unwrap_or(-1);
         out.write_all(&parent.to_le_bytes())?;
         out.write_all(&[u8::from(node.kind == NodeKind::Dir)])?;
-        out.write_all(&[category_index(node.category)])?;
+        out.write_all(&[category_index_codec(node.category)])?;
         out.write_all(&node.depth.to_le_bytes())?;
         write_u64(&mut out, node.size)?;
         write_u64(&mut out, node.own_size)?;

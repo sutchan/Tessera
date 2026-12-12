@@ -23,11 +23,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
         .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
-/// How many sibling directories are scanned sequentially before we split work.
-const JOIN_SPLIT_MIN: usize = 4;
-/// Deepest tree level at which we still split work. Deeper levels are usually
-/// small, and keeping them sequential avoids task overhead.
-const JOIN_MAX_DEPTH: u16 = 8;
+mod consts;
 mod options;
 mod platform;
 mod preview;
@@ -35,6 +31,7 @@ mod run;
 mod state;
 mod walk;
 
+use consts::{FALLBACK_PARALLELISM, MAX_THREADS};
 pub use options::{Progress, ScanOptions, ScanResult};
 use platform::device_id;
 use run::run_scan;
@@ -70,9 +67,9 @@ impl Scanner {
             .unwrap_or_else(|| {
                 std::thread::available_parallelism()
                     .map(|n| n.get())
-                    .unwrap_or(4)
+                    .unwrap_or(FALLBACK_PARALLELISM)
             })
-            .min(64);
+            .min(MAX_THREADS);
         let shared = Arc::new(Shared {
             nodes: Mutex::new(Vec::with_capacity(1024)),
             bytes: AtomicU64::new(0),

@@ -11,10 +11,9 @@ pub fn filtered_sizes(tree: &Tree, filter: &Filter) -> Vec<u64> {
                 let total = if filter.kind == Some(NodeKind::Dir) && filter.matches(node) {
                     node.size
                 } else {
-                    tree.children(id)
-                        .iter()
-                        .map(|child| sizes[*child as usize])
-                        .sum()
+                    tree.children(id).iter().fold(0u64, |acc, child| {
+                        acc.saturating_add(sizes[*child as usize])
+                    })
                 };
                 sizes[id as usize] = total;
             }

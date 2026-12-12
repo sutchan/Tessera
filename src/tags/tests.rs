@@ -67,3 +67,23 @@ fn parse_rejects_rules_that_would_corrupt_the_file() {
     assert_eq!(set.tags.len(), 1);
     assert_eq!(set.tags[0].label, "Good");
 }
+
+#[test]
+fn extra_tag_slots_do_not_shift_mask_past_max() {
+    // A hand-built set could exceed MAX_TAGS; hits() must ignore the extra
+    // slots instead of shifting a u16 by 16 or more.
+    let mut set = TagSet::default();
+    for index in 0..(MAX_TAGS + 1) {
+        set.tags.push(Tag::new(
+            format!("T{index}"),
+            COLORS[index % COLORS.len()],
+            "type:video",
+        ));
+    }
+    let tree = tree();
+    let hits = set.hits(&tree);
+    let allowed = (1u16 << MAX_TAGS) - 1;
+    for mask in &hits {
+        assert!(*mask & !allowed == 0);
+    }
+}

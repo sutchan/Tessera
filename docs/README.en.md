@@ -116,7 +116,7 @@ Common options:
 
 See `tessera-cli scan --help` for the full set.
 
-The interface is straightforward: pick a volume or path to start scanning; click the top-left volume chip to switch volumes, or double-click it (or the Tessera name) to scan the next volume directly. Scan and Stop share one primary button, the Export ▼ menu groups JSON, CSV and HTML, and `1` / `2` / `4` split the view; the sidebar lists volumes compactly as drive plus label and marks the active one. The filter box accepts size, extension, type and name conditions. The larger Settings button at the top-right opens General / Scanning / Interface / About tabs for language, theme, threads, ADS, restore-on-launch, panel visibility, default zoom depth, version, repository, releases and local config paths. See the [functional specification](functional-spec.md) for details.
+The interface is straightforward: pick a volume or path to start scanning; click the top-left volume chip to switch volumes, or double-click it (or the Tessera name) to scan the next volume directly. Scan and Stop share one primary button, the Export ▼ menu groups JSON, CSV and HTML, and `Ctrl+1` / `Ctrl+2` / `Ctrl+4` (⌘ on macOS) split the view; the sidebar lists volumes compactly as drive plus label and marks the active one. The filter box accepts size, extension, type and name conditions. The larger Settings button at the top-right opens General / Scanning / Interface / About tabs for language, theme, threads, ADS, restore-on-launch, panel visibility, default zoom depth, version, repository, releases and local config paths. See the [functional specification](functional-spec.md) for details.
 
 HTML report example:
 
